@@ -575,6 +575,29 @@
             </div>
         </section>
 
+        <!-- PANEL STATUS KUNJUNGAN BUNGA (KHUSUS MODE PEMILIK) -->
+        <section id="bunga-visit-panel" class="owner-only theme-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="visit-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
+                    <div class="min-w-0">
+                        <p id="visit-status-headline" class="text-xs sm:text-sm font-extrabold truncate">Belum pernah dibuka lewat link Bunga</p>
+                        <p id="visit-status-sub" class="text-[11px] text-muted truncate">Otomatis tercatat setiap kali link Mode Bunga (?mode=bunga) dibuka</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="toggleVisitHistory()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                        <i data-lucide="clock" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                        <span>Riwayat</span>
+                    </button>
+                    <button type="button" onclick="resetBungaVisits()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold text-muted hover:text-red-500 cursor-pointer" title="Nolkan hitungan kunjungan sebelum kirim link ke Bunga">
+                        Reset
+                    </button>
+                </div>
+            </div>
+            <div id="visit-history-box" class="hidden pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
+        </section>
+
         <!-- NAVIGASI 2 TAB TERPISAH -->
         <div class="flex items-center gap-2 p-1.5 rounded-2xl theme-card">
             <button id="tab-btn-stories" onclick="switchMainTab('stories')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary">
@@ -966,7 +989,8 @@
             playlist: 'jurnal_bunga_playlist_v2',
             catGifs: 'jurnal_bunga_catgifs_v2',
             pin: 'jurnal_bunga_pin_v2',
-            petCount: 'jurnal_bunga_pet_count_v2'
+            petCount: 'jurnal_bunga_pet_count_v2',
+            bungaVisits: 'jurnal_bunga_visits_v2'
         };
 
         function loadLocal(key, fallback) {
@@ -985,6 +1009,7 @@
         // =========================================
         const urlParams = new URLSearchParams(window.location.search);
         let isBungaMode = urlParams.get('mode') === 'bunga' || urlParams.get('mode') === 'view';
+        const openedInBungaMode = isBungaMode;
 
         let stories = loadLocal(STORAGE_KEYS.stories, []);
         let videos = loadLocal(STORAGE_KEYS.videos, []);
@@ -996,6 +1021,8 @@
         let customCatGifs = loadLocal(STORAGE_KEYS.catGifs, {});
         let ownerPin = loadLocal(STORAGE_KEYS.pin, "1234");
         let catPetCount = loadLocal(STORAGE_KEYS.petCount, 0);
+        let bungaVisits = loadLocal(STORAGE_KEYS.bungaVisits, { count: 0, lastSeen: null, lastActiveAt: null, history: [] });
+        let currentVisitTs = null;
 
         let currentTheme = "senja";
         let autoThemeEnabled = true;
@@ -1097,9 +1124,21 @@
                         saveLocal(STORAGE_KEYS.petCount, catPetCount);
                         updatePetCounterBadge();
                     }
+
+                    // 5. Status Kunjungan Bunga
+                    if (data.bungaVisits && typeof data.bungaVisits === 'object') {
+                        bungaVisits = {
+                            count: Number(data.bungaVisits.count) || 0,
+                            lastSeen: data.bungaVisits.lastSeen || null,
+                            lastActiveAt: data.bungaVisits.lastActiveAt || null,
+                            history: Array.isArray(data.bungaVisits.history) ? data.bungaVisits.history : []
+                        };
+                        saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+                        renderBungaVisitPanel();
+                    }
                 } else if (isInitial) {
                     await saveToFirebase({
-                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount
+                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits
                     }, true);
                 }
 
@@ -1141,9 +1180,115 @@
         // =========================================
         // 4. WELCOME SCREEN & MODE PEMILIK / BUNGA
         // =========================================
+        function formatVisitTimestamp(ts) {
+            if (!ts) return '-';
+            const d = new Date(ts);
+            if (isNaN(d)) return '-';
+            return d.toLocaleString('id-ID', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function renderBungaVisitPanel() {
+            const dot = document.getElementById('visit-status-dot');
+            const headline = document.getElementById('visit-status-headline');
+            const sub = document.getElementById('visit-status-sub');
+            const historyBox = document.getElementById('visit-history-box');
+            if (!dot || !headline || !sub || !historyBox) return;
+
+            const count = Number(bungaVisits?.count) || 0;
+            const lastSeen = bungaVisits?.lastSeen || null;
+            const lastActiveAt = bungaVisits?.lastActiveAt || lastSeen;
+            const isActiveNow = !!(lastActiveAt && (Date.now() - lastActiveAt) < 90000);
+
+            if (count === 0) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
+                dot.style.backgroundColor = '';
+                headline.textContent = 'Belum pernah dibuka lewat link Bunga';
+                sub.textContent = 'Otomatis tercatat setiap kali link Mode Bunga (?mode=bunga) dibuka';
+                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan.</p>';
+                return;
+            }
+
+            if (isActiveNow) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
+                dot.style.backgroundColor = '';
+                headline.textContent = `🟢 Sedang dibuka Bunga sekarang • Total ${count}× dibuka`;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+                dot.style.backgroundColor = 'var(--accent)';
+                headline.textContent = `🌸 Sudah dibuka ${count}× oleh Bunga`;
+            }
+            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}`;
+
+            const list = Array.isArray(bungaVisits.history) ? bungaVisits.history.slice(0, 10) : [];
+            historyBox.innerHTML = list.length ? list.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
+                    <span class="font-bold">${idx + 1}. ${formatVisitTimestamp(item.ts)}</span>
+                    <span class="text-muted font-semibold">${item.entered ? 'Masuk ke jurnal 🐾' : 'Buka halaman'}</span>
+                </div>
+            `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan.</p>';
+        }
+
+        window.toggleVisitHistory = function() {
+            document.getElementById('visit-history-box')?.classList.toggle('hidden');
+        };
+
+        window.resetBungaVisits = async function() {
+            if (isBungaMode) return;
+            bungaVisits = { count: 0, lastSeen: null, lastActiveAt: null, history: [] };
+            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+            renderBungaVisitPanel();
+            await saveToFirebase({ bungaVisits });
+            showToast('Hitungan kunjungan Bunga direset ke 0.');
+        };
+
+        async function recordBungaVisit() {
+            if (!openedInBungaMode) return;
+            const now = Date.now();
+            currentVisitTs = now;
+            const prevHistory = Array.isArray(bungaVisits.history) ? bungaVisits.history : [];
+            bungaVisits = {
+                count: (Number(bungaVisits.count) || 0) + 1,
+                lastSeen: now,
+                lastActiveAt: now,
+                history: [{ ts: now, entered: false }, ...prevHistory].slice(0, 15)
+            };
+            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+            await saveToFirebase({ bungaVisits }, true);
+        }
+
+        async function markBungaEnteredJournal() {
+            if (!openedInBungaMode) return;
+            const now = Date.now();
+            const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
+            if (hist.length && (!currentVisitTs || hist[0].ts === currentVisitTs)) {
+                hist[0] = { ...hist[0], entered: true };
+            }
+            bungaVisits = {
+                ...bungaVisits,
+                lastActiveAt: now,
+                history: hist
+            };
+            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+            await saveToFirebase({ bungaVisits }, true);
+        }
+
+        async function heartbeatBungaPresence() {
+            if (!openedInBungaMode || document.hidden) return;
+            bungaVisits = { ...bungaVisits, lastActiveAt: Date.now() };
+            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+            await saveToFirebase({ bungaVisits }, true);
+        }
+
         window.enterJournalWithMusic = function(shouldPlay) {
             document.getElementById('welcome-curtain').classList.add('curtain-hidden');
             document.getElementById('floating-cat-mascot').classList.remove('hidden');
+            markBungaEnteredJournal();
             if (shouldPlay) {
                 playCurrentTrack();
             }
@@ -2365,12 +2510,21 @@
             loadTrackAtIndex(0, false);
             renderStories();
             renderVideos();
+            renderBungaVisitPanel();
             updatePetCounterBadge();
             lucide.createIcons();
 
-            // Sinkronisasi awal & polling diam-diam tiap 5 detik
-            syncFromFirebase(true);
-            setInterval(() => syncFromFirebase(false), 5000);
+            // Sinkronisasi awal, catat kunjungan jika Mode Bunga, & polling diam-diam tiap 5 detik
+            syncFromFirebase(true).then(() => {
+                if (openedInBungaMode) {
+                    recordBungaVisit();
+                    setInterval(() => heartbeatBungaPresence(), 60000);
+                }
+            });
+            setInterval(() => {
+                syncFromFirebase(false);
+                if (!isBungaMode) renderBungaVisitPanel();
+            }, 5000);
         });
     </script>
 </body>
