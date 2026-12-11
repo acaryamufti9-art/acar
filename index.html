@@ -1622,8 +1622,91 @@
             e.target.value = '';
         };
 
+        let heicLoaderPromise = null;
+        function loadExternalScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('Gagal memuat ' + src));
+                document.head.appendChild(s);
+            });
+        }
+
+        async function convertHeicToJpegBlob(file) {
+            if (!window.HeicTo && !window.heic2any) {
+                if (!heicLoaderPromise) {
+                    heicLoaderPromise = loadExternalScript('https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js')
+                        .catch(() => loadExternalScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'));
+                }
+                await heicLoaderPromise;
+            }
+            if (window.HeicTo) {
+                return await window.HeicTo({ blob: file, type: 'image/jpeg', quality: 0.85 });
+            }
+            if (window.heic2any) {
+                const out = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.85 });
+                return Array.isArray(out) ? out[0] : out;
+            }
+            throw new Error('Konverter HEIC tidak tersedia');
+        }
+
+        function compressAndPushImageBlob(blob, successToast, allowHeicFallback = true) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const rawDataUrl = ev.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    const natW = img.naturalWidth || img.width;
+                    const natH = img.naturalHeight || img.height;
+                    if (!natW || !natH) {
+                        if (rawDataUrl && rawDataUrl.startsWith('data:image/')) {
+                            draftStoryMedia.push({ url: rawDataUrl });
+                            renderDraftStoryMedia();
+                            showToast(successToast || 'Preview foto berhasil ditambahkan! 📸');
+                        }
+                        return;
+                    }
+                    const maxDim = 960;
+                    let w = natW, h = natH;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                    draftStoryMedia.push({ url: compressed.startsWith('data:image/') ? compressed : rawDataUrl });
+                    renderDraftStoryMedia();
+                    showToast(successToast || 'Preview foto berhasil ditambahkan! 📸');
+                };
+                img.onerror = async () => {
+                    if (!allowHeicFallback) {
+                        showToast('Format foto tidak bisa dibaca browser. Coba simpan ke JPG/PNG dulu ya!');
+                        return;
+                    }
+                    try {
+                        showToast('Mencoba konversi format foto otomatis... 🔄');
+                        const converted = await convertHeicToJpegBlob(blob);
+                        compressAndPushImageBlob(converted, 'Foto berhasil dikonversi & masuk preview! 📸', false);
+                    } catch {
+                        showToast('Format foto tidak bisa dibaca browser. Coba simpan ke JPG/PNG dulu ya!');
+                    }
+                };
+                img.src = rawDataUrl;
+            };
+            reader.onerror = () => showToast('Gagal memuat file gambar dari perangkat.');
+            reader.readAsDataURL(blob);
+        }
+
         function processStoryImageFiles(files) {
-            files.forEach(file => {
+            files.forEach(async file => {
                 const isHeic = /\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
                 const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
 
@@ -1642,56 +1725,19 @@
                     return;
                 }
 
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    const rawDataUrl = ev.target.result;
-                    const img = new Image();
-                    img.onload = () => {
-                        const natW = img.naturalWidth || img.width;
-                        const natH = img.naturalHeight || img.height;
-                        if (!natW || !natH) {
-                            if (rawDataUrl && rawDataUrl.startsWith('data:image/')) {
-                                draftStoryMedia.push({ url: rawDataUrl });
-                                renderDraftStoryMedia();
-                                showToast('Preview foto berhasil ditambahkan! 📸');
-                            }
-                            return;
-                        }
-                        const maxDim = 960;
-                        let w = natW, h = natH;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.fillRect(0, 0, w, h);
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const compressed = canvas.toDataURL('image/jpeg', 0.78);
-                        draftStoryMedia.push({ url: compressed.startsWith('data:image/') ? compressed : rawDataUrl });
-                        renderDraftStoryMedia();
-                        showToast('Preview foto berhasil ditambahkan! 📸');
-                    };
-                    img.onerror = () => {
-                        if (isHeic) {
-                            showToast('Format foto HEIC (iPhone/Mac) belum bisa dipreview browser ini. Ubah ke JPG/PNG dulu ya!');
-                            return;
-                        }
-                        if (rawDataUrl && rawDataUrl.startsWith('data:image/')) {
-                            draftStoryMedia.push({ url: rawDataUrl });
-                            renderDraftStoryMedia();
-                            showToast('Preview foto berhasil ditambahkan! 📸');
-                        } else {
-                            showToast('Gagal membaca file gambar tersebut.');
-                        }
-                    };
-                    img.src = rawDataUrl;
-                };
-                reader.onerror = () => showToast('Gagal memuat file gambar dari perangkat.');
-                reader.readAsDataURL(file);
+                if (isHeic) {
+                    showToast('Mengonversi foto HEIC otomatis, tunggu sebentar ya... 🔄');
+                    try {
+                        const jpegBlob = await convertHeicToJpegBlob(file);
+                        compressAndPushImageBlob(jpegBlob, 'Foto HEIC berhasil dikonversi & masuk preview! 📸');
+                    } catch (err) {
+                        console.warn('HEIC convert error:', err);
+                        showToast('Gagal mengonversi foto HEIC. Pastikan koneksi internet aktif atau ubah ke JPG dulu ya!');
+                    }
+                    return;
+                }
+
+                compressAndPushImageBlob(file, 'Preview foto berhasil ditambahkan! 📸');
             });
         }
 
