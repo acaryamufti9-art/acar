@@ -604,7 +604,7 @@
                 <form id="story-form" onsubmit="handleSaveStory(event)" class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <h3 class="text-base font-black flex items-center gap-2">
-                            <span>✍️ Tulis Cerita Hari Ini</span>
+                            <span id="story-form-heading">✍️ Tulis Cerita Hari Ini</span>
                         </h3>
                         <div class="flex items-center gap-2">
                             <input type="date" id="story-date" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-input">
@@ -658,11 +658,20 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end">
-                        <button type="submit" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-sm font-extrabold flex items-center gap-2 cursor-pointer shadow-sm">
-                            <i data-lucide="send" class="w-4 h-4"></i>
-                            <span>Simpan Cerita</span>
-                        </button>
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-muted cursor-pointer select-none">
+                            <input type="checkbox" id="story-hidden-toggle" class="w-4 h-4 rounded accent-current cursor-pointer">
+                            <span>🙈 Sembunyikan dulu dari Bunga</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="story-cancel-edit-btn" onclick="cancelEditStory()" class="hidden px-4 py-2.5 rounded-2xl theme-btn-secondary text-xs sm:text-sm font-extrabold cursor-pointer">
+                                Batal Edit
+                            </button>
+                            <button type="submit" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-sm font-extrabold flex items-center gap-2 cursor-pointer shadow-sm">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span id="story-submit-label">Simpan Cerita</span>
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -994,6 +1003,7 @@
         let repeatMode = 'all'; // 'all' | 'one'
         let selectedCatDay = new Date().getDay();
         let draftStoryMedia = [];
+        let editingStoryId = null;
         const localAudioBlobMap = {};
 
         // Cache snapshot terakhir untuk polling 5 detik
@@ -1813,13 +1823,100 @@
             return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block p-4 text-xs font-bold underline truncate" style="color: var(--accent);">Buka Lampiran Media ↗</a>`;
         }
 
+        function resetStoryFormUI() {
+            editingStoryId = null;
+            document.getElementById('story-title').value = '';
+            document.getElementById('story-content').value = '';
+            document.getElementById('story-date').value = new Date().toISOString().slice(0, 10);
+            const hiddenCb = document.getElementById('story-hidden-toggle');
+            if (hiddenCb) hiddenCb.checked = false;
+            draftStoryMedia = [];
+            renderDraftStoryMedia();
+            const heading = document.getElementById('story-form-heading');
+            const submitLabel = document.getElementById('story-submit-label');
+            const cancelBtn = document.getElementById('story-cancel-edit-btn');
+            if (heading) heading.textContent = '✍️ Tulis Cerita Hari Ini';
+            if (submitLabel) submitLabel.textContent = 'Simpan Cerita';
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+        }
+
+        window.startEditStory = function(id) {
+            if (isBungaMode) return;
+            const target = stories.find(s => s.id === id);
+            if (!target) return;
+
+            editingStoryId = id;
+            document.getElementById('story-title').value = target.title || '';
+            document.getElementById('story-content').value = target.content || '';
+            document.getElementById('story-date').value = target.date || new Date().toISOString().slice(0, 10);
+            const moodSel = document.getElementById('story-mood');
+            if (moodSel && target.mood) moodSel.value = target.mood;
+            const hiddenCb = document.getElementById('story-hidden-toggle');
+            if (hiddenCb) hiddenCb.checked = !!target.hidden;
+
+            draftStoryMedia = Array.isArray(target.media) ? target.media.map(m => ({ ...m })) : [];
+            renderDraftStoryMedia();
+
+            const heading = document.getElementById('story-form-heading');
+            const submitLabel = document.getElementById('story-submit-label');
+            const cancelBtn = document.getElementById('story-cancel-edit-btn');
+            if (heading) heading.textContent = '✏️ Edit Cerita';
+            if (submitLabel) submitLabel.textContent = 'Simpan Perubahan';
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+            const formEl = document.getElementById('story-form');
+            if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('story-content')?.focus(), 250);
+            showToast('Mode edit aktif — ubah teks/foto lalu klik Simpan Perubahan ✏️');
+        };
+
+        window.cancelEditStory = function() {
+            resetStoryFormUI();
+            showToast('Edit cerita dibatalkan.');
+        };
+
+        window.toggleHideStory = async function(id) {
+            if (isBungaMode) return;
+            const target = stories.find(s => s.id === id);
+            if (!target) return;
+            target.hidden = !target.hidden;
+            if (editingStoryId === id) {
+                const hiddenCb = document.getElementById('story-hidden-toggle');
+                if (hiddenCb) hiddenCb.checked = target.hidden;
+            }
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+            showToast(target.hidden ? 'Cerita disembunyikan sementara dari Bunga 🙈' : 'Cerita ditampilkan kembali untuk Bunga 🌸');
+        };
+
         window.handleSaveStory = async function(e) {
             e.preventDefault();
             const title = document.getElementById('story-title').value.trim() || 'Catatan Hari Ini';
             const content = document.getElementById('story-content').value.trim();
             const date = document.getElementById('story-date').value || new Date().toISOString().slice(0, 10);
             const mood = document.getElementById('story-mood').value;
+            const isHidden = !!document.getElementById('story-hidden-toggle')?.checked;
             if (!content) return;
+
+            if (editingStoryId) {
+                const target = stories.find(s => s.id === editingStoryId);
+                if (target) {
+                    target.title = title;
+                    target.content = content;
+                    target.date = date;
+                    target.mood = mood;
+                    target.media = [...draftStoryMedia];
+                    target.hidden = isHidden;
+                    target.editedAt = Date.now();
+                }
+                saveLocal(STORAGE_KEYS.stories, stories);
+                renderStories();
+                resetStoryFormUI();
+                await saveToFirebase({ stories });
+                showToast(isHidden ? 'Perubahan disimpan (masih disembunyikan dari Bunga) 🙈' : 'Perubahan cerita berhasil disimpan! ✏️');
+                return;
+            }
 
             const newStory = {
                 id: 'story-' + Date.now(),
@@ -1828,6 +1925,7 @@
                 date,
                 mood,
                 media: [...draftStoryMedia],
+                hidden: isHidden,
                 comments: [],
                 createdAt: Date.now()
             };
@@ -1835,16 +1933,13 @@
             stories.unshift(newStory);
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
+            resetStoryFormUI();
             await saveToFirebase({ stories });
-
-            document.getElementById('story-title').value = '';
-            document.getElementById('story-content').value = '';
-            draftStoryMedia = [];
-            renderDraftStoryMedia();
-            showToast('Cerita berhasil disimpan & disinkronkan! 🐾');
+            showToast(isHidden ? 'Cerita disimpan & disembunyikan dulu dari Bunga 🙈' : 'Cerita berhasil disimpan & disinkronkan! 🐾');
         };
 
         window.handleDeleteStory = async function(id) {
+            if (editingStoryId === id) resetStoryFormUI();
             stories = stories.filter(s => s.id !== id);
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
@@ -1903,7 +1998,8 @@
 
         function renderStories() {
             const container = document.getElementById('stories-list');
-            const list = stories.length ? stories : [{
+            const visibleStories = isBungaMode ? stories.filter(s => !s.hidden) : stories;
+            const list = visibleStories.length ? visibleStories : [{
                 id: 'sample-1',
                 title: 'Selamat Datang di Jurnal untuk Bunga 🌸',
                 date: new Date().toISOString().slice(0, 10),
@@ -1916,19 +2012,28 @@
             const defaultCommentName = isBungaMode ? 'Bunga 🌸' : 'Aku';
 
             container.innerHTML = list.map(s => `
-                <article class="theme-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <article class="theme-card rounded-3xl p-5 sm:p-6 space-y-4 ${s.hidden ? 'opacity-80 border-dashed' : ''}">
                     <div class="flex items-start justify-between gap-3">
-                        <div>
+                        <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap mb-1">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(s.mood || '🌸 Cerita')}</span>
                                 <span class="text-xs font-semibold text-muted">${formatDateIndo(s.date)}</span>
+                                ${s.hidden ? `<span class="owner-only px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600">🙈 Disembunyikan dari Bunga</span>` : ''}
                             </div>
                             <h3 class="text-lg font-black tracking-tight">${escapeHtml(s.title)}</h3>
                         </div>
                         ${!s.id.startsWith('sample-') ? `
-                            <button onclick="handleDeleteStory('${s.id}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Cerita">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
+                            <div class="owner-only flex items-center gap-1.5 shrink-0">
+                                <button onclick="startEditStory('${s.id}')" class="p-2 rounded-xl theme-btn-secondary text-muted hover:opacity-100 cursor-pointer" title="Edit Cerita">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toggleHideStory('${s.id}')" class="p-2 rounded-xl theme-btn-secondary cursor-pointer ${s.hidden ? 'text-amber-600' : 'text-muted'}" title="${s.hidden ? 'Tampilkan ke Bunga' : 'Sembunyikan sementara dari Bunga'}">
+                                    <i data-lucide="${s.hidden ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="handleDeleteStory('${s.id}')" class="p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Cerita">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
                         ` : ''}
                     </div>
 
