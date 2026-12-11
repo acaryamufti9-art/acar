@@ -625,9 +625,15 @@
                         <textarea id="story-content" rows="4" required placeholder="Ceritain harimu di sini... Kamu bisa langsung drag & drop atau Ctrl+V foto, GIF, atau link Google Drive ke kotak ini!" class="w-full bg-transparent text-sm leading-relaxed focus:outline-none resize-y"></textarea>
 
                         <!-- Preview Media Visual Terpadu -->
-                        <div id="draft-story-media-preview" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 border-t" style="border-color: var(--border-color);"></div>
+                        <div id="draft-story-media-wrap" class="hidden pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
+                            <div class="flex items-center justify-between">
+                                <span id="draft-story-media-count" class="text-[11px] font-extrabold" style="color: var(--accent);">📸 Preview Lampiran (0)</span>
+                                <button type="button" onclick="clearDraftMedia()" class="text-[11px] font-bold text-muted hover:underline cursor-pointer">Hapus semua</button>
+                            </div>
+                            <div id="draft-story-media-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
 
-                        <input type="file" id="story-file-input" accept="image/*" multiple class="hidden" onchange="handleStoryFileSelect(event)">
+                        <input type="file" id="story-file-input" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif" multiple class="hidden" onchange="handleStoryFileSelect(event)">
 
                         <!-- Toolbar Ringkas -->
                         <div class="flex items-center justify-between flex-wrap gap-2 pt-2.5 border-t" style="border-color: var(--border-color);">
@@ -1530,10 +1536,16 @@
             }
         };
 
+        function isImageFile(file) {
+            if (!file) return false;
+            if (file.type && file.type.startsWith('image/')) return true;
+            return /\.(jpe?g|png|gif|webp|avif|bmp|svg|jfif|heic|heif)$/i.test(file.name || '');
+        }
+
         function setupStoryDropzone() {
+            const form = document.getElementById('story-form');
             const dropzone = document.getElementById('story-dropzone');
-            const textarea = document.getElementById('story-content');
-            if (!dropzone || !textarea) return;
+            if (!form || !dropzone) return;
 
             ['dragenter', 'dragover'].forEach(evt => {
                 dropzone.addEventListener(evt, e => {
@@ -1549,22 +1561,51 @@
             });
 
             dropzone.addEventListener('drop', e => {
-                const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
-                if (files.length) processStoryImageFiles(files);
+                const files = Array.from(e.dataTransfer?.files || []).filter(isImageFile);
+                if (files.length) {
+                    processStoryImageFiles(files);
+                } else if (e.dataTransfer?.files?.length) {
+                    showToast('File yang dijatuhkan bukan format gambar yang didukung.');
+                }
             });
 
-            textarea.addEventListener('paste', e => {
-                const items = Array.from(e.clipboardData?.items || []);
-                const imgFiles = items.filter(it => it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+            form.addEventListener('paste', e => {
+                if (e.target && e.target.id === 'inline-drive-url') return;
+                const cd = e.clipboardData;
+                if (!cd) return;
+
+                // 1. Cek file gambar langsung dari clipboardData.files & clipboardData.items
+                const directFiles = Array.from(cd.files || []).filter(isImageFile);
+                const itemFiles = Array.from(cd.items || [])
+                    .filter(it => it.kind === 'file' && (it.type.startsWith('image/') || !it.type))
+                    .map(it => it.getAsFile())
+                    .filter(isImageFile);
+                const imgFiles = directFiles.length ? directFiles : itemFiles;
                 if (imgFiles.length) {
                     e.preventDefault();
                     processStoryImageFiles(imgFiles);
                     return;
                 }
-                const text = e.clipboardData?.getData('text') || '';
-                if (/^https?:\/\/(drive\.google\.com|youtu\.be|www\.youtube\.com|.*\.(gif|jpg|jpeg|png|webp|mp4))(\/|\?|$)/i.test(text.trim())) {
+
+                // 2. Cek jika menyalin gambar langsung dari halaman web (HTML <img>)
+                const html = cd.getData('text/html') || '';
+                if (html && /<img[^>]+src=/i.test(html)) {
+                    const m = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+                    const imgSrc = m && m[1] ? m[1].trim() : '';
+                    if (imgSrc && (imgSrc.startsWith('http://') || imgSrc.startsWith('https://') || imgSrc.startsWith('data:image/'))) {
+                        e.preventDefault();
+                        draftStoryMedia.push({ url: imgSrc });
+                        renderDraftStoryMedia();
+                        showToast('Gambar dari clipboard berhasil masuk ke preview! 📸');
+                        return;
+                    }
+                }
+
+                // 3. Cek jika menempel URL gambar / video / Drive / YouTube
+                const text = (cd.getData('text/plain') || cd.getData('text') || '').trim();
+                if (/^https?:\/\/(drive\.google\.com|youtu\.be|www\.youtube\.com|youtube\.com|.*\.(gif|jpe?g|png|webp|avif|bmp|svg|jfif|mp4|webm))(\/|\?|#|$)/i.test(text)) {
                     e.preventDefault();
-                    draftStoryMedia.push({ url: text.trim() });
+                    draftStoryMedia.push({ url: text });
                     renderDraftStoryMedia();
                     showToast('Link media otomatis berubah jadi preview visual! ✨');
                 }
@@ -1572,14 +1613,21 @@
         }
 
         window.handleStoryFileSelect = function(e) {
-            const files = Array.from(e.target.files || []);
-            if (files.length) processStoryImageFiles(files);
+            const files = Array.from(e.target.files || []).filter(isImageFile);
+            if (files.length) {
+                processStoryImageFiles(files);
+            } else if (e.target.files?.length) {
+                showToast('Pilih file gambar (JPG, PNG, WEBP, atau GIF) ya!');
+            }
             e.target.value = '';
         };
 
         function processStoryImageFiles(files) {
             files.forEach(file => {
-                if (file.type === 'image/gif') {
+                const isHeic = /\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
+                const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
+
+                if (isGif) {
                     if (file.size > 750 * 1024) {
                         showToast('Ukuran GIF >750KB, gunakan GIF lebih ringan ya biar cepat tersimpan.');
                         return;
@@ -1588,16 +1636,29 @@
                     reader.onload = ev => {
                         draftStoryMedia.push({ url: ev.target.result });
                         renderDraftStoryMedia();
+                        showToast('Preview GIF berhasil ditambahkan! ✨');
                     };
                     reader.readAsDataURL(file);
                     return;
                 }
+
                 const reader = new FileReader();
                 reader.onload = ev => {
+                    const rawDataUrl = ev.target.result;
                     const img = new Image();
                     img.onload = () => {
+                        const natW = img.naturalWidth || img.width;
+                        const natH = img.naturalHeight || img.height;
+                        if (!natW || !natH) {
+                            if (rawDataUrl && rawDataUrl.startsWith('data:image/')) {
+                                draftStoryMedia.push({ url: rawDataUrl });
+                                renderDraftStoryMedia();
+                                showToast('Preview foto berhasil ditambahkan! 📸');
+                            }
+                            return;
+                        }
                         const maxDim = 960;
-                        let w = img.width, h = img.height;
+                        let w = natW, h = natH;
                         if (w > maxDim || h > maxDim) {
                             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
                             else { w = Math.round((w * maxDim) / h); h = maxDim; }
@@ -1605,16 +1666,31 @@
                         const canvas = document.createElement('canvas');
                         canvas.width = w;
                         canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        draftStoryMedia.push({ url: canvas.toDataURL('image/jpeg', 0.78) });
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                        draftStoryMedia.push({ url: compressed.startsWith('data:image/') ? compressed : rawDataUrl });
                         renderDraftStoryMedia();
+                        showToast('Preview foto berhasil ditambahkan! 📸');
                     };
                     img.onerror = () => {
-                        draftStoryMedia.push({ url: ev.target.result });
-                        renderDraftStoryMedia();
+                        if (isHeic) {
+                            showToast('Format foto HEIC (iPhone/Mac) belum bisa dipreview browser ini. Ubah ke JPG/PNG dulu ya!');
+                            return;
+                        }
+                        if (rawDataUrl && rawDataUrl.startsWith('data:image/')) {
+                            draftStoryMedia.push({ url: rawDataUrl });
+                            renderDraftStoryMedia();
+                            showToast('Preview foto berhasil ditambahkan! 📸');
+                        } else {
+                            showToast('Gagal membaca file gambar tersebut.');
+                        }
                     };
-                    img.src = ev.target.result;
+                    img.src = rawDataUrl;
                 };
+                reader.onerror = () => showToast('Gagal memuat file gambar dari perangkat.');
                 reader.readAsDataURL(file);
             });
         }
@@ -1634,6 +1710,7 @@
             input.value = '';
             toggleInlineVideoDriveInput(false);
             renderDraftStoryMedia();
+            showToast('Lampiran ditambahkan ke preview! ✨');
         };
 
         window.removeDraftMedia = function(idx) {
@@ -1641,27 +1718,37 @@
             renderDraftStoryMedia();
         };
 
+        window.clearDraftMedia = function() {
+            draftStoryMedia = [];
+            renderDraftStoryMedia();
+        };
+
         function renderDraftStoryMedia() {
-            const wrap = document.getElementById('draft-story-media-preview');
+            const outerWrap = document.getElementById('draft-story-media-wrap');
+            const grid = document.getElementById('draft-story-media-preview');
+            const countEl = document.getElementById('draft-story-media-count');
+            if (!outerWrap || !grid) return;
+
             if (!draftStoryMedia.length) {
-                wrap.classList.add('hidden');
-                wrap.innerHTML = '';
+                outerWrap.classList.add('hidden');
+                grid.innerHTML = '';
                 return;
             }
-            wrap.classList.remove('hidden');
-            wrap.innerHTML = draftStoryMedia.map((m, i) => `
-                <div class="relative rounded-xl overflow-hidden border theme-subtle aspect-video" style="border-color: var(--border-color);">
+            outerWrap.classList.remove('hidden');
+            if (countEl) countEl.textContent = `📸 Preview Lampiran (${draftStoryMedia.length})`;
+            grid.innerHTML = draftStoryMedia.map((m, i) => `
+                <div class="relative rounded-xl overflow-hidden border theme-subtle h-28 sm:h-32" style="border-color: var(--border-color);">
                     ${renderMediaEmbedHTML(m.url, true)}
-                    <button type="button" onclick="removeDraftMedia(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center cursor-pointer">×</button>
+                    <button type="button" onclick="removeDraftMedia(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs font-bold flex items-center justify-center cursor-pointer shadow" title="Hapus lampiran">×</button>
                 </div>
             `).join('');
         }
 
         function renderMediaEmbedHTML(url, compact = false) {
             const u = (url || '').trim();
-            // Data URL / Direct Image / GIF
-            if (u.startsWith('data:image/') || /\.(gif|jpg|jpeg|png|webp)(\?.*)?$/i.test(u)) {
-                return `<img src="${escapeHtml(u)}" alt="Lampiran media" class="w-full ${compact ? 'h-full object-cover' : 'max-h-96 object-contain bg-black/5'}">`;
+            // Data URL / Blob / Direct Image / GIF
+            if (u.startsWith('data:image/') || u.startsWith('blob:') || /\.(gif|jpe?g|png|webp|avif|bmp|svg|jfif)(\?.*)?(#.*)?$/i.test(u)) {
+                return `<img src="${escapeHtml(u)}" alt="Lampiran media" class="block w-full ${compact ? 'h-full object-cover' : 'max-h-96 object-contain bg-black/5'}" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center p-2 text-[11px] font-bold text-center text-muted\\'>Gambar gagal dimuat</div>'">`;
             }
             // Google Drive
             const driveMatch = u.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || u.match(/drive\.google\.com\/open\?id=([^&]+)/i);
