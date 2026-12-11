@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="senja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Harian untuk Bunga 🌸</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Quicksand & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* =========================================
+           1. 6 PALET AUTO-TEMA DINAMIS
+        ========================================= */
+        :root, [data-theme="senja"] {
+            --bg-main: #FFF7F0;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #FFECE0;
+            --text-primary: #3D241C;
+            --text-muted: #8C6253;
+            --accent: #E86A42;
+            --accent-hover: #D45630;
+            --accent-soft: rgba(232, 106, 66, 0.14);
+            --border-color: #F5D5C6;
+            --pattern-color: rgba(232, 106, 66, 0.08);
+            --shadow-card: 0 10px 30px -10px rgba(232, 106, 66, 0.15);
+        }
+
+        [data-theme="malam"] {
+            --bg-main: #101324;
+            --bg-card: #1A1F38;
+            --bg-subtle: #252B4A;
+            --text-primary: #F3F5FF;
+            --text-muted: #9AA3CC;
+            --accent: #A87FFB;
+            --accent-hover: #9162F5;
+            --accent-soft: rgba(168, 127, 251, 0.18);
+            --border-color: #2E365C;
+            --pattern-color: rgba(168, 127, 251, 0.09);
+            --shadow-card: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+        }
+
+        [data-theme="hujan"] {
+            --bg-main: #F3F6FA;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #E3ECF5;
+            --text-primary: #1F3144;
+            --text-muted: #607A94;
+            --accent: #4A7EB5;
+            --accent-hover: #38689C;
+            --accent-soft: rgba(74, 126, 181, 0.14);
+            --border-color: #CBD9E8;
+            --pattern-color: rgba(74, 126, 181, 0.08);
+            --shadow-card: 0 10px 30px -10px rgba(74, 126, 181, 0.15);
+        }
+
+        [data-theme="pagi"] {
+            --bg-main: #F2FAF6;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #E1F4EA;
+            --text-primary: #1B3B2E;
+            --text-muted: #588270;
+            --accent: #2D9C6F;
+            --accent-hover: #218059;
+            --accent-soft: rgba(45, 156, 111, 0.14);
+            --border-color: #C4E8D6;
+            --pattern-color: rgba(45, 156, 111, 0.08);
+            --shadow-card: 0 10px 30px -10px rgba(45, 156, 111, 0.14);
+        }
+
+        [data-theme="sakura"] {
+            --bg-main: #FFF5F8;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #FFE4EE;
+            --text-primary: #4A2538;
+            --text-muted: #9A6680;
+            --accent: #EC5B94;
+            --accent-hover: #D6427C;
+            --accent-soft: rgba(236, 91, 148, 0.14);
+            --border-color: #FACCE0;
+            --pattern-color: rgba(236, 91, 148, 0.09);
+            --shadow-card: 0 10px 30px -10px rgba(236, 91, 148, 0.16);
+        }
+
+        [data-theme="kelabu"] {
+            --bg-main: #F5F4F7;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #E9E6EF;
+            --text-primary: #2D2A38;
+            --text-muted: #6E6A80;
+            --accent: #7E6BC4;
+            --accent-hover: #6754B0;
+            --accent-soft: rgba(126, 107, 196, 0.15);
+            --border-color: #D7D2E3;
+            --pattern-color: rgba(126, 107, 196, 0.08);
+            --shadow-card: 0 10px 30px -10px rgba(126, 107, 196, 0.15);
+        }
+
+        /* =========================================
+           2. BASE & POLA BACKGROUND KUCING + BUNGA
+        ========================================= */
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.7s ease, color 0.7s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(var(--pattern-color) 2px, transparent 2px),
+                radial-gradient(var(--pattern-color) 1.4px, transparent 1.4px);
+            background-size: 38px 38px;
+            background-position: 0 0, 19px 19px;
+        }
+
+        h1, h2, h3, .font-cute {
+            font-family: 'Quicksand', 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .theme-card {
+            background-color: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            transition: background-color 0.7s ease, border-color 0.7s ease, box-shadow 0.7s ease;
+        }
+
+        .theme-subtle {
+            background-color: var(--bg-subtle);
+            transition: background-color 0.7s ease;
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+            transition: color 0.7s ease;
+        }
+
+        .theme-btn-primary {
+            background-color: var(--accent);
+            color: #FFFFFF;
+            transition: background-color 0.3s ease, transform 0.15s ease, opacity 0.2s ease;
+        }
+        .theme-btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+        .theme-btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .theme-btn-secondary {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.15s ease;
+        }
+        .theme-btn-secondary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .theme-input {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-color);
+            transition: border-color 0.25s ease, background-color 0.7s ease, color 0.7s ease;
+        }
+        .theme-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Mode Bunga menyembunyikan elemen khusus pemilik */
+        body.mode-bunga .owner-only {
+            display: none !important;
+        }
+
+        /* =========================================
+           3. ANIMASI KUCING, MUSIK & PARTIKEL
+        ========================================= */
+        @keyframes catBlink {
+            0%, 44%, 48%, 100% { transform: scaleY(1); }
+            46% { transform: scaleY(0.1); }
+        }
+        .cat-eye-blink {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: catBlink 4.2s infinite;
+        }
+
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(14deg); }
+        }
+        .cat-tail-wag {
+            transform-box: fill-box;
+            transform-origin: bottom left;
+            animation: tailWag 2.2s ease-in-out infinite;
+        }
+
+        @keyframes earTwitch {
+            0%, 88%, 100% { transform: rotate(0deg); }
+            92% { transform: rotate(-10deg); }
+            96% { transform: rotate(5deg); }
+        }
+        .cat-ear-twitch {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: earTwitch 3.8s ease-in-out infinite;
+        }
+
+        @keyframes pawWave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-18deg); }
+            50% { transform: rotate(12deg); }
+            75% { transform: rotate(-14deg); }
+        }
+        .cat-paw-wave {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: pawWave 1.6s ease-in-out infinite;
+        }
+
+        @keyframes yarnBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(180deg); }
+        }
+        .yarn-bounce {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: yarnBounce 1.4s ease-in-out infinite;
+        }
+
+        @keyframes steamRise {
+            0% { transform: translateY(4px) scale(0.8); opacity: 0; }
+            50% { opacity: 0.85; }
+            100% { transform: translateY(-10px) scale(1.1); opacity: 0; }
+        }
+        .tea-steam { animation: steamRise 2.2s ease-out infinite; }
+        .tea-steam-2 { animation: steamRise 2.2s ease-out 0.9s infinite; }
+
+        @keyframes boxPeek {
+            0%, 100% { transform: translateY(5px); }
+            50% { transform: translateY(-3px); }
+        }
+        .cat-box-peek { animation: boxPeek 2.4s ease-in-out infinite; }
+
+        @keyframes butterflyFlutter {
+            0%, 100% { transform: translate(0, 0) rotate(-6deg) scaleX(1); }
+            25% { transform: translate(-4px, -6px) rotate(6deg) scaleX(0.75); }
+            50% { transform: translate(3px, -10px) rotate(-4deg) scaleX(1); }
+            75% { transform: translate(5px, -4px) rotate(8deg) scaleX(0.75); }
+        }
+        .butterfly-flutter {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: butterflyFlutter 1.8s ease-in-out infinite;
+        }
+
+        @keyframes floatUpFade {
+            0% { transform: translateY(0) scale(0.7); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translateY(-22px) scale(1.15); opacity: 0; }
+        }
+        .float-particle { animation: floatUpFade 2.2s ease-out infinite; }
+        .float-particle-delay { animation: floatUpFade 2.2s ease-out 1s infinite; }
+
+        @keyframes catBob {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-3px) rotate(3deg); }
+        }
+        .is-playing .music-cat-bob { animation: catBob 0.9s ease-in-out infinite; }
+
+        .music-note-float { opacity: 0; pointer-events: none; }
+        .is-playing .music-note-float { animation: floatUpFade 1.8s ease-out infinite; }
+        .is-playing .music-note-float.delay-1 { animation-delay: 0.8s; }
+        .cat-zzz { opacity: 0.85; animation: floatUpFade 2.6s ease-out infinite; }
+        .is-playing .cat-zzz { opacity: 0 !important; animation: none; }
+
+        /* Equalizer Bars */
+        .eq-bar {
+            width: 3px;
+            height: 4px;
+            border-radius: 99px;
+            background-color: var(--accent);
+            transition: height 0.2s ease;
+        }
+        @keyframes eqBounce {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .is-playing .eq-bar:nth-child(1) { animation: eqBounce 0.6s ease-in-out infinite; }
+        .is-playing .eq-bar:nth-child(2) { animation: eqBounce 0.8s ease-in-out 0.15s infinite; }
+        .is-playing .eq-bar:nth-child(3) { animation: eqBounce 0.55s ease-in-out 0.3s infinite; }
+        .is-playing .eq-bar:nth-child(4) { animation: eqBounce 0.75s ease-in-out 0.1s infinite; }
+
+        /* Welcome Curtain */
+        #welcome-curtain {
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #welcome-curtain.curtain-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Pet Heart Burst */
+        @keyframes heartBurst {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), -50px) scale(1.3); opacity: 0; }
+        }
+        .pet-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: heartBurst 1s ease-out forwards;
+        }
+
+        @keyframes catJumpPet {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-10px) scale(1.08); }
+            65% { transform: translateY(-4px) scale(0.97); }
+        }
+        .cat-pet-bounce {
+            animation: catJumpPet 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 99px; }
+    </style>
+</head>
+<body class="antialiased pb-28">
+
+    <!-- =========================================
+         LAYAR SAMBUTAN MANIS UNTUK BUNGA 🌸
+    ========================================= -->
+    <div id="welcome-curtain" class="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-main) 92%, transparent);">
+        <div class="theme-card rounded-3xl max-w-md w-full p-7 sm:p-8 text-center relative overflow-hidden">
+            <div class="absolute -top-6 -right-6 text-6xl opacity-15 select-none">🌸</div>
+            <div class="absolute -bottom-6 -left-6 text-6xl opacity-15 select-none">🐾</div>
+
+            <!-- Kucing Berkedip Memegang Bunga -->
+            <div class="w-32 h-32 mx-auto mb-4 relative flex items-center justify-center">
+                <span class="float-particle absolute top-1 right-3 text-lg">🌸</span>
+                <span class="float-particle-delay absolute top-3 left-3 text-base">💗</span>
+                <svg viewBox="0 0 120 120" class="w-28 h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M90 88 C108 82 110 60 98 54" stroke="var(--text-primary)" stroke-width="6" stroke-linecap="round" class="cat-tail-wag"/>
+                    <ellipse cx="60" cy="86" rx="28" ry="22" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
+                    <path d="M35 46 L28 20 L52 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round" class="cat-ear-twitch"/>
+                    <path d="M36 42 L32 27 L46 35 Z" fill="#FFB3C6"/>
+                    <path d="M85 46 L92 20 L68 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M84 42 L88 27 L74 35 Z" fill="#FFB3C6"/>
+                    <circle cx="60" cy="54" r="27" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
+                    <g class="cat-eye-blink">
+                        <circle cx="49" cy="52" r="4" fill="var(--text-primary)"/>
+                        <circle cx="47.5" cy="50.5" r="1.3" fill="#FFF"/>
+                        <circle cx="71" cy="52" r="4" fill="var(--text-primary)"/>
+                        <circle cx="69.5" cy="50.5" r="1.3" fill="#FFF"/>
+                    </g>
+                    <ellipse cx="42" cy="59" rx="4.5" ry="2.5" fill="#FFB3C6" opacity="0.8"/>
+                    <ellipse cx="78" cy="59" rx="4.5" ry="2.5" fill="#FFB3C6" opacity="0.8"/>
+                    <path d="M57 58 L63 58 L60 61 Z" fill="#FF7597"/>
+                    <path d="M54 63 Q57 66 60 63 Q63 66 66 63" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Bunga Sakura -->
+                    <circle cx="60" cy="86" r="8" fill="#FFB3C6"/>
+                    <circle cx="60" cy="86" r="3" fill="#FFD166"/>
+                    <ellipse cx="48" cy="88" rx="7" ry="5" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5"/>
+                    <ellipse cx="72" cy="88" rx="7" ry="5" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-2" style="background-color: var(--accent-soft); color: var(--accent);">
+                Ruang Cerita Spesial
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">Halo Bunga 🌸</h2>
+            <p class="text-sm text-muted leading-relaxed mb-6">
+                Ada cerita harian, kucing lucu yang ganti tiap hari, dan 27 lagu pilihan yang siap nemenin kamu hari ini.
+            </p>
+
+            <div class="flex flex-col gap-2.5">
+                <button onclick="enterJournalWithMusic(true)" class="w-full py-3.5 px-5 rounded-2xl theme-btn-primary font-extrabold text-sm sm:text-base shadow-lg cursor-pointer flex items-center justify-center gap-2">
+                    <span>Buka Jurnal & Putar Musik 🐾</span>
+                </button>
+                <button onclick="enterJournalWithMusic(false)" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-muted hover:underline cursor-pointer">
+                    Masuk tanpa memutar musik dulu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         STICKY TOP HEADER & GLOBAL MUSIC BAR
+    ========================================= -->
+    <header class="sticky top-0 z-40 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-card) 92%, transparent); border-color: var(--border-color); transition: background-color 0.7s ease, border-color 0.7s ease;">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2.5">
+            <!-- Brand + Indikator Status Sinkronisasi -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl theme-btn-primary flex items-center justify-center shrink-0 shadow-sm text-lg">
+                    🐱
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-black tracking-tight truncate">Untuk Bunga 🌸</h1>
+                        <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold theme-subtle text-muted shrink-0" title="Status sinkronisasi Firebase Realtime Database">
+                            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                            <span id="sync-status-text" class="hidden sm:inline">Menyambungkan...</span>
+                        </span>
+                    </div>
+                    <p id="header-date-short" class="text-[11px] font-semibold text-muted truncate">Jurnal Harian & Kucing</p>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button onclick="openSettingsModal()" class="owner-only p-2.5 rounded-xl theme-btn-secondary flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Pengaturan Playlist, GIF Kucing, Tema & PIN">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Pengaturan</span>
+                </button>
+
+                <button onclick="copyBungaLink()" class="p-2.5 rounded-xl theme-btn-secondary flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Salin Link Khusus Bunga (?mode=bunga)">
+                    <i data-lucide="heart-handshake" class="w-4 h-4" style="color: var(--accent);"></i>
+                    <span class="hidden sm:inline">Link untuk Bunga</span>
+                </button>
+
+                <button id="btn-mode-toggle" onclick="handleModeToggle()" class="px-3 py-2.5 rounded-xl theme-btn-primary flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                    <i id="mode-icon" data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                    <span id="mode-label">Mode Pemilik</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- STICKY TOP GLOBAL MUSIC BAR (HTML5 AUDIO) -->
+        <div id="global-music-dock" class="border-t" style="border-color: var(--border-color); background-color: color-mix(in srgb, var(--bg-subtle) 60%, var(--bg-card));">
+            <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2">
+                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5">
+                    <!-- Kucing Ber-headphone + Transport Controls -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="relative w-9 h-9 shrink-0 flex items-center justify-center" title="Kucing Pendengar Musik">
+                            <span class="music-note-float absolute -top-2 right-0 text-[11px] font-bold" style="color: var(--accent);">♪</span>
+                            <span class="music-note-float delay-1 absolute -top-1 -left-1 text-[10px] font-bold" style="color: var(--accent);">♫</span>
+                            <span class="cat-zzz absolute -top-2 right-0 text-[9px] font-black text-muted">Zzz</span>
+                            <svg viewBox="0 0 64 64" class="w-8 h-8 music-cat-bob" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 34 C12 14 52 14 52 34" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M18 30 L16 14 L30 22 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5" stroke-linejoin="round"/>
+                                <path d="M46 30 L48 14 L34 22 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5" stroke-linejoin="round"/>
+                                <circle cx="32" cy="37" r="17" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5"/>
+                                <rect x="8" y="30" width="7" height="14" rx="3.5" fill="var(--accent)"/>
+                                <rect x="49" y="30" width="7" height="14" rx="3.5" fill="var(--accent)"/>
+                                <path d="M23 36 Q26 33 29 36" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M35 36 Q38 33 41 36" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M29 42 Q32 45 35 42" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <div class="flex items-center gap-1">
+                            <button onclick="prevGlobalTrack()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Lagu Sebelumnya">
+                                <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="toggleGlobalPlay()" class="w-9 h-9 rounded-full theme-btn-primary flex items-center justify-center cursor-pointer shadow-sm" title="Putar / Jeda">
+                                <i id="global-play-icon" data-lucide="play" class="w-4 h-4 fill-current ml-0.5"></i>
+                            </button>
+                            <button onclick="nextGlobalTrack()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Skip / Lagu Berikutnya">
+                                <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="replayCurrentTrack()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Ulangi dari 0:00">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button id="btn-repeat-mode" onclick="toggleRepeatMode()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Mode Ulang: Repeat All">
+                                <i id="repeat-mode-icon" data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Center: Track Info + Progress Bar -->
+                    <div class="min-w-0 flex-1 order-last md:order-none w-full md:w-auto space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="flex items-end gap-0.5 h-3.5 shrink-0">
+                                    <span class="eq-bar"></span>
+                                    <span class="eq-bar"></span>
+                                    <span class="eq-bar"></span>
+                                    <span class="eq-bar"></span>
+                                </div>
+                                <p id="global-track-title" class="text-xs font-extrabold truncate">Akad</p>
+                            </div>
+                            <span id="auto-theme-badge" class="text-[10px] font-bold text-muted shrink-0 hidden sm:inline">
+                                Senja Akustik • 1/27
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span id="track-current-time" class="text-[10px] font-bold text-muted tabular-nums w-8 text-right shrink-0">0:00</span>
+                            <input type="range" id="track-progress-bar" min="0" max="100" value="0" step="0.1" oninput="seekGlobalTrack(this.value)" class="flex-1 h-1.5 rounded-lg accent-current cursor-pointer">
+                            <span id="track-total-duration" class="text-[10px] font-bold text-muted tabular-nums w-8 shrink-0">0:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Playlist Modal, Auto-Theme, Volume -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openPlaylistModal()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[10px] font-extrabold flex items-center gap-1 cursor-pointer" title="Pilih Lagu dari Daftar Putar">
+                            <i data-lucide="list-music" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                            <span>Daftar Lagu</span>
+                        </button>
+
+                        <button id="btn-auto-theme" onclick="toggleAutoTheme()" class="p-1.5 sm:px-2 sm:py-1.5 rounded-xl theme-btn-secondary text-[10px] font-bold flex items-center gap-1 cursor-pointer" title="Aktifkan/Matikan Auto-Tema">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                            <span id="auto-theme-label" class="hidden lg:inline">Auto-Tema: ON</span>
+                        </button>
+
+                        <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-xl theme-subtle" title="Volume">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-muted"></i>
+                            <input type="range" id="global-volume" min="0" max="100" value="80" oninput="setGlobalVolume(this.value)" class="w-14 h-1 accent-current cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================= -->
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- WIDGET "KUCING HARI INI 🐾" (OTOMATIS GANTI TIAP HARI) -->
+        <section class="theme-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl theme-subtle flex items-center justify-center shrink-0 overflow-hidden border" style="border-color: var(--border-color);">
+                    <div id="daily-cat-stage" class="w-full h-full flex items-center justify-center p-2"></div>
+                    <span id="daily-cat-today-badge" class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold theme-btn-primary shadow-sm">
+                        Hari Ini
+                    </span>
+                </div>
+
+                <div class="flex-1 text-center sm:text-left min-w-0">
+                    <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap mb-1">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">
+                            🐾 Kucing Hari Ini
+                        </span>
+                        <span id="daily-cat-day-label" class="text-xs font-bold text-muted"></span>
+                    </div>
+                    <h2 id="daily-cat-title" class="text-lg sm:text-xl font-black tracking-tight mb-1">
+                        Semangat ya, Bunga! 🐾
+                    </h2>
+                    <p id="daily-cat-desc" class="text-xs sm:text-sm text-muted leading-relaxed mb-3">
+                        Semoga harimu lembut, hangat, dan penuh hal-hal lucu hari ini.
+                    </p>
+
+                    <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                        <button onclick="toggleCatDayPicker()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="calendar-heart" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                            <span>Lihat Kucing Hari Lain</span>
+                        </button>
+                        <button onclick="openSettingsModal('catgif')" class="owner-only px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                            <span>Ganti GIF</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7-Day Cat Preview Picker -->
+            <div id="cat-day-picker" class="hidden mt-4 pt-3.5 border-t" style="border-color: var(--border-color);">
+                <p class="text-[11px] font-bold text-muted mb-2">Pilih hari untuk melihat animasi kucing lainnya:</p>
+                <div id="cat-day-buttons" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5"></div>
+            </div>
+        </section>
+
+        <!-- NAVIGASI 2 TAB TERPISAH -->
+        <div class="flex items-center gap-2 p-1.5 rounded-2xl theme-card">
+            <button id="tab-btn-stories" onclick="switchMainTab('stories')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary">
+                <span>Cerita Harian 🐾</span>
+            </button>
+            <button id="tab-btn-videos" onclick="switchMainTab('videos')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all text-muted">
+                <span>Galeri Video & Film 🎬</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: CERITA HARIAN 🐾 -->
+        <section id="tab-panel-stories" class="space-y-6">
+            <!-- Form Cerita Terpadu (Khusus Mode Pemilik) -->
+            <div class="owner-only relative pt-6">
+                <!-- Kucing Mengintip di Atas Editor -->
+                <div class="absolute top-0 right-8 w-20 h-10 pointer-events-none select-none z-10">
+                    <svg viewBox="0 0 100 50" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 48 L16 14 L40 28 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M78 48 L84 14 L60 28 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M20 50 C20 22 80 22 80 50" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
+                        <circle cx="38" cy="39" r="3.5" fill="var(--text-primary)" class="cat-eye-blink"/>
+                        <circle cx="62" cy="39" r="3.5" fill="var(--text-primary)" class="cat-eye-blink"/>
+                        <path d="M47 45 L53 45 L50 48 Z" fill="#FF7597"/>
+                    </svg>
+                </div>
+
+                <form id="story-form" onsubmit="handleSaveStory(event)" class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="text-base font-black flex items-center gap-2">
+                            <span>✍️ Tulis Cerita Hari Ini</span>
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="story-date" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-input">
+                            <select id="story-mood" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-input">
+                                <option value="🌸 Bahagia">🌸 Bahagia</option>
+                                <option value="🐱 Gemas">🐱 Gemas</option>
+                                <option value="☕ Santai">☕ Santai</option>
+                                <option value="🌧️ Syahdu">🌧️ Syahdu</option>
+                                <option value="💖 Kangen Bunga">💖 Kangen Bunga</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="text" id="story-title" placeholder="Judul cerita hari ini (opsional)..." class="w-full px-4 py-2.5 rounded-2xl text-sm font-bold theme-input">
+
+                    <!-- Kotak Editor Terpadu (Drag & Drop + Ctrl+V Foto/GIF/Link Drive) -->
+                    <div id="story-dropzone" class="rounded-2xl p-3 theme-input space-y-3 transition-all">
+                        <textarea id="story-content" rows="4" required placeholder="Ceritain harimu di sini... Kamu bisa langsung drag & drop atau Ctrl+V foto, GIF, atau link Google Drive ke kotak ini!" class="w-full bg-transparent text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+
+                        <!-- Preview Media Visual Terpadu -->
+                        <div id="draft-story-media-preview" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 border-t" style="border-color: var(--border-color);"></div>
+
+                        <input type="file" id="story-file-input" accept="image/*" multiple class="hidden" onchange="handleStoryFileSelect(event)">
+
+                        <!-- Toolbar Ringkas -->
+                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2.5 border-t" style="border-color: var(--border-color);">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" onclick="document.getElementById('story-file-input').click()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="image-plus" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                                    <span>Foto / GIF</span>
+                                </button>
+                                <button type="button" onclick="toggleInlineVideoDriveInput()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="film" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                                    <span>Video / Drive</span>
+                                </button>
+                            </div>
+                            <span class="text-[11px] text-muted">Drag & drop atau Ctrl+V media langsung di sini</span>
+                        </div>
+
+                        <!-- Popover Ringkas Video / Drive -->
+                        <div id="inline-drive-bar" class="hidden flex items-center gap-2 pt-2">
+                            <input type="url" id="inline-drive-url" placeholder="Tempel link Google Drive / YouTube / MP4 lalu klik Tambah..." class="flex-1 px-3 py-1.5 rounded-xl text-xs theme-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addInlineDriveMedia();}">
+                            <button type="button" onclick="addInlineDriveMedia()" class="px-3 py-1.5 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Tambah</button>
+                            <button type="button" onclick="toggleInlineVideoDriveInput(false)" class="p-1.5 rounded-xl theme-btn-secondary cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-sm font-extrabold flex items-center gap-2 cursor-pointer shadow-sm">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Simpan Cerita</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Kartu Cerita -->
+            <div id="stories-list" class="space-y-5"></div>
+        </section>
+
+        <!-- TAB 2: GALERI VIDEO & FILM 🎬 -->
+        <section id="tab-panel-videos" class="hidden space-y-6">
+            <form id="video-form" onsubmit="handleSaveVideo(event)" class="owner-only theme-card rounded-3xl p-4 sm:p-6 space-y-4">
+                <h3 class="text-base font-black flex items-center gap-2">
+                    <span>🎬 Tambah Video / Film ke Galeri</span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" id="video-title" required placeholder="Judul video / film..." class="px-4 py-2.5 rounded-2xl text-sm font-semibold theme-input">
+                    <input type="url" id="video-url" required placeholder="Link Google Drive / YouTube / MP4..." class="px-4 py-2.5 rounded-2xl text-sm theme-input">
+                </div>
+                <input type="text" id="video-note" placeholder="Catatan singkat untuk Bunga (opsional)..." class="w-full px-4 py-2.5 rounded-2xl text-sm theme-input">
+                <div class="flex justify-end">
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-sm font-extrabold flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Tambah ke Galeri</span>
+                    </button>
+                </div>
+            </form>
+
+            <div id="videos-list" class="grid grid-cols-1 gap-5"></div>
+        </section>
+    </main>
+
+    <!-- =========================================
+         FLOATING MASKOT KUCING INTERAKTIF "MOCHI" (KIRI BAWAH)
+    ========================================= -->
+    <div id="floating-cat-mascot" class="hidden fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 flex flex-col items-start gap-2 select-none">
+        <!-- Balon Kata Manis -->
+        <div id="cat-pet-bubble" class="hidden max-w-[230px] sm:max-w-[260px] theme-card rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs font-bold leading-snug shadow-xl relative">
+            <p id="cat-pet-bubble-text">Meow~ Halo Bunga! Elus aku dong 🐾</p>
+            <button type="button" onclick="hideCatBubble()" class="absolute -top-2 -right-2 w-5 h-5 rounded-full theme-btn-secondary text-[10px] font-black flex items-center justify-center cursor-pointer shadow-sm" title="Tutup pesan">×</button>
+        </div>
+
+        <!-- Mode Penuh -->
+        <div id="cat-mascot-expanded" class="relative group">
+            <button type="button" onclick="toggleCatMascotMinimize(true)" class="absolute -top-1.5 -right-1.5 z-10 w-5 h-5 rounded-full theme-btn-secondary text-[11px] font-black flex items-center justify-center cursor-pointer shadow-sm opacity-80 hover:opacity-100" title="Kecilkan Mochi">
+                ×
+            </button>
+
+            <span id="cat-pet-counter-badge" class="hidden absolute -top-2 -left-1 z-10 px-1.5 py-0.5 rounded-full theme-btn-primary text-[9px] font-black shadow-sm">
+                💖 0
+            </span>
+
+            <button type="button" id="cat-mascot-btn" onclick="petCompanionCat(event)" class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full theme-card p-1.5 flex items-center justify-center cursor-pointer shadow-xl hover:scale-105 active:scale-95 transition-transform" title="Klik / elus Mochi si kucing 🐾">
+                <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M90 88 C108 82 110 62 98 56" stroke="var(--text-primary)" stroke-width="6" stroke-linecap="round" class="cat-tail-wag"/>
+                    <ellipse cx="60" cy="88" rx="28" ry="20" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
+                    <path d="M35 46 L28 19 L52 33 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round" class="cat-ear-twitch"/>
+                    <path d="M36 41 L32 26 L46 34 Z" fill="#FFB3C6"/>
+                    <path d="M85 46 L92 19 L68 33 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M84 41 L88 26 L74 34 Z" fill="#FFB3C6"/>
+                    <circle cx="60" cy="54" r="27" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
+                    <!-- Mata Normal -->
+                    <g id="mascot-eyes-normal" class="cat-eye-blink">
+                        <circle cx="49" cy="52" r="4.2" fill="var(--text-primary)"/>
+                        <circle cx="47.5" cy="50.5" r="1.4" fill="#FFF"/>
+                        <circle cx="71" cy="52" r="4.2" fill="var(--text-primary)"/>
+                        <circle cx="69.5" cy="50.5" r="1.4" fill="#FFF"/>
+                    </g>
+                    <!-- Mata Senang (^ ^) saat Dielus -->
+                    <g id="mascot-eyes-happy" class="hidden">
+                        <path d="M43 54 Q49 46 55 54" stroke="var(--text-primary)" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M65 54 Q71 46 77 54" stroke="var(--text-primary)" stroke-width="3.2" stroke-linecap="round"/>
+                    </g>
+                    <ellipse cx="41" cy="59" rx="4.8" ry="2.6" fill="#FFB3C6" opacity="0.85"/>
+                    <ellipse cx="79" cy="59" rx="4.8" ry="2.6" fill="#FFB3C6" opacity="0.85"/>
+                    <path d="M57 58 L63 58 L60 61 Z" fill="#FF7597"/>
+                    <path d="M54 63 Q57 66.5 60 63 Q63 66.5 66 63" stroke="var(--text-primary)" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="60" cy="79" r="4.5" fill="var(--accent)"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mode Minimize -->
+        <button type="button" id="cat-mascot-minimized" onclick="toggleCatMascotMinimize(false)" class="hidden px-3 py-2 rounded-full theme-card text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-lg hover:scale-105 transition-transform" title="Tampilkan lagi kucing Mochi">
+            <span>🐱</span>
+            <span class="hidden sm:inline">Mochi</span>
+        </button>
+    </div>
+
+    <!-- HTML5 Audio Element Utama -->
+    <audio id="main-audio-player" preload="auto"></audio>
+    <input type="file" id="local-audio-loader" accept="audio/*,.m4a,.mp3" multiple class="hidden" onchange="handleLoadLocalAudioFiles(event)">
+
+    <!-- =========================================
+         MODAL DAFTAR LAGU (PLAYLIST)
+    ========================================= -->
+    <div id="playlist-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="theme-card rounded-3xl max-w-md w-full max-h-[82vh] flex flex-col overflow-hidden">
+            <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+                <div>
+                    <h3 id="playlist-modal-title" class="text-base font-black">🎵 Daftar 27 Lagu Pilihan</h3>
+                    <p class="text-[11px] text-muted">Klik lagu mana saja untuk langsung memutar</p>
+                </div>
+                <button onclick="closePlaylistModal()" class="p-2 rounded-xl theme-btn-secondary cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="px-4 py-2.5 border-b theme-subtle flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+                <p class="text-[11px] text-muted leading-snug">
+                    Tes di Preview sebelum upload folder <code class="font-bold">musik/</code>?
+                </p>
+                <button onclick="document.getElementById('local-audio-loader').click()" class="px-3 py-1.5 rounded-xl theme-btn-primary text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                    <span>Muat File Lagu dari Laptop</span>
+                </button>
+            </div>
+            <div id="playlist-modal-list" class="p-3 overflow-y-auto space-y-1.5 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL PENGATURAN PEMILIK
+    ========================================= -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="theme-card rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-color);">
+                <h3 class="text-base font-black flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4" style="color: var(--accent);"></i>
+                    <span>Pengaturan Pemilik</span>
+                </h3>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-xl theme-btn-secondary cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex gap-1.5 p-2.5 border-b overflow-x-auto" style="border-color: var(--border-color);">
+                <button id="stab-playlist" onclick="switchSettingsTab('playlist')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer theme-btn-primary shrink-0">🎵 Kelola Lagu</button>
+                <button id="stab-catgif" onclick="switchSettingsTab('catgif')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer theme-btn-secondary shrink-0">🐱 GIF Kucing</button>
+                <button id="stab-theme" onclick="switchSettingsTab('theme')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer theme-btn-secondary shrink-0">🎨 Tema & PIN</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 flex-1">
+                <!-- TAB 1: KELOLA LAGU -->
+                <div id="spanel-playlist" class="space-y-4">
+                    <div class="p-3.5 rounded-2xl theme-subtle flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-extrabold">💻 Tes Lagu dari Laptop</p>
+                            <p class="text-[11px] text-muted">Pilih banyak file .m4a/.mp3 sekaligus untuk langsung dicocokkan otomatis.</p>
+                        </div>
+                        <button onclick="document.getElementById('local-audio-loader').click()" class="px-3 py-2 rounded-xl theme-btn-primary text-xs font-extrabold shrink-0 cursor-pointer">
+                            Muat File
+                        </button>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl theme-subtle space-y-2.5">
+                        <p class="text-xs font-extrabold">➕ Tambah Lagu Baru ke Daftar Putar</p>
+                        <input type="text" id="new-track-title" placeholder="Judul lagu..." class="w-full px-3 py-2 rounded-xl text-xs theme-input">
+                        <input type="text" id="new-track-url" placeholder="Path file (misal: musik/21_lagu.m4a) atau URL audio..." class="w-full px-3 py-2 rounded-xl text-xs theme-input">
+                        <div class="flex items-center gap-2">
+                            <select id="new-track-theme" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold theme-input">
+                                <option value="senja">Tema: Senja Akustik</option>
+                                <option value="malam">Tema: Malam Berbintang</option>
+                                <option value="hujan">Tema: Hujan & Kopi</option>
+                                <option value="pagi">Tema: Pagi Pastel</option>
+                                <option value="sakura">Tema: Bunga Sakura</option>
+                                <option value="kelabu">Tema: Langit Kelabu</option>
+                            </select>
+                            <button onclick="handleAddTrack()" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Tambah</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-xs font-extrabold">Daftar Lagu Aktif</p>
+                            <button onclick="resetDefaultPlaylist()" class="text-[11px] font-bold text-muted hover:underline cursor-pointer">Reset ke 27 Lagu Default</button>
+                        </div>
+                        <div id="settings-playlist-list" class="space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: GIF KUCING HARIAN -->
+                <div id="spanel-catgif" class="hidden space-y-3">
+                    <p class="text-xs text-muted leading-relaxed">
+                        Opsional: Tempel link GIF kucing untuk masing-masing hari. Jika dikosongkan, animasi kucing lucu bawaan akan otomatis tampil.
+                    </p>
+                    <div id="settings-catgif-list" class="space-y-2.5"></div>
+                </div>
+
+                <!-- TAB 3: TEMA MANUAL & PIN -->
+                <div id="spanel-theme" class="hidden space-y-4">
+                    <div>
+                        <p class="text-xs font-extrabold mb-2">Pilih Tema Manual</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <button onclick="applyTheme('senja', true)" class="p-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">🌅 Senja Akustik</button>
+                            <button onclick="applyTheme('malam', true)" class="p-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">🌌 Malam Berbintang</button>
+                            <button onclick="applyTheme('hujan', true)" class="p-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">🌧️ Hujan & Kopi</button>
+                            <button onclick="applyTheme('pagi', true)" class="p-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">🌿 Pagi Pastel</button>
+                            <button onclick="applyTheme('sakura', true)" class="p-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">🌸 Bunga Sakura</button>
+                            <button onclick="applyTheme('kelabu', true)" class="p-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">☁️ Langit Kelabu</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl theme-subtle space-y-2">
+                        <p class="text-xs font-extrabold">🔒 Ubah PIN Mode Pemilik (Default: 1234)</p>
+                        <div class="flex gap-2">
+                            <input type="password" id="settings-pin-input" maxlength="8" placeholder="Masukkan PIN baru..." class="flex-1 px-3 py-2 rounded-xl text-xs theme-input">
+                            <button onclick="saveNewPin()" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Simpan PIN</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL PIN MODE PEMILIK
+    ========================================= -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="theme-card rounded-3xl max-w-xs w-full p-6 text-center space-y-4">
+            <div class="text-3xl">🔐</div>
+            <div>
+                <h3 class="text-base font-black">Masuk Mode Pemilik</h3>
+                <p class="text-xs text-muted mt-1">Masukkan PIN untuk mengedit jurnal</p>
+            </div>
+            <input type="password" id="pin-verify-input" maxlength="8" placeholder="PIN (default: 1234)" class="w-full px-4 py-2.5 rounded-2xl text-center text-sm font-bold tracking-widest theme-input" onkeydown="if(event.key==='Enter')verifyOwnerPin()">
+            <div class="flex gap-2">
+                <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">Batal</button>
+                <button onclick="verifyOwnerPin()" class="flex-1 py-2.5 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- =========================================
+         MAIN APPLICATION SCRIPT
+    ========================================= -->
+    <script>
+        // =========================================
+        // 1. KONSTANTA, FIREBASE URL & 27 LAGU DEFAULT
+        // =========================================
+        const RTDB_URL = "https://bungaa-97d33-default-rtdb.asia-southeast1.firebasedatabase.app/jurnalBunga.json";
+
+        const THEME_NAMES = {
+            senja: "Senja Akustik",
+            malam: "Malam Berbintang",
+            hujan: "Hujan & Kopi",
+            pagi: "Pagi Pastel",
+            sakura: "Bunga Sakura",
+            kelabu: "Langit Kelabu"
+        };
+
+        const DEFAULT_PLAYLIST = [
+            { title: "Akad", url: "musik/01_akad.m4a", theme: "sakura" },
+            { title: "Berjalanlah (feat. Natlia)", url: "musik/02_berjalanlah.m4a", theme: "pagi" },
+            { title: "Biarkan", url: "musik/03_biarkan.m4a", theme: "senja" },
+            { title: "Di Ujung Malam", url: "musik/04_di_ujung_malam.m4a", theme: "malam" },
+            { title: "Diam Dangdut (feat. Tia, Vini)", url: "musik/05_diam_dangdut.m4a", theme: "senja" },
+            { title: "Diam Keroncong (feat. Citra)", url: "musik/06_diam_keroncong.m4a", theme: "sakura" },
+            { title: "Kerinduan", url: "musik/07_kerinduan.m4a", theme: "hujan" },
+            { title: "Kita Hanya Sebentar", url: "musik/08_kita_hanya_sebentar.m4a", theme: "malam" },
+            { title: "Lagu Duka", url: "musik/09_lagu_duka.m4a", theme: "kelabu" },
+            { title: "Makin Lelah (feat. Yudhistira)", url: "musik/10_makin_lelah.m4a", theme: "kelabu" },
+            { title: "Mari Bercerita (feat. Ichamalia)", url: "musik/11_mari_bercerita.m4a", theme: "pagi" },
+            { title: "Mencarimu", url: "musik/12_mencarimu.m4a", theme: "hujan" },
+            { title: "Menuju Senja", url: "musik/13_menuju_senja.m4a", theme: "senja" },
+            { title: "Menunggu Untuk Bertemu", url: "musik/14_menunggu_untuk_bertemu.m4a", theme: "sakura" },
+            { title: "Muram", url: "musik/15_muram.m4a", theme: "kelabu" },
+            { title: "Pagi Belum Sempurna (feat. Titi)", url: "musik/16_pagi_belum_sempurna.m4a", theme: "pagi" },
+            { title: "Puan Bermain Hujan", url: "musik/17_puan_bermain_hujan.m4a", theme: "hujan" },
+            { title: "Pudar (feat. Ghita)", url: "musik/18_pudar.m4a", theme: "malam" },
+            { title: "Rahasia", url: "musik/19_rahasia.m4a", theme: "malam" },
+            { title: "Resah", url: "musik/20_resah.m4a", theme: "hujan" },
+            { title: "Sebuah Lagu", url: "musik/21_sebuah_lagu.m4a", theme: "senja" },
+            { title: "Selalu Muda", url: "musik/22_selalu_muda.m4a", theme: "pagi" },
+            { title: "Cheap Thrills (Sia ft. Sean Paul)", url: "musik/23_cheap_thrills.m4a", theme: "sakura" },
+            { title: "Sisa Kebahagiaan (feat. Ichamalia)", url: "musik/24_sisa_kebahagiaan.m4a", theme: "kelabu" },
+            { title: "Tertawalah", url: "musik/25_tertawalah.m4a", theme: "pagi" },
+            { title: "Ugil-Ugil (feat. Titi, Citra, Natlia, Ghita, Tia, Vini)", url: "musik/26_ugil_ugil.m4a", theme: "senja" },
+            { title: "Untuk Perempuan Yang Sedang Di Pelukan", url: "musik/27_untuk_perempuan_yang_sedang_di_pelukan.m4a", theme: "sakura" }
+        ];
+
+        function isLegacy20Playlist(list) {
+            return Array.isArray(list) && list.length === 20 &&
+                list[0]?.url === 'musik/01_akad.m4a' &&
+                list[19]?.url === 'musik/20_resah.m4a';
+        }
+
+        const STORAGE_KEYS = {
+            stories: 'jurnal_bunga_stories_v2',
+            videos: 'jurnal_bunga_videos_v2',
+            playlist: 'jurnal_bunga_playlist_v2',
+            catGifs: 'jurnal_bunga_catgifs_v2',
+            pin: 'jurnal_bunga_pin_v2',
+            petCount: 'jurnal_bunga_pet_count_v2'
+        };
+
+        function loadLocal(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch { return fallback; }
+        }
+
+        function saveLocal(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+        }
+
+        // =========================================
+        // 2. STATE APLIKASI
+        // =========================================
+        const urlParams = new URLSearchParams(window.location.search);
+        let isBungaMode = urlParams.get('mode') === 'bunga' || urlParams.get('mode') === 'view';
+
+        let stories = loadLocal(STORAGE_KEYS.stories, []);
+        let videos = loadLocal(STORAGE_KEYS.videos, []);
+        let playlist = loadLocal(STORAGE_KEYS.playlist, [...DEFAULT_PLAYLIST]);
+        if (isLegacy20Playlist(playlist)) {
+            playlist = [...DEFAULT_PLAYLIST];
+            saveLocal(STORAGE_KEYS.playlist, playlist);
+        }
+        let customCatGifs = loadLocal(STORAGE_KEYS.catGifs, {});
+        let ownerPin = loadLocal(STORAGE_KEYS.pin, "1234");
+        let catPetCount = loadLocal(STORAGE_KEYS.petCount, 0);
+
+        let currentTheme = "senja";
+        let autoThemeEnabled = true;
+        let currentTrackIndex = 0;
+        let repeatMode = 'all'; // 'all' | 'one'
+        let selectedCatDay = new Date().getDay();
+        let draftStoryMedia = [];
+        const localAudioBlobMap = {};
+
+        // Cache snapshot terakhir untuk polling 5 detik
+        let lastRemoteStoriesHash = "";
+        let lastRemoteVideosHash = "";
+        let lastRemoteSettingsHash = "";
+        let isSavingToCloud = false;
+
+        // =========================================
+        // 3. SINKRONISASI FIREBASE REALTIME DATABASE (REST API)
+        // =========================================
+        function setSyncStatus(state, text) {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('sync-status-text');
+            if (!dot || !label) return;
+            dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+                state === 'synced' ? 'bg-emerald-500' :
+                state === 'saving' ? 'bg-amber-400 animate-pulse' :
+                'bg-rose-400'
+            );
+            label.textContent = text;
+        }
+
+        async function syncFromFirebase(isInitial = false) {
+            if (isSavingToCloud) return;
+            try {
+                const res = await fetch(RTDB_URL, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+
+                if (data && typeof data === 'object') {
+                    // 1. Cerita & Komentar (pertahankan input komentar yang sedang diketik)
+                    const remoteStories = Array.isArray(data.stories) ? data.stories : [];
+                    const storiesHash = JSON.stringify(remoteStories);
+                    if (storiesHash !== lastRemoteStoriesHash) {
+                        const activeEl = document.activeElement;
+                        const isTypingComment = activeEl && activeEl.id && (activeEl.id.startsWith('ctext-') || activeEl.id.startsWith('cname-'));
+                        if (!isTypingComment) {
+                            lastRemoteStoriesHash = storiesHash;
+                            stories = remoteStories;
+                            saveLocal(STORAGE_KEYS.stories, stories);
+                            renderStories();
+                        }
+                    }
+
+                    // 2. Galeri Video
+                    const remoteVideos = Array.isArray(data.videos) ? data.videos : [];
+                    const videosHash = JSON.stringify(remoteVideos);
+                    if (videosHash !== lastRemoteVideosHash) {
+                        lastRemoteVideosHash = videosHash;
+                        videos = remoteVideos;
+                        saveLocal(STORAGE_KEYS.videos, videos);
+                        renderVideos();
+                    }
+
+                    // 3. Pengaturan (Playlist, GIF Kucing, PIN)
+                    const remoteSettings = {
+                        playlist: Array.isArray(data.playlist) && data.playlist.length > 0 ? data.playlist : null,
+                        customCatGifs: data.customCatGifs || {},
+                        ownerPin: data.ownerPin || null
+                    };
+                    const settingsHash = JSON.stringify(remoteSettings);
+                    if (settingsHash !== lastRemoteSettingsHash) {
+                        lastRemoteSettingsHash = settingsHash;
+                        if (remoteSettings.playlist) {
+                            if (isLegacy20Playlist(remoteSettings.playlist)) {
+                                playlist = [...DEFAULT_PLAYLIST];
+                                saveLocal(STORAGE_KEYS.playlist, playlist);
+                                saveToFirebase({ playlist }, true);
+                            } else {
+                                playlist = remoteSettings.playlist;
+                                saveLocal(STORAGE_KEYS.playlist, playlist);
+                            }
+                        }
+                        if (data.customCatGifs) {
+                            customCatGifs = data.customCatGifs;
+                            saveLocal(STORAGE_KEYS.catGifs, customCatGifs);
+                        }
+                        if (remoteSettings.ownerPin) {
+                            ownerPin = remoteSettings.ownerPin;
+                            saveLocal(STORAGE_KEYS.pin, ownerPin);
+                        }
+                        renderDailyCat(selectedCatDay);
+                        renderPlaylistModalList();
+                        updateTrackInfoUI();
+                    }
+
+                    // 4. Jumlah Elusan Mochi
+                    if (typeof data.catPetCount === 'number' && data.catPetCount !== catPetCount) {
+                        catPetCount = data.catPetCount;
+                        saveLocal(STORAGE_KEYS.petCount, catPetCount);
+                        updatePetCounterBadge();
+                    }
+                } else if (isInitial) {
+                    await saveToFirebase({
+                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount
+                    }, true);
+                }
+
+                setSyncStatus('synced', 'Tersinkronisasi');
+            } catch (err) {
+                console.warn('Firebase GET warning:', err);
+                setSyncStatus('offline', 'Mode Lokal');
+            }
+        }
+
+        async function saveToFirebase(patchObj, silent = false) {
+            isSavingToCloud = true;
+            if (!silent) setSyncStatus('saving', 'Menyimpan...');
+            try {
+                const res = await fetch(RTDB_URL, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...patchObj, updatedAt: Date.now() })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (patchObj.stories) lastRemoteStoriesHash = JSON.stringify(patchObj.stories);
+                if (patchObj.videos) lastRemoteVideosHash = JSON.stringify(patchObj.videos);
+                setSyncStatus('synced', 'Tersinkronisasi');
+            } catch (err) {
+                console.warn('Firebase PATCH warning:', err);
+                setSyncStatus('offline', 'Mode Lokal');
+            } finally {
+                isSavingToCloud = false;
+            }
+        }
+
+        async function persistSettings() {
+            saveLocal(STORAGE_KEYS.playlist, playlist);
+            saveLocal(STORAGE_KEYS.catGifs, customCatGifs);
+            saveLocal(STORAGE_KEYS.pin, ownerPin);
+            await saveToFirebase({ playlist, customCatGifs, ownerPin });
+        }
+
+        // =========================================
+        // 4. WELCOME SCREEN & MODE PEMILIK / BUNGA
+        // =========================================
+        window.enterJournalWithMusic = function(shouldPlay) {
+            document.getElementById('welcome-curtain').classList.add('curtain-hidden');
+            document.getElementById('floating-cat-mascot').classList.remove('hidden');
+            if (shouldPlay) {
+                playCurrentTrack();
+            }
+        };
+
+        function applyModeUI() {
+            const label = document.getElementById('mode-label');
+            const icon = document.getElementById('mode-icon');
+            if (isBungaMode) {
+                document.body.classList.add('mode-bunga');
+                label.textContent = 'Mode Bunga 🌸';
+                icon.setAttribute('data-lucide', 'lock');
+            } else {
+                document.body.classList.remove('mode-bunga');
+                label.textContent = 'Mode Pemilik';
+                icon.setAttribute('data-lucide', 'unlock');
+            }
+            lucide.createIcons();
+            renderStories();
+            renderVideos();
+        }
+
+        window.handleModeToggle = function() {
+            if (isBungaMode) {
+                document.getElementById('pin-verify-input').value = '';
+                document.getElementById('pin-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pin-verify-input').focus(), 100);
+            } else {
+                isBungaMode = true;
+                applyModeUI();
+                showToast('Beralih ke Mode Bunga 🌸');
+            }
+        };
+
+        window.closePinModal = function() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        };
+
+        window.verifyOwnerPin = function() {
+            const val = document.getElementById('pin-verify-input').value.trim();
+            if (val === ownerPin) {
+                isBungaMode = false;
+                closePinModal();
+                applyModeUI();
+                showToast('Selamat datang kembali, Pemilik Jurnal! 🔓');
+            } else {
+                showToast('PIN salah, coba lagi ya!');
+            }
+        };
+
+        window.copyBungaLink = function() {
+            const base = window.location.origin + window.location.pathname;
+            const link = `${base}?mode=bunga`;
+            const temp = document.createElement('textarea');
+            temp.value = link;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link khusus Bunga (?mode=bunga) berhasil disalin! 💖');
+            } catch {
+                showToast('Salin manual: ' + link);
+            }
+            document.body.removeChild(temp);
+        };
+
+        // =========================================
+        // 5. PEMUTAR MUSIK HTML5 <audio> & AUTO-TEMA
+        // =========================================
+        const audioEl = document.getElementById('main-audio-player');
+        const musicDock = document.getElementById('global-music-dock');
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function getTrackSrc(track) {
+            if (!track) return '';
+            const baseName = track.url.split('/').pop().toLowerCase();
+            if (localAudioBlobMap[baseName]) return localAudioBlobMap[baseName];
+            return track.url;
+        }
+
+        function updateTrackInfoUI() {
+            const track = playlist[currentTrackIndex] || playlist[0];
+            if (!track) return;
+            document.getElementById('global-track-title').textContent = track.title;
+            const themeLabel = THEME_NAMES[currentTheme] || 'Senja Akustik';
+            document.getElementById('auto-theme-badge').textContent = `${themeLabel} • ${currentTrackIndex + 1}/${playlist.length}`;
+        }
+
+        function loadTrackAtIndex(idx, autoplay = false) {
+            if (!playlist.length) return;
+            currentTrackIndex = ((idx % playlist.length) + playlist.length) % playlist.length;
+            const track = playlist[currentTrackIndex];
+            audioEl.src = getTrackSrc(track);
+            audioEl.load();
+
+            if (autoThemeEnabled && track.theme) {
+                applyTheme(track.theme, false);
+            }
+            updateTrackInfoUI();
+            renderPlaylistModalList();
+
+            if (autoplay) {
+                playCurrentTrack();
+            }
+        }
+
+        function playCurrentTrack() {
+            const playPromise = audioEl.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updatePlayingUI(true);
+                }).catch(() => {
+                    updatePlayingUI(false);
+                    showToast('File audio belum ditemukan di folder musik/. Klik "Daftar Lagu → Muat File Lagu dari Laptop" untuk tes lokal! 🎵');
+                });
+            }
+        }
+
+        function updatePlayingUI(playing) {
+            const icon = document.getElementById('global-play-icon');
+            if (playing) {
+                musicDock.classList.add('is-playing');
+                icon.setAttribute('data-lucide', 'pause');
+                icon.classList.remove('ml-0.5');
+            } else {
+                musicDock.classList.remove('is-playing');
+                icon.setAttribute('data-lucide', 'play');
+                icon.classList.add('ml-0.5');
+            }
+            lucide.createIcons();
+        }
+
+        window.toggleGlobalPlay = function() {
+            if (audioEl.paused) {
+                if (!audioEl.src) loadTrackAtIndex(currentTrackIndex, true);
+                else playCurrentTrack();
+            } else {
+                audioEl.pause();
+                updatePlayingUI(false);
+            }
+        };
+
+        window.pauseGlobalMusicForVideo = function() {
+            if (!audioEl.paused) {
+                audioEl.pause();
+                updatePlayingUI(false);
+                showToast('Musik latar dijeda supaya suara video jelas 🎬');
+            } else {
+                showToast('Musik latar sudah dalam keadaan jeda.');
+            }
+        };
+
+        window.nextGlobalTrack = function() {
+            loadTrackAtIndex(currentTrackIndex + 1, true);
+        };
+
+        window.prevGlobalTrack = function() {
+            loadTrackAtIndex(currentTrackIndex - 1, true);
+        };
+
+        window.replayCurrentTrack = function() {
+            audioEl.currentTime = 0;
+            playCurrentTrack();
+        };
+
+        window.toggleRepeatMode = function() {
+            repeatMode = repeatMode === 'all' ? 'one' : 'all';
+            const btn = document.getElementById('btn-repeat-mode');
+            const icon = document.getElementById('repeat-mode-icon');
+            if (repeatMode === 'one') {
+                icon.setAttribute('data-lucide', 'repeat-1');
+                btn.title = 'Mode Ulang: Repeat 1 Lagu';
+                btn.style.color = 'var(--accent)';
+                showToast('Mode ulang: Ulangi 1 lagu 🔂');
+            } else {
+                icon.setAttribute('data-lucide', 'repeat');
+                btn.title = 'Mode Ulang: Repeat All';
+                btn.style.color = '';
+                showToast('Mode ulang: Putar semua berurutan 🔁');
+            }
+            lucide.createIcons();
+        };
+
+        window.seekGlobalTrack = function(val) {
+            if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+                audioEl.currentTime = (val / 100) * audioEl.duration;
+            }
+        };
+
+        window.setGlobalVolume = function(val) {
+            audioEl.volume = Math.max(0, Math.min(1, val / 100));
+        };
+
+        audioEl.addEventListener('timeupdate', () => {
+            const cur = audioEl.currentTime || 0;
+            const dur = audioEl.duration || 0;
+            document.getElementById('track-current-time').textContent = formatTime(cur);
+            document.getElementById('track-total-duration').textContent = formatTime(dur);
+            if (dur > 0) {
+                document.getElementById('track-progress-bar').value = (cur / dur) * 100;
+            }
+        });
+
+        audioEl.addEventListener('ended', () => {
+            if (repeatMode === 'one') {
+                audioEl.currentTime = 0;
+                playCurrentTrack();
+            } else {
+                loadTrackAtIndex(currentTrackIndex + 1, true);
+            }
+        });
+
+        audioEl.addEventListener('play', () => updatePlayingUI(true));
+        audioEl.addEventListener('pause', () => updatePlayingUI(false));
+
+        // Auto-Tema
+        window.applyTheme = function(themeKey, manual = false) {
+            if (!THEME_NAMES[themeKey]) return;
+            currentTheme = themeKey;
+            document.documentElement.setAttribute('data-theme', themeKey);
+            if (manual) {
+                autoThemeEnabled = false;
+                document.getElementById('auto-theme-label').textContent = 'Auto-Tema: OFF';
+                showToast(`Tema diubah ke ${THEME_NAMES[themeKey]} 🎨`);
+            }
+            updateTrackInfoUI();
+        };
+
+        window.toggleAutoTheme = function() {
+            autoThemeEnabled = !autoThemeEnabled;
+            document.getElementById('auto-theme-label').textContent = autoThemeEnabled ? 'Auto-Tema: ON' : 'Auto-Tema: OFF';
+            if (autoThemeEnabled && playlist[currentTrackIndex]?.theme) {
+                applyTheme(playlist[currentTrackIndex].theme, false);
+            }
+            showToast(`Auto-Tema mengikuti lagu: ${autoThemeEnabled ? 'AKTIF ✨' : 'NONAKTIF'}`);
+        };
+
+        // Muat File Lagu Lokal dari Laptop (Cocokkan otomatis)
+        window.handleLoadLocalAudioFiles = function(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            let matched = 0;
+
+            files.forEach(file => {
+                const blobUrl = URL.createObjectURL(file);
+                const fname = file.name.toLowerCase();
+                localAudioBlobMap[fname] = blobUrl;
+
+                // Cocokkan berdasarkan judul lagu
+                const cleanFile = fname.replace(/\.[^.]+$/, '').replace(/[^a-z0-9]/g, '');
+                playlist.forEach(track => {
+                    const baseTarget = track.url.split('/').pop().toLowerCase();
+                    const cleanTitle = track.title.toLowerCase().replace(/\(feat[^)]*\)/g, '').replace(/[^a-z0-9]/g, '');
+                    if (fname === baseTarget || (cleanTitle.length >= 4 && cleanFile.includes(cleanTitle))) {
+                        localAudioBlobMap[baseTarget] = blobUrl;
+                        matched++;
+                    }
+                });
+            });
+
+            loadTrackAtIndex(currentTrackIndex, true);
+            showToast(`Berhasil memuat ${files.length} file audio lokal (${matched} cocok dengan playlist)! 🎵`);
+            e.target.value = '';
+        };
+
+        // Modal Daftar Lagu
+        window.openPlaylistModal = function() {
+            renderPlaylistModalList();
+            document.getElementById('playlist-modal').classList.remove('hidden');
+        };
+        window.closePlaylistModal = function() {
+            document.getElementById('playlist-modal').classList.add('hidden');
+        };
+
+        function renderPlaylistModalList() {
+            const container = document.getElementById('playlist-modal-list');
+            if (!container) return;
+            container.innerHTML = playlist.map((t, i) => {
+                const isActive = i === currentTrackIndex;
+                return `
+                    <button onclick="loadTrackAtIndex(${i}, true); closePlaylistModal();" class="w-full text-left px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${isActive ? 'theme-btn-primary shadow-sm' : 'theme-btn-secondary'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xs font-black w-5 text-center shrink-0">${i + 1}</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold truncate">${escapeHtml(t.title)}</p>
+                                <p class="text-[10px] ${isActive ? 'text-white/80' : 'text-muted'} truncate">${THEME_NAMES[t.theme] || 'Senja Akustik'}</p>
+                            </div>
+                        </div>
+                        <i data-lucide="${isActive ? 'volume-2' : 'play'}" class="w-3.5 h-3.5 shrink-0"></i>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================
+        // 6. WIDGET "KUCING HARI INI 🐾" (SENIN-MINGGU)
+        // =========================================
+        const DAILY_CATS = [
+            {
+                day: "Minggu",
+                title: "Minggu Santai Bareng Mochi ☀️",
+                desc: "Waktunya rebahan, dengerin lagu enak, dan nikmatin hari libur tanpa buru-buru ya Bunga!",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><circle cx="94" cy="24" r="10" fill="#FFD166"/><ellipse cx="60" cy="86" rx="34" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="48" cy="64" r="22" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M30 50 L26 30 L42 42 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round" class="cat-ear-twitch"/><path d="M66 50 L70 30 L54 42 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M38 64 Q42 60 46 64" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M52 64 Q56 60 60 64" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M46 70 Q49 73 52 70" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/><path d="M90 82 C104 74 106 58 96 52" stroke="var(--text-primary)" stroke-width="5" stroke-linecap="round" class="cat-tail-wag"/></svg>`
+            },
+            {
+                day: "Senin",
+                title: "Semangat Senin, Bunga! 🌸",
+                desc: "Mochi melambai nyemangatin kamu buat mulai minggu baru dengan senyum paling manis!",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><ellipse cx="60" cy="88" rx="26" ry="20" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="60" cy="54" r="25" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M38 42 L32 18 L52 32 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M82 42 L88 18 L68 32 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="50" cy="52" r="3.8" fill="var(--text-primary)"/><circle cx="70" cy="52" r="3.8" fill="var(--text-primary)"/></g><ellipse cx="42" cy="58" rx="4" ry="2.2" fill="#FFB3C6"/><ellipse cx="78" cy="58" rx="4" ry="2.2" fill="#FFB3C6"/><path d="M55 61 Q60 65 65 61" stroke="var(--text-primary)" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="90" cy="72" rx="8" ry="12" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" class="cat-paw-wave"/></svg>`
+            },
+            {
+                day: "Selasa",
+                title: "Selasa Main Bola Benang 🧶",
+                desc: "Jangan terlalu serius terus ya, sisihin waktu sebentar buat ketawa-ketawa hari ini!",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><circle cx="92" cy="84" r="14" fill="var(--accent)" class="yarn-bounce"/><path d="M84 78 Q92 84 100 78 M82 88 Q92 82 102 90" stroke="#FFF" stroke-width="2" class="yarn-bounce"/><ellipse cx="48" cy="88" rx="24" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="48" cy="56" r="23" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M28 44 L24 22 L42 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M68 44 L72 22 L54 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="40" cy="54" r="3.5" fill="var(--text-primary)"/><circle cx="58" cy="54" r="3.5" fill="var(--text-primary)"/></g><path d="M45 62 Q49 65 53 62" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></svg>`
+            },
+            {
+                day: "Rabu",
+                title: "Rabu Hangat Sambil Ngeteh ☕",
+                desc: "Udah pertengahan minggu! Minum air yang cukup dan istirahat bentar kalau mulai capek ya.",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><path d="M82 62 Q86 54 82 48" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" class="tea-steam"/><path d="M90 60 Q94 52 90 46" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" class="tea-steam-2"/><rect x="74" y="68" width="24" height="22" rx="6" fill="var(--accent)"/><path d="M98 73 C106 73 106 85 98 85" stroke="var(--accent)" stroke-width="3.5" fill="none"/><ellipse cx="46" cy="86" rx="24" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="46" cy="54" r="23" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M26 42 L22 20 L40 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M66 42 L70 20 L52 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M36 54 Q40 50 44 54" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M50 54 Q54 50 58 54" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/></svg>`
+            },
+            {
+                day: "Kamis",
+                title: "Kamis Ngintip dari Kardus 📦",
+                desc: "Cilukba! Ada kucing penasaran yang lagi nungguin cerita seru dari Bunga hari ini.",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><g class="cat-box-peek"><circle cx="60" cy="54" r="24" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M38 42 L34 20 L52 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M82 42 L86 20 L68 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="50" cy="52" r="3.8" fill="var(--text-primary)"/><circle cx="70" cy="52" r="3.8" fill="var(--text-primary)"/></g><path d="M56 60 Q60 63 64 60" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></g><rect x="24" y="66" width="72" height="40" rx="8" fill="#E6B88A" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M24 76 L96 76" stroke="var(--text-primary)" stroke-width="2.5"/></svg>`
+            },
+            {
+                day: "Jumat",
+                title: "Jumat Manis Kejar Kupu-Kupu 🦋",
+                desc: "Yeay hampir weekend! Semoga semua urusan kamu hari ini lancar dan hatinya selalu adem.",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><g class="butterfly-flutter"><ellipse cx="86" cy="34" rx="7" ry="10" fill="#FFB3C6"/><ellipse cx="96" cy="34" rx="7" ry="10" fill="var(--accent)"/></g><ellipse cx="52" cy="88" rx="25" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="52" cy="56" r="24" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M30 44 L26 22 L44 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M74 44 L78 22 L60 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="44" cy="52" r="3.8" fill="var(--text-primary)"/><circle cx="62" cy="52" r="3.8" fill="var(--text-primary)"/></g><path d="M49 62 Q53 65 57 62" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></svg>`
+            },
+            {
+                day: "Sabtu",
+                title: "Sabtu Peluk Bunga Sakura 🌸",
+                desc: "Hari Sabtu cocok banget buat dengerin playlist ini sambil senyum-senyum baca jurnal.",
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><ellipse cx="60" cy="86" rx="28" ry="20" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="60" cy="52" r="25" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M38 40 L32 16 L52 30 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M82 40 L88 16 L68 30 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M44 52 Q49 46 54 52" stroke="var(--text-primary)" stroke-width="2.8" stroke-linecap="round"/><path d="M66 52 Q71 46 76 52" stroke="var(--text-primary)" stroke-width="2.8" stroke-linecap="round"/><circle cx="60" cy="84" r="10" fill="#FFB3C6"/><circle cx="60" cy="84" r="4" fill="#FFD166"/></svg>`
+            }
+        ];
+
+        function renderDailyCat(dayIdx) {
+            selectedCatDay = dayIdx;
+            const cat = DAILY_CATS[dayIdx] || DAILY_CATS[0];
+            const todayIdx = new Date().getDay();
+            const stage = document.getElementById('daily-cat-stage');
+            const customGif = customCatGifs[dayIdx];
+
+            if (customGif) {
+                stage.innerHTML = `<img src="${escapeHtml(customGif)}" alt="Kucing ${cat.day}" class="w-full h-full object-cover rounded-xl" onerror="this.parentElement.innerHTML=\`${cat.svg.replace(/"/g, '&quot;')}\`">`;
+            } else {
+                stage.innerHTML = cat.svg;
+            }
+
+            document.getElementById('daily-cat-day-label').textContent = `Edisi Hari ${cat.day}`;
+            document.getElementById('daily-cat-title').textContent = cat.title;
+            document.getElementById('daily-cat-desc').textContent = cat.desc;
+            document.getElementById('daily-cat-today-badge').textContent = dayIdx === todayIdx ? 'Hari Ini' : cat.day;
+
+            const pickerBtns = document.getElementById('cat-day-buttons');
+            if (pickerBtns) {
+                pickerBtns.innerHTML = DAILY_CATS.map((c, idx) => `
+                    <button onclick="renderDailyCat(${idx})" class="py-1.5 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${idx === dayIdx ? 'theme-btn-primary' : 'theme-btn-secondary'}">
+                        ${c.day.slice(0, 3)}${idx === todayIdx ? ' •' : ''}
+                    </button>
+                `).join('');
+            }
+        }
+
+        window.toggleCatDayPicker = function() {
+            document.getElementById('cat-day-picker').classList.toggle('hidden');
+        };
+
+        // =========================================
+        // 7. TAB 1: CERITA HARIAN TERPADU 🐾
+        // =========================================
+        window.switchMainTab = function(tab) {
+            const isStories = tab === 'stories';
+            document.getElementById('tab-panel-stories').classList.toggle('hidden', !isStories);
+            document.getElementById('tab-panel-videos').classList.toggle('hidden', isStories);
+
+            const btnS = document.getElementById('tab-btn-stories');
+            const btnV = document.getElementById('tab-btn-videos');
+            if (isStories) {
+                btnS.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary';
+                btnV.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all text-muted';
+            } else {
+                btnV.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary';
+                btnS.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all text-muted';
+            }
+        };
+
+        function setupStoryDropzone() {
+            const dropzone = document.getElementById('story-dropzone');
+            const textarea = document.getElementById('story-content');
+            if (!dropzone || !textarea) return;
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropzone.style.borderColor = 'var(--accent)';
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dropzone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropzone.style.borderColor = '';
+                });
+            });
+
+            dropzone.addEventListener('drop', e => {
+                const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'));
+                if (files.length) processStoryImageFiles(files);
+            });
+
+            textarea.addEventListener('paste', e => {
+                const items = Array.from(e.clipboardData?.items || []);
+                const imgFiles = items.filter(it => it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+                if (imgFiles.length) {
+                    e.preventDefault();
+                    processStoryImageFiles(imgFiles);
+                    return;
+                }
+                const text = e.clipboardData?.getData('text') || '';
+                if (/^https?:\/\/(drive\.google\.com|youtu\.be|www\.youtube\.com|.*\.(gif|jpg|jpeg|png|webp|mp4))(\/|\?|$)/i.test(text.trim())) {
+                    e.preventDefault();
+                    draftStoryMedia.push({ url: text.trim() });
+                    renderDraftStoryMedia();
+                    showToast('Link media otomatis berubah jadi preview visual! ✨');
+                }
+            });
+        }
+
+        window.handleStoryFileSelect = function(e) {
+            const files = Array.from(e.target.files || []);
+            if (files.length) processStoryImageFiles(files);
+            e.target.value = '';
+        };
+
+        function processStoryImageFiles(files) {
+            files.forEach(file => {
+                if (file.type === 'image/gif') {
+                    if (file.size > 750 * 1024) {
+                        showToast('Ukuran GIF >750KB, gunakan GIF lebih ringan ya biar cepat tersimpan.');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        draftStoryMedia.push({ url: ev.target.result });
+                        renderDraftStoryMedia();
+                    };
+                    reader.readAsDataURL(file);
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 960;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        draftStoryMedia.push({ url: canvas.toDataURL('image/jpeg', 0.78) });
+                        renderDraftStoryMedia();
+                    };
+                    img.onerror = () => {
+                        draftStoryMedia.push({ url: ev.target.result });
+                        renderDraftStoryMedia();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.toggleInlineVideoDriveInput = function(force) {
+            const bar = document.getElementById('inline-drive-bar');
+            const show = typeof force === 'boolean' ? force : bar.classList.contains('hidden');
+            bar.classList.toggle('hidden', !show);
+            if (show) document.getElementById('inline-drive-url').focus();
+        };
+
+        window.addInlineDriveMedia = function() {
+            const input = document.getElementById('inline-drive-url');
+            const url = input.value.trim();
+            if (!url) return;
+            draftStoryMedia.push({ url });
+            input.value = '';
+            toggleInlineVideoDriveInput(false);
+            renderDraftStoryMedia();
+        };
+
+        window.removeDraftMedia = function(idx) {
+            draftStoryMedia.splice(idx, 1);
+            renderDraftStoryMedia();
+        };
+
+        function renderDraftStoryMedia() {
+            const wrap = document.getElementById('draft-story-media-preview');
+            if (!draftStoryMedia.length) {
+                wrap.classList.add('hidden');
+                wrap.innerHTML = '';
+                return;
+            }
+            wrap.classList.remove('hidden');
+            wrap.innerHTML = draftStoryMedia.map((m, i) => `
+                <div class="relative rounded-xl overflow-hidden border theme-subtle aspect-video" style="border-color: var(--border-color);">
+                    ${renderMediaEmbedHTML(m.url, true)}
+                    <button type="button" onclick="removeDraftMedia(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center cursor-pointer">×</button>
+                </div>
+            `).join('');
+        }
+
+        function renderMediaEmbedHTML(url, compact = false) {
+            const u = (url || '').trim();
+            // Data URL / Direct Image / GIF
+            if (u.startsWith('data:image/') || /\.(gif|jpg|jpeg|png|webp)(\?.*)?$/i.test(u)) {
+                return `<img src="${escapeHtml(u)}" alt="Lampiran media" class="w-full ${compact ? 'h-full object-cover' : 'max-h-96 object-contain bg-black/5'}">`;
+            }
+            // Google Drive
+            const driveMatch = u.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || u.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+            if (driveMatch) {
+                return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" class="w-full ${compact ? 'h-full' : 'aspect-video'} border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+            }
+            // YouTube
+            const ytMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?/]+)/i);
+            if (ytMatch) {
+                return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" class="w-full ${compact ? 'h-full' : 'aspect-video'} border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            }
+            // MP4 / WebM
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(u)) {
+                return `<video src="${escapeHtml(u)}" controls class="w-full ${compact ? 'h-full object-cover' : 'max-h-96'}"></video>`;
+            }
+            return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block p-4 text-xs font-bold underline truncate" style="color: var(--accent);">Buka Lampiran Media ↗</a>`;
+        }
+
+        window.handleSaveStory = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('story-title').value.trim() || 'Catatan Hari Ini';
+            const content = document.getElementById('story-content').value.trim();
+            const date = document.getElementById('story-date').value || new Date().toISOString().slice(0, 10);
+            const mood = document.getElementById('story-mood').value;
+            if (!content) return;
+
+            const newStory = {
+                id: 'story-' + Date.now(),
+                title,
+                content,
+                date,
+                mood,
+                media: [...draftStoryMedia],
+                comments: [],
+                createdAt: Date.now()
+            };
+
+            stories.unshift(newStory);
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+
+            document.getElementById('story-title').value = '';
+            document.getElementById('story-content').value = '';
+            draftStoryMedia = [];
+            renderDraftStoryMedia();
+            showToast('Cerita berhasil disimpan & disinkronkan! 🐾');
+        };
+
+        window.handleDeleteStory = async function(id) {
+            stories = stories.filter(s => s.id !== id);
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+            showToast('Cerita dihapus.');
+        };
+
+        window.handleAddComment = async function(e, storyId) {
+            e.preventDefault();
+            const nameInput = document.getElementById(`cname-${storyId}`);
+            const textInput = document.getElementById(`ctext-${storyId}`);
+            const author = (nameInput?.value.trim()) || (isBungaMode ? 'Bunga 🌸' : 'Aku');
+            const text = textInput?.value.trim();
+            if (!text) return;
+
+            const comment = {
+                id: 'c-' + Date.now(),
+                author,
+                text,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (storyId === 'sample-1' && stories.length === 0) {
+                stories.unshift({
+                    id: 'story-welcome',
+                    title: 'Selamat Datang di Jurnal untuk Bunga 🌸',
+                    date: new Date().toISOString().slice(0, 10),
+                    mood: '💖 Kangen Bunga',
+                    content: 'Hai Bunga! Web ini kubuat khusus buat cerita tentang hari-hariku sambil ditemani 27 lagu pilihan dan kucing lucu yang ganti tiap hari. Kamu bisa baca cerita, tonton video di tab sebelah, elus Mochi di pojok kiri bawah, dan tinggalin komentar di bawah ya!',
+                    media: [],
+                    comments: [comment],
+                    createdAt: Date.now()
+                });
+            } else {
+                const target = stories.find(s => s.id === storyId);
+                if (!target) return;
+                target.comments = [...(target.comments || []), comment];
+            }
+
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            textInput.value = '';
+            await saveToFirebase({ stories });
+            showToast('Komentar terkirim! 💬');
+        };
+
+        window.handleDeleteComment = async function(storyId, commentId) {
+            const target = stories.find(s => s.id === storyId);
+            if (!target) return;
+            target.comments = (target.comments || []).filter(c => c.id !== commentId);
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+            showToast('Komentar dihapus.');
+        };
+
+        function renderStories() {
+            const container = document.getElementById('stories-list');
+            const list = stories.length ? stories : [{
+                id: 'sample-1',
+                title: 'Selamat Datang di Jurnal untuk Bunga 🌸',
+                date: new Date().toISOString().slice(0, 10),
+                mood: '💖 Kangen Bunga',
+                content: 'Hai Bunga! Web ini kubuat khusus buat cerita tentang hari-hariku sambil ditemani 27 lagu pilihan dan kucing lucu yang ganti tiap hari. Kamu bisa baca cerita, tonton video di tab sebelah, elus Mochi di pojok kiri bawah, dan tinggalin komentar di bawah ya!',
+                media: [],
+                comments: [{ id: 'c-init', author: 'Mochi 🐱', text: 'Meong~ Halo Bunga! Jangan lupa klik tombol Play musiknya ya! 🎧', time: 'Hari ini' }]
+            }];
+
+            const defaultCommentName = isBungaMode ? 'Bunga 🌸' : 'Aku';
+
+            container.innerHTML = list.map(s => `
+                <article class="theme-card rounded-3xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(s.mood || '🌸 Cerita')}</span>
+                                <span class="text-xs font-semibold text-muted">${formatDateIndo(s.date)}</span>
+                            </div>
+                            <h3 class="text-lg font-black tracking-tight">${escapeHtml(s.title)}</h3>
+                        </div>
+                        ${!s.id.startsWith('sample-') ? `
+                            <button onclick="handleDeleteStory('${s.id}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Cerita">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <p class="text-sm leading-relaxed whitespace-pre-line">${escapeHtml(s.content)}</p>
+
+                    ${Array.isArray(s.media) && s.media.length ? `
+                        <div class="grid grid-cols-1 ${s.media.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">
+                            ${s.media.map(m => `<div class="rounded-2xl overflow-hidden border" style="border-color: var(--border-color);">${renderMediaEmbedHTML(m.url, false)}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="pt-3.5 border-t space-y-3" style="border-color: var(--border-color);">
+                        <p class="text-xs font-extrabold text-muted flex items-center gap-1.5">
+                            <i data-lucide="message-circle-heart" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                            <span>Komentar (${(s.comments || []).length})</span>
+                        </p>
+                        <div class="space-y-2">
+                            ${(s.comments || []).map(c => `
+                                <div class="p-2.5 rounded-2xl theme-subtle text-xs flex items-start justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-2 mb-0.5">
+                                            <span class="font-extrabold">${escapeHtml(c.author)}</span>
+                                            <span class="text-[10px] text-muted">${escapeHtml(c.time || '')}</span>
+                                        </div>
+                                        <p class="leading-relaxed">${escapeHtml(c.text)}</p>
+                                    </div>
+                                    ${!s.id.startsWith('sample-') ? `
+                                        <button onclick="handleDeleteComment('${s.id}', '${c.id}')" class="owner-only p-1 text-muted hover:text-red-500 cursor-pointer shrink-0" title="Hapus Komentar">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="handleAddComment(event, '${s.id}')" class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="cname-${s.id}" value="${defaultCommentName}" placeholder="Nama..." class="sm:w-32 px-3 py-2 rounded-xl text-xs font-bold theme-input">
+                            <div class="flex-1 flex gap-2">
+                                <input type="text" id="ctext-${s.id}" required placeholder="Tulis balasan atau komentar manis..." class="flex-1 px-3 py-2 rounded-xl text-xs theme-input">
+                                <button type="submit" class="px-3.5 py-2 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Kirim</button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================
+        // 8. TAB 2: GALERI VIDEO & FILM 🎬
+        // =========================================
+        window.handleSaveVideo = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('video-title').value.trim();
+            const url = document.getElementById('video-url').value.trim();
+            const note = document.getElementById('video-note').value.trim();
+            if (!title || !url) return;
+
+            const newVideo = { id: 'vid-' + Date.now(), title, url, note, createdAt: Date.now() };
+            videos.unshift(newVideo);
+            saveLocal(STORAGE_KEYS.videos, videos);
+            renderVideos();
+            await saveToFirebase({ videos });
+
+            document.getElementById('video-title').value = '';
+            document.getElementById('video-url').value = '';
+            document.getElementById('video-note').value = '';
+            showToast('Video berhasil ditambahkan ke Galeri! 🎬');
+        };
+
+        window.handleDeleteVideo = async function(id) {
+            videos = videos.filter(v => v.id !== id);
+            saveLocal(STORAGE_KEYS.videos, videos);
+            renderVideos();
+            await saveToFirebase({ videos });
+            showToast('Video dihapus dari galeri.');
+        };
+
+        function renderVideos() {
+            const container = document.getElementById('videos-list');
+            const list = videos.length ? videos : [{
+                id: 'vid-sample',
+                title: 'Lofi Beats & Kucing Santai (Contoh Galeri)',
+                url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
+                note: 'Klik tombol "Jeda Musik" di kanan atas kartu ini sebelum memutar video biar suaranya nggak tabrakan ya Bunga!'
+            }];
+
+            container.innerHTML = list.map(v => `
+                <article class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 class="text-base font-black truncate">${escapeHtml(v.title)}</h3>
+                            ${v.note ? `<p class="text-xs text-muted mt-0.5 leading-relaxed">${escapeHtml(v.note)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="pauseGlobalMusicForVideo()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-extrabold flex items-center gap-1 cursor-pointer" title="Jeda musik latar">
+                                <i data-lucide="volume-x" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                                <span>Jeda Musik</span>
+                            </button>
+                            ${v.id !== 'vid-sample' ? `
+                                <button onclick="handleDeleteVideo('${v.id}')" class="owner-only p-1.5 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Video">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden border" style="border-color: var(--border-color);">
+                        ${renderMediaEmbedHTML(v.url, false)}
+                    </div>
+                </article>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================
+        // 9. MASKOT KUCING INTERAKTIF "MOCHI"
+        // =========================================
+        const SWEET_MESSAGES = [
+            "Meong~ Bunga hari ini cantik banget! 🌸",
+            "Purrr... Mochi seneng banget dielus Bunga 💖",
+            "Jangan lupa minum air & makan yang enak ya Bunga! 🐾",
+            "Kalau lagi capek, peluk Mochi dulu sini~ 🐱",
+            "Semangat terus ya Bunga, ada yang selalu sayang kamu 💗",
+            "Meow~ Lagu yang lagi diputar enak banget buat nemenin kamu 🎧"
+        ];
+        let bubbleTimer = null;
+
+        function updatePetCounterBadge() {
+            const badge = document.getElementById('cat-pet-counter-badge');
+            if (badge && catPetCount > 0) {
+                badge.textContent = `💖 ${catPetCount}`;
+                badge.classList.remove('hidden');
+            }
+        }
+
+        window.petCompanionCat = function(e) {
+            catPetCount++;
+            saveLocal(STORAGE_KEYS.petCount, catPetCount);
+            updatePetCounterBadge();
+            saveToFirebase({ catPetCount }, true);
+
+            const btn = document.getElementById('cat-mascot-btn');
+            btn.classList.remove('cat-pet-bounce');
+            void btn.offsetWidth;
+            btn.classList.add('cat-pet-bounce');
+
+            // Mata berubah jadi ^ ^ sementara
+            document.getElementById('mascot-eyes-normal').classList.add('hidden');
+            document.getElementById('mascot-eyes-happy').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('mascot-eyes-happy').classList.add('hidden');
+                document.getElementById('mascot-eyes-normal').classList.remove('hidden');
+            }, 900);
+
+            // Partikel 💖🐾🌸
+            const emojis = ['💖', '🐾', '🌸'];
+            emojis.forEach((em, idx) => {
+                const span = document.createElement('span');
+                span.className = 'pet-heart text-base';
+                span.textContent = em;
+                span.style.left = `${20 + idx * 18}px`;
+                span.style.top = '0px';
+                span.style.setProperty('--tx', `${(idx - 1) * 24}px`);
+                btn.appendChild(span);
+                setTimeout(() => span.remove(), 1000);
+            });
+
+            // Balon pesan manis
+            const bubble = document.getElementById('cat-pet-bubble');
+            const textEl = document.getElementById('cat-pet-bubble-text');
+            textEl.textContent = SWEET_MESSAGES[Math.floor(Math.random() * SWEET_MESSAGES.length)];
+            bubble.classList.remove('hidden');
+            clearTimeout(bubbleTimer);
+            bubbleTimer = setTimeout(() => bubble.classList.add('hidden'), 4500);
+        };
+
+        window.hideCatBubble = function() {
+            document.getElementById('cat-pet-bubble').classList.add('hidden');
+        };
+
+        window.toggleCatMascotMinimize = function(minimize) {
+            document.getElementById('cat-mascot-expanded').classList.toggle('hidden', minimize);
+            document.getElementById('cat-mascot-minimized').classList.toggle('hidden', !minimize);
+            if (minimize) hideCatBubble();
+        };
+
+        // =========================================
+        // 10. MODAL PENGATURAN PEMILIK
+        // =========================================
+        window.openSettingsModal = function(tab = 'playlist') {
+            if (isBungaMode) return;
+            switchSettingsTab(tab);
+            renderSettingsPlaylist();
+            renderSettingsCatGifs();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        };
+
+        window.closeSettingsModal = function() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        };
+
+        window.switchSettingsTab = function(tab) {
+            ['playlist', 'catgif', 'theme'].forEach(t => {
+                document.getElementById(`spanel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`stab-${t}`);
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${t === tab ? 'theme-btn-primary' : 'theme-btn-secondary'}`;
+            });
+        };
+
+        function renderSettingsPlaylist() {
+            const container = document.getElementById('settings-playlist-list');
+            container.innerHTML = playlist.map((t, i) => `
+                <div class="p-2.5 rounded-xl theme-subtle flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-extrabold truncate">${i + 1}. ${escapeHtml(t.title)}</p>
+                        <p class="text-[10px] text-muted truncate">${escapeHtml(t.url)}</p>
+                    </div>
+                    <button onclick="removeTrack(${i})" class="p-1.5 rounded-lg text-muted hover:text-red-500 cursor-pointer shrink-0" title="Hapus Lagu">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.handleAddTrack = async function() {
+            const title = document.getElementById('new-track-title').value.trim();
+            const url = document.getElementById('new-track-url').value.trim();
+            const theme = document.getElementById('new-track-theme').value;
+            if (!title || !url) return showToast('Isi judul dan path/URL lagu dulu ya!');
+
+            playlist.push({ title, url, theme });
+            document.getElementById('new-track-title').value = '';
+            document.getElementById('new-track-url').value = '';
+            renderSettingsPlaylist();
+            renderPlaylistModalList();
+            updateTrackInfoUI();
+            await persistSettings();
+            showToast('Lagu baru ditambahkan! 🎵');
+        };
+
+        window.removeTrack = async function(idx) {
+            if (playlist.length <= 1) return showToast('Minimal harus ada 1 lagu di playlist.');
+            playlist.splice(idx, 1);
+            if (currentTrackIndex >= playlist.length) currentTrackIndex = 0;
+            renderSettingsPlaylist();
+            renderPlaylistModalList();
+            updateTrackInfoUI();
+            await persistSettings();
+            showToast('Lagu dihapus dari daftar.');
+        };
+
+        window.resetDefaultPlaylist = async function() {
+            playlist = [...DEFAULT_PLAYLIST];
+            currentTrackIndex = 0;
+            renderSettingsPlaylist();
+            renderPlaylistModalList();
+            loadTrackAtIndex(0, false);
+            await persistSettings();
+            showToast('Playlist dikembalikan ke 27 lagu default! 🎵');
+        };
+
+        function renderSettingsCatGifs() {
+            const container = document.getElementById('settings-catgif-list');
+            container.innerHTML = DAILY_CATS.map((c, i) => `
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold w-16 shrink-0">${c.day}</span>
+                    <input type="url" id="catgif-in-${i}" value="${escapeHtml(customCatGifs[i] || '')}" placeholder="Link GIF kucing (opsional)..." class="flex-1 px-3 py-1.5 rounded-xl text-xs theme-input">
+                    <button onclick="saveCatGif(${i})" class="px-3 py-1.5 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Simpan</button>
+                </div>
+            `).join('');
+        }
+
+        window.saveCatGif = async function(dayIdx) {
+            const val = document.getElementById(`catgif-in-${dayIdx}`).value.trim();
+            if (val) customCatGifs[dayIdx] = val;
+            else delete customCatGifs[dayIdx];
+            renderDailyCat(selectedCatDay);
+            await persistSettings();
+            showToast(`GIF kucing hari ${DAILY_CATS[dayIdx].day} disimpan! 🐱`);
+        };
+
+        window.saveNewPin = async function() {
+            const val = document.getElementById('settings-pin-input').value.trim();
+            if (val.length < 4) return showToast('PIN minimal 4 karakter ya!');
+            ownerPin = val;
+            document.getElementById('settings-pin-input').value = '';
+            await persistSettings();
+            showToast('PIN Mode Pemilik berhasil diperbarui! 🔒');
+        };
+
+        // =========================================
+        // 11. UTILITIES & BOOTSTRAP
+        // =========================================
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function formatDateIndo(iso) {
+            if (!iso) return '';
+            const d = new Date(iso + 'T00:00:00');
+            if (isNaN(d)) return iso;
+            return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'theme-card px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-xl';
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            document.getElementById('header-date-short').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+            document.getElementById('story-date').value = now.toISOString().slice(0, 10);
+
+            audioEl.volume = 0.8;
+            setupStoryDropzone();
+            applyModeUI();
+            renderDailyCat(selectedCatDay);
+            loadTrackAtIndex(0, false);
+            renderStories();
+            renderVideos();
+            updatePetCounterBadge();
+            lucide.createIcons();
+
+            // Sinkronisasi awal & polling diam-diam tiap 5 detik
+            syncFromFirebase(true);
+            setInterval(() => syncFromFirebase(false), 5000);
+        });
+    </script>
+</body>
+</html>
