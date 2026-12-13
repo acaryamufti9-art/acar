@@ -565,43 +565,6 @@
             </div>
         </section>
 
-        <!-- WIDGET COUNTDOWN JADWAL UAS & HARI SPESIAL ⏳ -->
-        <section id="countdown-widget" class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                    <p class="text-xs sm:text-sm font-black flex items-center gap-1.5">
-                        <span>⏳</span>
-                        <span>Countdown Jadwal UAS & Hari Spesial</span>
-                    </p>
-                    <p class="text-[11px] text-muted">Hitung mundur tanggal penting biar nggak kelewat.</p>
-                </div>
-                <button type="button" id="countdown-toggle-form-btn" onclick="toggleCountdownForm()" class="theme-btn-secondary px-3 py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer hover:opacity-90 transition-all">
-                    + Tambah Tanggal
-                </button>
-            </div>
-
-            <form id="countdown-form" onsubmit="addCountdownItem(event)" class="hidden theme-subtle rounded-2xl p-3 space-y-2.5 border" style="border-color: var(--border-color);">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input id="countdown-title-input" type="text" required maxlength="80" placeholder="Contoh: UAS Manajemen / Ketemuan..." class="theme-input sm:col-span-2 px-3 py-2 rounded-xl text-xs font-semibold outline-none">
-                    <select id="countdown-category-input" class="theme-input px-3 py-2 rounded-xl text-xs font-semibold outline-none cursor-pointer">
-                        <option value="uas">📚 UAS</option>
-                        <option value="meetup">💑 Ketemuan</option>
-                        <option value="special">🌸 Hari Spesial</option>
-                        <option value="other">✨ Lainnya</option>
-                    </select>
-                </div>
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input id="countdown-date-input" type="date" required class="theme-input flex-1 px-3 py-2 rounded-xl text-xs font-semibold outline-none">
-                    <div class="flex items-center gap-2 justify-end">
-                        <button type="button" onclick="toggleCountdownForm(false)" class="theme-btn-secondary px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">Batal</button>
-                        <button type="submit" class="theme-btn-primary px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">Simpan</button>
-                    </div>
-                </div>
-            </form>
-
-            <div id="countdown-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </section>
-
         <!-- TOMBOL REAKSI & SAPAAN RINGAN DARI BUNGA 💌 -->
         <section id="bunga-reaction-card" class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
@@ -769,7 +732,16 @@
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input type="text" id="video-title" required placeholder="Judul video / film..." class="px-4 py-2.5 rounded-2xl text-sm font-semibold theme-input">
-                    <input type="url" id="video-url" placeholder="Link Google Drive / YouTube / MP4 (opsional jika upload file)..." class="px-4 py-2.5 rounded-2xl text-sm theme-input">
+                    <input type="url" id="video-url" oninput="handleVideoUrlPreview()" placeholder="Link Google Drive / YouTube / MP4 (opsional jika upload file)..." class="px-4 py-2.5 rounded-2xl text-sm theme-input">
+                </div>
+
+                <!-- Live Preview Link Video / Film -->
+                <div id="draft-video-url-preview-wrap" class="hidden rounded-2xl p-3 theme-subtle border space-y-2" style="border-color: var(--border-color);">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold" style="color: var(--accent);">👁️ Preview Link Video / Film</span>
+                        <button type="button" onclick="clearDraftVideoUrlPreview()" class="text-[11px] font-bold text-muted hover:text-red-500 cursor-pointer">Tutup preview</button>
+                    </div>
+                    <div id="draft-video-url-preview-box" class="rounded-xl overflow-hidden border bg-black/5" style="border-color: var(--border-color);"></div>
                 </div>
 
                 <!-- Upload / Drag & Drop / Paste MP4 Langsung -->
@@ -1199,7 +1171,6 @@
             studyMaterials: 'jurnal_bunga_study_materials_v1',
             studyQuizzes: 'jurnal_bunga_study_quizzes_v1',
             studyResults: 'jurnal_bunga_study_results_v1',
-            countdowns: 'jurnal_bunga_countdowns_v1',
             wishlistItems: 'jurnal_bunga_wishlist_v1',
             pomodoro: 'jurnal_bunga_pomodoro_v1'
         };
@@ -1237,7 +1208,6 @@
         let studyMaterials = loadLocal(STORAGE_KEYS.studyMaterials, []);
         let studyQuizzes = loadLocal(STORAGE_KEYS.studyQuizzes, []);
         let studyResults = loadLocal(STORAGE_KEYS.studyResults, []);
-        let countdowns = loadLocal(STORAGE_KEYS.countdowns, []);
         let wishlistItems = loadLocal(STORAGE_KEYS.wishlistItems, []);
         let activeWishlistFilter = 'all';
         let activeQuizAnswers = {};
@@ -1259,7 +1229,13 @@
         let lastRemoteStoriesHash = "";
         let lastRemoteVideosHash = "";
         let lastRemoteSettingsHash = "";
-        let isSavingToCloud = false;
+        let pendingCloudSaves = 0;
+
+        function normalizeRemoteList(val) {
+            if (Array.isArray(val)) return val.filter(item => item !== null && item !== undefined);
+            if (val && typeof val === 'object') return Object.values(val).filter(item => item !== null && item !== undefined);
+            return [];
+        }
 
         // =========================================
         // 3. SINKRONISASI FIREBASE REALTIME DATABASE (REST API)
@@ -1277,7 +1253,7 @@
         }
 
         async function syncFromFirebase(isInitial = false) {
-            if (isSavingToCloud) return;
+            if (pendingCloudSaves > 0) return;
             try {
                 const res = await fetch(RTDB_URL, { cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1361,55 +1337,49 @@
                     }
 
                     // 6. Sapaan & Reaksi dari Bunga
-                    if (Array.isArray(data.bungaReactions)) {
-                        bungaReactions = data.bungaReactions;
+                    const remoteReactions = normalizeRemoteList(data.bungaReactions);
+                    if (JSON.stringify(remoteReactions) !== JSON.stringify(bungaReactions)) {
+                        bungaReactions = remoteReactions;
                         saveLocal(STORAGE_KEYS.bungaReactions, bungaReactions);
                         renderBungaReactions();
                     }
 
                     // 7. Materi, Kuis & Hasil Latihan UAS
                     let studyChanged = false;
-                    if (Array.isArray(data.studyMaterials) && JSON.stringify(data.studyMaterials) !== JSON.stringify(studyMaterials)) {
-                        studyMaterials = data.studyMaterials;
+                    const remoteMaterials = normalizeRemoteList(data.studyMaterials);
+                    if (JSON.stringify(remoteMaterials) !== JSON.stringify(studyMaterials)) {
+                        studyMaterials = remoteMaterials;
                         saveLocal(STORAGE_KEYS.studyMaterials, studyMaterials);
                         studyChanged = true;
                     }
-                    if (Array.isArray(data.studyQuizzes) && JSON.stringify(data.studyQuizzes) !== JSON.stringify(studyQuizzes)) {
-                        studyQuizzes = data.studyQuizzes;
+                    const remoteQuizzes = normalizeRemoteList(data.studyQuizzes);
+                    if (JSON.stringify(remoteQuizzes) !== JSON.stringify(studyQuizzes)) {
+                        studyQuizzes = remoteQuizzes;
                         saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
                         studyChanged = true;
                     }
-                    if (Array.isArray(data.studyResults) && JSON.stringify(data.studyResults) !== JSON.stringify(studyResults)) {
-                        studyResults = data.studyResults;
+                    const remoteResults = normalizeRemoteList(data.studyResults);
+                    if (JSON.stringify(remoteResults) !== JSON.stringify(studyResults)) {
+                        studyResults = remoteResults;
                         saveLocal(STORAGE_KEYS.studyResults, studyResults);
                         studyChanged = true;
                     }
                     if (studyChanged) renderStudySection();
 
-                    // 8. Countdown Jadwal UAS & Hari Spesial
-                    if (Array.isArray(data.countdowns) && JSON.stringify(data.countdowns) !== JSON.stringify(countdowns)) {
-                        const activeEl = document.activeElement;
-                        const isTypingCountdown = activeEl && activeEl.id && activeEl.id.startsWith('countdown-');
-                        if (!isTypingCountdown) {
-                            countdowns = data.countdowns;
-                            saveLocal(STORAGE_KEYS.countdowns, countdowns);
-                            renderCountdowns();
-                        }
-                    }
-
-                    // 9. Wishlist / Bucket List Bareng
-                    if (Array.isArray(data.wishlistItems) && JSON.stringify(data.wishlistItems) !== JSON.stringify(wishlistItems)) {
+                    // 8. Wishlist / Bucket List Bareng
+                    const remoteWishlist = normalizeRemoteList(data.wishlistItems);
+                    if (JSON.stringify(remoteWishlist) !== JSON.stringify(wishlistItems)) {
                         const activeEl = document.activeElement;
                         const isTypingWishlist = activeEl && activeEl.id && activeEl.id.startsWith('wishlist-');
                         if (!isTypingWishlist) {
-                            wishlistItems = data.wishlistItems;
+                            wishlistItems = remoteWishlist;
                             saveLocal(STORAGE_KEYS.wishlistItems, wishlistItems);
                             renderWishlist();
                         }
                     }
                 } else if (isInitial) {
                     await saveToFirebase({
-                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, countdowns, wishlistItems
+                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, wishlistItems
                     }, true);
                 }
 
@@ -1421,7 +1391,7 @@
         }
 
         async function saveToFirebase(patchObj, silent = false) {
-            isSavingToCloud = true;
+            pendingCloudSaves += 1;
             if (!silent) setSyncStatus('saving', 'Menyimpan...');
             try {
                 const res = await fetch(RTDB_URL, {
@@ -1437,7 +1407,7 @@
                 console.warn('Firebase PATCH warning:', err);
                 setSyncStatus('offline', 'Mode Lokal');
             } finally {
-                isSavingToCloud = false;
+                pendingCloudSaves = Math.max(0, pendingCloudSaves - 1);
             }
         }
 
@@ -1445,6 +1415,11 @@
             saveLocal(STORAGE_KEYS.playlist, playlist);
             saveLocal(STORAGE_KEYS.catGifs, customCatGifs);
             saveLocal(STORAGE_KEYS.pin, ownerPin);
+            lastRemoteSettingsHash = JSON.stringify({
+                playlist: Array.isArray(playlist) && playlist.length > 0 ? playlist : null,
+                customCatGifs: customCatGifs || {},
+                ownerPin: ownerPin || null
+            });
             await saveToFirebase({ playlist, customCatGifs, ownerPin });
         }
 
@@ -2662,23 +2637,36 @@
 
         function renderMediaEmbedHTML(url, compact = false, mediaType = '') {
             const u = (url || '').trim();
+            if (!u) return '';
             // Video Data URL / Video Blob / MP4 / WebM / MOV
             if (u.startsWith('data:video/') || (mediaType === 'video' && u.startsWith('blob:')) || /\.(mp4|webm|ogg|mov|m4v)(\?.*)?(#.*)?$/i.test(u)) {
-                return `<video src="${escapeHtml(u)}" controls playsinline class="w-full ${compact ? 'h-full object-cover' : 'max-h-[480px] bg-black'}"></video>`;
+                return `<video src="${escapeHtml(u)}" controls playsinline preload="metadata" class="block w-full ${compact ? 'h-full object-cover' : 'aspect-video max-h-[480px] object-contain bg-black'}"></video>`;
             }
             // Data URL / Blob / Direct Image / GIF
             if (u.startsWith('data:image/') || u.startsWith('blob:') || /\.(gif|jpe?g|png|webp|avif|bmp|svg|jfif)(\?.*)?(#.*)?$/i.test(u)) {
                 return `<img src="${escapeHtml(u)}" alt="Lampiran media" class="block w-full ${compact ? 'h-full object-cover' : 'max-h-96 object-contain bg-black/5'}" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center p-2 text-[11px] font-bold text-center text-muted\\'>Gambar gagal dimuat</div>'">`;
             }
-            // Google Drive
-            const driveMatch = u.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || u.match(/drive\.google\.com\/open\?id=([^&]+)/i);
-            if (driveMatch) {
-                return `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" class="w-full ${compact ? 'h-full' : 'aspect-video'} border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+            // Google Drive (mendukung /file/d/ID, /file/u/0/d/ID, ?usp=sharing, /open?id=, /uc?id=)
+            const driveMatch = u.match(/drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|open\?id=|uc\?(?:[^#]*&)?id=)([^/?#&]+)/i);
+            if (driveMatch && driveMatch[1]) {
+                const fileId = encodeURIComponent(driveMatch[1]);
+                return `<iframe src="https://drive.google.com/file/d/${fileId}/preview" class="block w-full ${compact ? 'h-full' : 'aspect-video'} border-0 bg-black" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
             }
-            // YouTube
-            const ytMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&?/]+)/i);
-            if (ytMatch) {
-                return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" class="w-full ${compact ? 'h-full' : 'aspect-video'} border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            // YouTube (watch, youtu.be, embed, shorts, live)
+            const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+            if (ytMatch && ytMatch[1]) {
+                const ytId = encodeURIComponent(ytMatch[1]);
+                return `<iframe src="https://www.youtube.com/embed/${ytId}" class="block w-full ${compact ? 'h-full' : 'aspect-video'} border-0 bg-black" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+            }
+            if (mediaType === 'video') {
+                return `
+                    <div class="p-5 sm:p-6 theme-subtle text-center space-y-2.5">
+                        <div class="text-2xl">🎬</div>
+                        <p class="text-xs font-bold text-muted">Link ini nggak mendukung preview embed langsung di halaman.</p>
+                        <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl theme-btn-primary text-xs font-extrabold">
+                            <span>Tonton di Tab Baru ↗</span>
+                        </a>
+                    </div>`;
             }
             return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="block p-4 text-xs font-bold underline truncate" style="color: var(--accent);">Buka Lampiran Media ↗</a>`;
         }
@@ -2926,7 +2914,12 @@
             if (!target) return;
             target.reactions = toggleReactionOnMap(target.reactions, emoji);
             saveLocal(STORAGE_KEYS.videos, videos);
-            renderVideos();
+            const reactionWrap = document.getElementById(`video-reactions-${videoId}`);
+            if (reactionWrap) {
+                reactionWrap.innerHTML = renderReactionBarHTML(target.reactions, em => `toggleVideoReaction('${escapeHtml(videoId)}', '${em}')`, 'Reaksi video:');
+            } else {
+                renderVideos();
+            }
             await saveToFirebase({ videos });
         };
 
@@ -3191,6 +3184,7 @@
             document.getElementById('video-url').value = '';
             document.getElementById('video-note').value = '';
             clearDraftVideoUpload();
+            clearDraftVideoUrlPreview();
             showToast('Video berhasil ditambahkan ke Galeri! 🎬');
         };
 
@@ -3202,6 +3196,32 @@
             showToast('Video dihapus dari galeri.');
         };
 
+        let videoUrlPreviewTimer = null;
+        window.handleVideoUrlPreview = function() {
+            clearTimeout(videoUrlPreviewTimer);
+            videoUrlPreviewTimer = setTimeout(() => {
+                const input = document.getElementById('video-url');
+                const wrap = document.getElementById('draft-video-url-preview-wrap');
+                const box = document.getElementById('draft-video-url-preview-box');
+                if (!input || !wrap || !box) return;
+                const url = input.value.trim();
+                if (!url || !/^https?:\/\//i.test(url)) {
+                    wrap.classList.add('hidden');
+                    box.innerHTML = '';
+                    return;
+                }
+                box.innerHTML = renderMediaEmbedHTML(url, false, 'video');
+                wrap.classList.remove('hidden');
+            }, 300);
+        };
+
+        window.clearDraftVideoUrlPreview = function() {
+            const wrap = document.getElementById('draft-video-url-preview-wrap');
+            const box = document.getElementById('draft-video-url-preview-box');
+            if (box) box.innerHTML = '';
+            if (wrap) wrap.classList.add('hidden');
+        };
+
         function renderVideos() {
             const container = document.getElementById('videos-list');
             const list = videos.length ? videos : [{
@@ -3211,31 +3231,39 @@
                 note: 'Klik tombol "Jeda Musik" di kanan atas kartu ini sebelum memutar video biar suaranya nggak tabrakan ya Bunga!'
             }];
 
-            container.innerHTML = list.map(v => `
+            container.innerHTML = list.map(v => {
+                const isHttpUrl = /^https?:\/\//i.test((v.url || '').trim());
+                return `
                 <article class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <h3 class="text-base font-black truncate">${escapeHtml(v.title)}</h3>
-                            ${v.note ? `<p class="text-xs text-muted mt-0.5 leading-relaxed">${escapeHtml(v.note)}</p>` : ''}
+                    <div class="flex items-start justify-between gap-2 flex-wrap sm:flex-nowrap">
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-base font-black break-words leading-snug">${escapeHtml(v.title)}</h3>
+                            ${v.note ? `<p class="text-xs text-muted mt-0.5 leading-relaxed break-words">${escapeHtml(v.note)}</p>` : ''}
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
+                            ${isHttpUrl ? `
+                                <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-extrabold flex items-center gap-1 cursor-pointer" title="Buka di tab baru">
+                                    <span>Buka ↗</span>
+                                </a>
+                            ` : ''}
                             <button onclick="pauseGlobalMusicForVideo()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-extrabold flex items-center gap-1 cursor-pointer" title="Jeda musik latar">
                                 <i data-lucide="volume-x" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
                                 <span>Jeda Musik</span>
                             </button>
                             ${v.id !== 'vid-sample' ? `
-                                <button onclick="handleDeleteVideo('${v.id}')" class="owner-only p-1.5 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Video">
+                                <button onclick="handleDeleteVideo('${escapeHtml(v.id)}')" class="owner-only p-1.5 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Video">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             ` : ''}
                         </div>
                     </div>
-                    <div class="rounded-2xl overflow-hidden border" style="border-color: var(--border-color);">
+                    <div class="rounded-2xl overflow-hidden border bg-black/5" style="border-color: var(--border-color);">
                         ${renderMediaEmbedHTML(v.url, false, 'video')}
                     </div>
-                    ${v.id !== 'vid-sample' ? renderReactionBarHTML(v.reactions, em => `toggleVideoReaction('${v.id}', '${em}')`, 'Reaksi video:') : ''}
+                    ${v.id !== 'vid-sample' ? `<div id="video-reactions-${escapeHtml(v.id)}">${renderReactionBarHTML(v.reactions, em => `toggleVideoReaction('${escapeHtml(v.id)}', '${em}')`, 'Reaksi video:')}</div>` : ''}
                 </article>
-            `).join('');
+            `;
+            }).join('');
             lucide.createIcons();
         }
 
@@ -3627,126 +3655,6 @@
         }
 
         // =========================================
-        // 12. COUNTDOWN JADWAL UAS & HARI SPESIAL ⏳
-        // =========================================
-        const COUNTDOWN_CATEGORIES = {
-            uas: { label: '📚 UAS' },
-            meetup: { label: '💑 Ketemuan' },
-            special: { label: '🌸 Hari Spesial' },
-            other: { label: '✨ Lainnya' }
-        };
-
-        function getDayDiffFromToday(isoDate) {
-            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 9999;
-            const [y, m, d] = isoDate.split('-').map(Number);
-            const target = new Date(y, m - 1, d);
-            const now = new Date();
-            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            return Math.round((target - today) / 86400000);
-        }
-
-        window.toggleCountdownForm = function(forceOpen) {
-            const form = document.getElementById('countdown-form');
-            if (!form) return;
-            const shouldShow = typeof forceOpen === 'boolean' ? forceOpen : form.classList.contains('hidden');
-            form.classList.toggle('hidden', !shouldShow);
-            if (shouldShow) {
-                const dateInput = document.getElementById('countdown-date-input');
-                if (dateInput && !dateInput.value) dateInput.value = getTodayDateKey();
-                document.getElementById('countdown-title-input')?.focus();
-            }
-        };
-
-        window.addCountdownItem = async function(e) {
-            e.preventDefault();
-            const titleInput = document.getElementById('countdown-title-input');
-            const dateInput = document.getElementById('countdown-date-input');
-            const catInput = document.getElementById('countdown-category-input');
-            const title = (titleInput?.value || '').trim();
-            const date = (dateInput?.value || '').trim();
-            const category = catInput?.value || 'uas';
-            if (!title || !date) return;
-
-            const item = {
-                id: 'cd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                title,
-                date,
-                category,
-                addedBy: getCurrentActorLabel(),
-                createdAt: Date.now()
-            };
-
-            countdowns = [item, ...countdowns];
-            saveLocal(STORAGE_KEYS.countdowns, countdowns);
-            if (titleInput) titleInput.value = '';
-            toggleCountdownForm(false);
-            renderCountdowns();
-            await saveToFirebase({ countdowns }, true);
-            showToast('⏳ Tanggal penting berhasil ditambahkan!');
-        };
-
-        window.deleteCountdownItem = async function(id) {
-            countdowns = countdowns.filter(c => c.id !== id);
-            saveLocal(STORAGE_KEYS.countdowns, countdowns);
-            renderCountdowns();
-            await saveToFirebase({ countdowns }, true);
-            showToast('Tanggal countdown dihapus');
-        };
-
-        function renderCountdowns() {
-            const listEl = document.getElementById('countdown-list');
-            if (!listEl) return;
-
-            if (!Array.isArray(countdowns) || countdowns.length === 0) {
-                listEl.innerHTML = `
-                    <div class="sm:col-span-2 theme-subtle rounded-2xl p-3.5 text-center border border-dashed" style="border-color: var(--border-color);">
-                        <p class="text-xs text-muted font-semibold">Belum ada tanggal penting. Klik <strong>+ Tambah Tanggal</strong> buat pasang countdown UAS atau hari spesial kalian 🌸</p>
-                    </div>`;
-                return;
-            }
-
-            const sorted = [...countdowns].sort((a, b) => {
-                const da = getDayDiffFromToday(a.date);
-                const db = getDayDiffFromToday(b.date);
-                const aPast = da < 0;
-                const bPast = db < 0;
-                if (aPast !== bPast) return aPast ? 1 : -1;
-                return aPast ? (db - da) : (da - db);
-            });
-
-            listEl.innerHTML = sorted.map(item => {
-                const diff = getDayDiffFromToday(item.date);
-                const cat = COUNTDOWN_CATEGORIES[item.category] || COUNTDOWN_CATEGORIES.other;
-                let badgeText = '';
-                let badgeClass = 'theme-btn-primary';
-                if (diff > 0) {
-                    badgeText = `H-${diff}`;
-                } else if (diff === 0) {
-                    badgeText = 'Hari Ini! 🎉';
-                } else {
-                    badgeText = `Lewat ${Math.abs(diff)} hari`;
-                    badgeClass = 'theme-btn-secondary opacity-75';
-                }
-
-                return `
-                    <div class="theme-subtle rounded-2xl p-3 border flex items-center justify-between gap-3 ${diff < 0 ? 'opacity-70' : ''}" style="border-color: var(--border-color);">
-                        <div class="min-w-0 space-y-1">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${cat.label}</span>
-                                <span class="text-[10px] font-semibold text-muted">${escapeHtml(formatDateIndo(item.date))}</span>
-                            </div>
-                            <p class="text-xs sm:text-sm font-black truncate">${escapeHtml(item.title)}</p>
-                            <p class="text-[10px] text-muted">Ditambahkan oleh ${escapeHtml(item.addedBy || 'Aku')}</p>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="px-2.5 py-1 rounded-xl text-xs font-black whitespace-nowrap ${badgeClass}">${badgeText}</span>
-                            <button type="button" onclick="deleteCountdownItem('${escapeHtml(item.id)}')" class="w-7 h-7 rounded-xl theme-btn-secondary text-xs font-black flex items-center justify-center cursor-pointer opacity-75 hover:opacity-100" title="Hapus">×</button>
-                        </div>
-                    </div>`;
-            }).join('');
-        }
-
-        // =========================================
         // 13. WISHLIST / BUCKET LIST BARENG 📌
         // =========================================
         const WISHLIST_CATEGORIES = {
@@ -3896,7 +3804,6 @@
             renderBungaReactions();
             renderStudySection();
             renderPomodoroUI();
-            renderCountdowns();
             renderWishlist();
             updatePetCounterBadge();
             lucide.createIcons();
