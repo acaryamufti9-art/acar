@@ -348,34 +348,13 @@
             <div class="absolute -top-6 -right-6 text-6xl opacity-15 select-none">🌸</div>
             <div class="absolute -bottom-6 -left-6 text-6xl opacity-15 select-none">🐾</div>
 
-            <!-- Kucing Berkedip Memegang Bunga -->
-            <div class="w-32 h-32 mx-auto mb-4 relative flex items-center justify-center">
-                <span class="float-particle absolute top-1 right-3 text-lg">🌸</span>
-                <span class="float-particle-delay absolute top-3 left-3 text-base">💗</span>
-                <svg viewBox="0 0 120 120" class="w-28 h-28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M90 88 C108 82 110 60 98 54" stroke="var(--text-primary)" stroke-width="6" stroke-linecap="round" class="cat-tail-wag"/>
-                    <ellipse cx="60" cy="86" rx="28" ry="22" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
-                    <path d="M35 46 L28 20 L52 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round" class="cat-ear-twitch"/>
-                    <path d="M36 42 L32 27 L46 35 Z" fill="#FFB3C6"/>
-                    <path d="M85 46 L92 20 L68 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
-                    <path d="M84 42 L88 27 L74 35 Z" fill="#FFB3C6"/>
-                    <circle cx="60" cy="54" r="27" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
-                    <g class="cat-eye-blink">
-                        <circle cx="49" cy="52" r="4" fill="var(--text-primary)"/>
-                        <circle cx="47.5" cy="50.5" r="1.3" fill="#FFF"/>
-                        <circle cx="71" cy="52" r="4" fill="var(--text-primary)"/>
-                        <circle cx="69.5" cy="50.5" r="1.3" fill="#FFF"/>
-                    </g>
-                    <ellipse cx="42" cy="59" rx="4.5" ry="2.5" fill="#FFB3C6" opacity="0.8"/>
-                    <ellipse cx="78" cy="59" rx="4.5" ry="2.5" fill="#FFB3C6" opacity="0.8"/>
-                    <path d="M57 58 L63 58 L60 61 Z" fill="#FF7597"/>
-                    <path d="M54 63 Q57 66 60 63 Q63 66 66 63" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/>
-                    <!-- Bunga Sakura -->
-                    <circle cx="60" cy="86" r="8" fill="#FFB3C6"/>
-                    <circle cx="60" cy="86" r="3" fill="#FFD166"/>
-                    <ellipse cx="48" cy="88" rx="7" ry="5" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5"/>
-                    <ellipse cx="72" cy="88" rx="7" ry="5" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="2.5"/>
-                </svg>
+            <!-- GIF Sambutan Lucu dari Internet (dengan fallback otomatis) -->
+            <div class="w-36 h-36 mx-auto mb-4 relative flex items-center justify-center">
+                <span class="float-particle absolute -top-1 right-1 text-lg z-10">🌸</span>
+                <span class="float-particle-delay absolute top-2 left-0 text-base z-10">💗</span>
+                <div class="w-32 h-32 rounded-3xl overflow-hidden theme-subtle border-2 shadow-sm flex items-center justify-center" style="border-color: var(--border-color);">
+                    <img id="welcome-gif-img" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Halo Bunga" class="w-full h-full object-cover" onerror="handleWelcomeGifFallback(this)">
+                </div>
             </div>
 
             <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-2" style="background-color: var(--accent-soft); color: var(--accent);">
@@ -468,6 +447,9 @@
                             <button onclick="nextGlobalTrack()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Skip / Lagu Berikutnya">
                                 <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
                             </button>
+                            <button id="btn-shuffle-mode" onclick="toggleShuffleMode()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Putar Acak: AKTIF">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                            </button>
                             <button onclick="replayCurrentTrack()" class="w-7 h-7 rounded-full theme-btn-secondary flex items-center justify-center cursor-pointer" title="Ulangi dari 0:00">
                                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                             </button>
@@ -528,11 +510,11 @@
     ========================================= -->
     <main class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
 
-        <!-- WIDGET "KUCING HARI INI 🐾" (OTOMATIS GANTI TIAP HARI) -->
+        <!-- WIDGET "GIF HARI INI 🐾" (OTOMATIS ACAK TIAP HARI, KHUSUS HARI INI SAJA) -->
         <section class="theme-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
             <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-2xl theme-subtle flex items-center justify-center shrink-0 overflow-hidden border" style="border-color: var(--border-color);">
-                    <div id="daily-cat-stage" class="w-full h-full flex items-center justify-center p-2"></div>
+                    <div id="daily-cat-stage" class="w-full h-full flex items-center justify-center"></div>
                     <span id="daily-cat-today-badge" class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-extrabold theme-btn-primary shadow-sm">
                         Hari Ini
                     </span>
@@ -541,35 +523,50 @@
                 <div class="flex-1 text-center sm:text-left min-w-0">
                     <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap mb-1">
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">
-                            🐾 Kucing Hari Ini
+                            🐾 Mood Hari Ini
                         </span>
                         <span id="daily-cat-day-label" class="text-xs font-bold text-muted"></span>
                     </div>
                     <h2 id="daily-cat-title" class="text-lg sm:text-xl font-black tracking-tight mb-1">
                         Semangat ya, Bunga! 🐾
                     </h2>
-                    <p id="daily-cat-desc" class="text-xs sm:text-sm text-muted leading-relaxed mb-3">
+                    <p id="daily-cat-desc" class="text-xs sm:text-sm text-muted leading-relaxed">
                         Semoga harimu lembut, hangat, dan penuh hal-hal lucu hari ini.
                     </p>
-
-                    <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                        <button onclick="toggleCatDayPicker()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                            <i data-lucide="calendar-heart" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
-                            <span>Lihat Kucing Hari Lain</span>
-                        </button>
-                        <button onclick="openSettingsModal('catgif')" class="owner-only px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                            <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                            <span>Ganti GIF</span>
-                        </button>
-                    </div>
                 </div>
             </div>
+        </section>
 
-            <!-- 7-Day Cat Preview Picker -->
-            <div id="cat-day-picker" class="hidden mt-4 pt-3.5 border-t" style="border-color: var(--border-color);">
-                <p class="text-[11px] font-bold text-muted mb-2">Pilih hari untuk melihat animasi kucing lainnya:</p>
-                <div id="cat-day-buttons" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5"></div>
+        <!-- TOMBOL REAKSI & SAPAAN RINGAN DARI BUNGA 💌 -->
+        <section id="bunga-reaction-card" class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                    <p class="text-xs sm:text-sm font-black flex items-center gap-1.5">
+                        <span>💌</span>
+                        <span>Kirim Sapaan / Reaksi Hari Ini</span>
+                    </p>
+                    <p id="bunga-reaction-latest" class="text-[11px] text-muted mt-0.5">Klik salah satu tombol di bawah biar aku tahu kamu udah mampir 🌸</p>
+                </div>
+                <button type="button" onclick="toggleReactionHistory()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0">
+                    <i data-lucide="heart" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                    <span id="reaction-count-label">Riwayat (0)</span>
+                </button>
             </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="sendBungaReaction('🌸', 'Aku udah baca')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🌸 Aku udah baca</button>
+                <button type="button" onclick="sendBungaReaction('💖', 'Kangen kamu')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">💖 Kangen kamu</button>
+                <button type="button" onclick="sendBungaReaction('🎧', 'Lagi dengerin lagunya')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🎧 Lagi dengerin lagunya</button>
+                <button type="button" onclick="sendBungaReaction('😊', 'Lagi seneng hari ini')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">😊 Lagi seneng hari ini</button>
+                <button type="button" onclick="sendBungaReaction('🫂', 'Butuh peluk')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🫂 Butuh peluk</button>
+            </div>
+
+            <form onsubmit="handleCustomBungaReaction(event)" class="flex gap-2">
+                <input type="text" id="bunga-reaction-input" maxlength="120" placeholder="Atau tulis sapaan singkat di sini..." class="flex-1 px-3.5 py-2 rounded-xl text-xs theme-input">
+                <button type="submit" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer shrink-0">Kirim 💌</button>
+            </form>
+
+            <div id="bunga-reaction-history" class="hidden pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
         </section>
 
         <!-- PANEL STATUS KUNJUNGAN BUNGA (KHUSUS MODE PEMILIK) -->
@@ -996,7 +993,8 @@
             catGifs: 'jurnal_bunga_catgifs_v2',
             pin: 'jurnal_bunga_pin_v2',
             petCount: 'jurnal_bunga_pet_count_v2',
-            bungaVisits: 'jurnal_bunga_visits_v2'
+            bungaVisits: 'jurnal_bunga_visits_v2',
+            bungaReactions: 'jurnal_bunga_reactions_v2'
         };
 
         function loadLocal(key, fallback) {
@@ -1028,13 +1026,16 @@
         let ownerPin = loadLocal(STORAGE_KEYS.pin, "1234");
         let catPetCount = loadLocal(STORAGE_KEYS.petCount, 0);
         let bungaVisits = loadLocal(STORAGE_KEYS.bungaVisits, { count: 0, lastSeen: null, lastActiveAt: null, history: [] });
+        let bungaReactions = loadLocal(STORAGE_KEYS.bungaReactions, []);
         let currentVisitTs = null;
 
         let currentTheme = "senja";
         let autoThemeEnabled = true;
         let currentTrackIndex = 0;
+        let shuffleEnabled = true;
+        let shuffleBag = [];
+        let playHistory = [];
         let repeatMode = 'all'; // 'all' | 'one'
-        let selectedCatDay = new Date().getDay();
         let draftStoryMedia = [];
         let editingStoryId = null;
         const localAudioBlobMap = {};
@@ -1119,7 +1120,7 @@
                             ownerPin = remoteSettings.ownerPin;
                             saveLocal(STORAGE_KEYS.pin, ownerPin);
                         }
-                        renderDailyCat(selectedCatDay);
+                        renderDailyCat();
                         renderPlaylistModalList();
                         if (audioEl.paused) loadTrackAtIndex(currentTrackIndex, false);
                         else updateTrackInfoUI();
@@ -1143,9 +1144,16 @@
                         saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
                         renderBungaVisitPanel();
                     }
+
+                    // 6. Sapaan & Reaksi dari Bunga
+                    if (Array.isArray(data.bungaReactions)) {
+                        bungaReactions = data.bungaReactions;
+                        saveLocal(STORAGE_KEYS.bungaReactions, bungaReactions);
+                        renderBungaReactions();
+                    }
                 } else if (isInitial) {
                     await saveToFirebase({
-                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits
+                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, bungaReactions
                     }, true);
                 }
 
@@ -1459,6 +1467,10 @@
             el.textContent = pick;
         }
 
+        window.handleWelcomeGifFallback = function(img) {
+            img.parentElement.innerHTML = `<svg viewBox="0 0 120 120" class="w-28 h-28" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="86" rx="28" ry="22" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="60" cy="54" r="27" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="49" cy="52" r="4" fill="var(--text-primary)"/><circle cx="71" cy="52" r="4" fill="var(--text-primary)"/><path d="M54 63 Q57 66 60 63 Q63 66 66 63" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        };
+
         function getTrackSrc(track) {
             if (!track || !track.url) return '';
             const baseName = track.url.split('/').pop().toLowerCase();
@@ -1544,12 +1556,52 @@
             }
         };
 
+        function refillShuffleBag(excludeIdx = -1) {
+            const indices = playlist.map((_, i) => i).filter(i => i !== excludeIdx);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            shuffleBag = indices;
+        }
+
+        function pickNextRandomTrackIndex() {
+            if (playlist.length <= 1) return 0;
+            shuffleBag = shuffleBag.filter(i => i >= 0 && i < playlist.length && i !== currentTrackIndex);
+            if (!shuffleBag.length) refillShuffleBag(currentTrackIndex);
+            return shuffleBag.pop() ?? 0;
+        }
+
+        function updateShuffleUI() {
+            const btn = document.getElementById('btn-shuffle-mode');
+            if (!btn) return;
+            btn.title = shuffleEnabled ? 'Putar Acak: AKTIF' : 'Putar Acak: NONAKTIF (Berurutan)';
+            btn.style.color = shuffleEnabled ? 'var(--accent)' : '';
+        }
+
+        window.toggleShuffleMode = function() {
+            shuffleEnabled = !shuffleEnabled;
+            if (shuffleEnabled) refillShuffleBag(currentTrackIndex);
+            updateShuffleUI();
+            showToast(shuffleEnabled ? 'Putar acak: AKTIF 🔀' : 'Putar acak: NONAKTIF (urutan daftar) 🎵');
+        };
+
         window.nextGlobalTrack = function() {
-            loadTrackAtIndex(currentTrackIndex + 1, true);
+            if (shuffleEnabled && playlist.length > 1) {
+                playHistory.push(currentTrackIndex);
+                if (playHistory.length > 30) playHistory.shift();
+                loadTrackAtIndex(pickNextRandomTrackIndex(), true);
+            } else {
+                loadTrackAtIndex(currentTrackIndex + 1, true);
+            }
         };
 
         window.prevGlobalTrack = function() {
-            loadTrackAtIndex(currentTrackIndex - 1, true);
+            if (shuffleEnabled && playHistory.length > 0) {
+                loadTrackAtIndex(playHistory.pop(), true);
+            } else {
+                loadTrackAtIndex(currentTrackIndex - 1, true);
+            }
         };
 
         window.replayCurrentTrack = function() {
@@ -1570,7 +1622,7 @@
                 icon.setAttribute('data-lucide', 'repeat');
                 btn.title = 'Mode Ulang: Repeat All';
                 btn.style.color = '';
-                showToast('Mode ulang: Putar semua berurutan 🔁');
+                showToast('Mode ulang: Putar semua 🔁');
             }
             lucide.createIcons();
         };
@@ -1600,7 +1652,7 @@
                 audioEl.currentTime = 0;
                 playCurrentTrack();
             } else {
-                loadTrackAtIndex(currentTrackIndex + 1, true);
+                nextGlobalTrack();
             }
         });
 
@@ -1688,83 +1740,111 @@
         }
 
         // =========================================
-        // 6. WIDGET "KUCING HARI INI 🐾" (SENIN-MINGGU)
+        // 6. WIDGET "GIF HARI INI 🐾" (ACAK TIAP TANGGAL, KHUSUS HARI INI)
         // =========================================
-        const DAILY_CATS = [
-            {
-                day: "Minggu",
-                title: "Minggu Santai Bareng Mochi ☀️",
-                desc: "Waktunya rebahan, dengerin lagu enak, dan nikmatin hari libur tanpa buru-buru ya Bunga!",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><circle cx="94" cy="24" r="10" fill="#FFD166"/><ellipse cx="60" cy="86" rx="34" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="48" cy="64" r="22" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M30 50 L26 30 L42 42 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round" class="cat-ear-twitch"/><path d="M66 50 L70 30 L54 42 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M38 64 Q42 60 46 64" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M52 64 Q56 60 60 64" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M46 70 Q49 73 52 70" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/><path d="M90 82 C104 74 106 58 96 52" stroke="var(--text-primary)" stroke-width="5" stroke-linecap="round" class="cat-tail-wag"/></svg>`
-            },
-            {
-                day: "Senin",
-                title: "Semangat Senin, Bunga! 🌸",
-                desc: "Mochi melambai nyemangatin kamu buat mulai minggu baru dengan senyum paling manis!",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><ellipse cx="60" cy="88" rx="26" ry="20" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="60" cy="54" r="25" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M38 42 L32 18 L52 32 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M82 42 L88 18 L68 32 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="50" cy="52" r="3.8" fill="var(--text-primary)"/><circle cx="70" cy="52" r="3.8" fill="var(--text-primary)"/></g><ellipse cx="42" cy="58" rx="4" ry="2.2" fill="#FFB3C6"/><ellipse cx="78" cy="58" rx="4" ry="2.2" fill="#FFB3C6"/><path d="M55 61 Q60 65 65 61" stroke="var(--text-primary)" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="90" cy="72" rx="8" ry="12" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" class="cat-paw-wave"/></svg>`
-            },
-            {
-                day: "Selasa",
-                title: "Selasa Main Bola Benang 🧶",
-                desc: "Jangan terlalu serius terus ya, sisihin waktu sebentar buat ketawa-ketawa hari ini!",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><circle cx="92" cy="84" r="14" fill="var(--accent)" class="yarn-bounce"/><path d="M84 78 Q92 84 100 78 M82 88 Q92 82 102 90" stroke="#FFF" stroke-width="2" class="yarn-bounce"/><ellipse cx="48" cy="88" rx="24" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="48" cy="56" r="23" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M28 44 L24 22 L42 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M68 44 L72 22 L54 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="40" cy="54" r="3.5" fill="var(--text-primary)"/><circle cx="58" cy="54" r="3.5" fill="var(--text-primary)"/></g><path d="M45 62 Q49 65 53 62" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></svg>`
-            },
-            {
-                day: "Rabu",
-                title: "Rabu Hangat Sambil Ngeteh ☕",
-                desc: "Udah pertengahan minggu! Minum air yang cukup dan istirahat bentar kalau mulai capek ya.",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><path d="M82 62 Q86 54 82 48" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" class="tea-steam"/><path d="M90 60 Q94 52 90 46" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" class="tea-steam-2"/><rect x="74" y="68" width="24" height="22" rx="6" fill="var(--accent)"/><path d="M98 73 C106 73 106 85 98 85" stroke="var(--accent)" stroke-width="3.5" fill="none"/><ellipse cx="46" cy="86" rx="24" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="46" cy="54" r="23" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M26 42 L22 20 L40 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M66 42 L70 20 L52 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M36 54 Q40 50 44 54" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/><path d="M50 54 Q54 50 58 54" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round"/></svg>`
-            },
-            {
-                day: "Kamis",
-                title: "Kamis Ngintip dari Kardus 📦",
-                desc: "Cilukba! Ada kucing penasaran yang lagi nungguin cerita seru dari Bunga hari ini.",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><g class="cat-box-peek"><circle cx="60" cy="54" r="24" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M38 42 L34 20 L52 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M82 42 L86 20 L68 34 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="50" cy="52" r="3.8" fill="var(--text-primary)"/><circle cx="70" cy="52" r="3.8" fill="var(--text-primary)"/></g><path d="M56 60 Q60 63 64 60" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></g><rect x="24" y="66" width="72" height="40" rx="8" fill="#E6B88A" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M24 76 L96 76" stroke="var(--text-primary)" stroke-width="2.5"/></svg>`
-            },
-            {
-                day: "Jumat",
-                title: "Jumat Manis Kejar Kupu-Kupu 🦋",
-                desc: "Yeay hampir weekend! Semoga semua urusan kamu hari ini lancar dan hatinya selalu adem.",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><g class="butterfly-flutter"><ellipse cx="86" cy="34" rx="7" ry="10" fill="#FFB3C6"/><ellipse cx="96" cy="34" rx="7" ry="10" fill="var(--accent)"/></g><ellipse cx="52" cy="88" rx="25" ry="18" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="52" cy="56" r="24" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M30 44 L26 22 L44 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M74 44 L78 22 L60 36 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><g class="cat-eye-blink"><circle cx="44" cy="52" r="3.8" fill="var(--text-primary)"/><circle cx="62" cy="52" r="3.8" fill="var(--text-primary)"/></g><path d="M49 62 Q53 65 57 62" stroke="var(--text-primary)" stroke-width="2.2" stroke-linecap="round"/></svg>`
-            },
-            {
-                day: "Sabtu",
-                title: "Sabtu Peluk Bunga Sakura 🌸",
-                desc: "Hari Sabtu cocok banget buat dengerin playlist ini sambil senyum-senyum baca jurnal.",
-                svg: `<svg viewBox="0 0 120 120" class="w-full h-full" fill="none"><ellipse cx="60" cy="86" rx="28" ry="20" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><circle cx="60" cy="52" r="25" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/><path d="M38 40 L32 16 L52 30 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M82 40 L88 16 L68 30 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3" stroke-linejoin="round"/><path d="M44 52 Q49 46 54 52" stroke="var(--text-primary)" stroke-width="2.8" stroke-linecap="round"/><path d="M66 52 Q71 46 76 52" stroke="var(--text-primary)" stroke-width="2.8" stroke-linecap="round"/><circle cx="60" cy="84" r="10" fill="#FFB3C6"/><circle cx="60" cy="84" r="4" fill="#FFD166"/></svg>`
-            }
+        const DAILY_GIFS = [
+            "./gif/01_daily.gif",
+            "./gif/02_daily.gif",
+            "./gif/03_daily.gif",
+            "./gif/04_daily.gif",
+            "./gif/05_daily.gif",
+            "./gif/06_daily.gif",
+            "./gif/07_daily.gif"
         ];
 
-        function renderDailyCat(dayIdx) {
-            selectedCatDay = dayIdx;
-            const cat = DAILY_CATS[dayIdx] || DAILY_CATS[0];
-            const todayIdx = new Date().getDay();
-            const stage = document.getElementById('daily-cat-stage');
-            const customGif = customCatGifs[dayIdx];
+        const DAILY_CATS = [
+            { day: "Minggu", title: "Semoga harimu adem & hangat, Bunga! ☀️", desc: "Nggak perlu buru-buru hari ini—nikmati momen kecilnya satu per satu ya." },
+            { day: "Senin", title: "Semangat menjalani hari ini, Bunga! 🌸", desc: "Semoga semua hal baik pelan-pelan datang nemenin langkahmu hari ini." },
+            { day: "Selasa", title: "Jangan lupa senyum hari ini ya! 🐾", desc: "Sesibuk apa pun, sisihin waktu sebentar buat istirahat dan ketawa-ketawa." },
+            { day: "Rabu", title: "Pelan-pelan aja, kamu udah hebat banget ☕", desc: "Minum air yang cukup dan jangan terlalu keras sama diri sendiri ya, Bunga." },
+            { day: "Kamis", title: "Ada hal-hal manis yang nungguin kamu ✨", desc: "Semoga suasana hatimu lembut dan urusanmu hari ini dilancarkan semua." },
+            { day: "Jumat", title: "Tetap hangat dan tenang hari ini 🌷", desc: "Kalau mulai capek, buka playlist-nya dan rebahan sebentar nggak apa-apa kok." },
+            { day: "Sabtu", title: "Waktunya santai sambil baca cerita 🎧", desc: "Semoga hari ini penuh hal lucu, nyaman, dan bikin kamu merasa dihargai." }
+        ];
 
-            if (customGif) {
-                stage.innerHTML = `<img src="${escapeHtml(customGif)}" alt="Kucing ${cat.day}" class="w-full h-full object-cover rounded-xl" onerror="this.parentElement.innerHTML=\`${cat.svg.replace(/"/g, '&quot;')}\`">`;
-            } else {
-                stage.innerHTML = cat.svg;
+        function getDailySeedHash(salt = '') {
+            const now = new Date();
+            const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}-${salt}`;
+            let h = 2166136261;
+            for (let i = 0; i < key.length; i++) {
+                h ^= key.charCodeAt(i);
+                h = Math.imul(h, 16777619);
             }
-
-            document.getElementById('daily-cat-day-label').textContent = `Edisi Hari ${cat.day}`;
-            document.getElementById('daily-cat-title').textContent = cat.title;
-            document.getElementById('daily-cat-desc').textContent = cat.desc;
-            document.getElementById('daily-cat-today-badge').textContent = dayIdx === todayIdx ? 'Hari Ini' : cat.day;
-
-            const pickerBtns = document.getElementById('cat-day-buttons');
-            if (pickerBtns) {
-                pickerBtns.innerHTML = DAILY_CATS.map((c, idx) => `
-                    <button onclick="renderDailyCat(${idx})" class="py-1.5 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${idx === dayIdx ? 'theme-btn-primary' : 'theme-btn-secondary'}">
-                        ${c.day.slice(0, 3)}${idx === todayIdx ? ' •' : ''}
-                    </button>
-                `).join('');
-            }
+            return h >>> 0;
         }
 
-        window.toggleCatDayPicker = function() {
-            document.getElementById('cat-day-picker').classList.toggle('hidden');
+        function renderDailyCat() {
+            const stage = document.getElementById('daily-cat-stage');
+            if (!stage) return;
+            const gifIdx = getDailySeedHash('gif-v1') % DAILY_GIFS.length;
+            const msgIdx = getDailySeedHash('msg-v1') % DAILY_CATS.length;
+            const gifSrc = DAILY_GIFS[gifIdx];
+            const msg = DAILY_CATS[msgIdx];
+            const todayLabel = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+
+            stage.innerHTML = `<img src="${escapeHtml(gifSrc)}" alt="GIF Hari Ini" class="w-full h-full object-cover">`;
+            document.getElementById('daily-cat-day-label').textContent = todayLabel;
+            document.getElementById('daily-cat-title').textContent = msg.title;
+            document.getElementById('daily-cat-desc').textContent = msg.desc;
+            document.getElementById('daily-cat-today-badge').textContent = 'Hari Ini';
+        }
+
+        // =========================================
+        // 6B. TOMBOL REAKSI & SAPAAN RINGAN DARI BUNGA 💌
+        // =========================================
+        function renderBungaReactions() {
+            const latestEl = document.getElementById('bunga-reaction-latest');
+            const countEl = document.getElementById('reaction-count-label');
+            const box = document.getElementById('bunga-reaction-history');
+            if (!latestEl || !countEl || !box) return;
+
+            const list = Array.isArray(bungaReactions) ? bungaReactions : [];
+            countEl.textContent = `Riwayat (${list.length})`;
+
+            if (!list.length) {
+                latestEl.textContent = 'Klik salah satu tombol di bawah biar aku tahu kamu udah mampir 🌸';
+                box.innerHTML = '<p class="text-[11px] text-muted">Belum ada sapaan hari ini.</p>';
+                return;
+            }
+
+            const top = list[0];
+            latestEl.textContent = `Terbaru: ${top.emoji || '💌'} "${top.text}" • ${formatVisitTimestamp(top.ts)}`;
+            box.innerHTML = list.slice(0, 12).map((item) => `
+                <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
+                    <span class="font-bold truncate">${escapeHtml(item.emoji || '💌')} ${escapeHtml(item.text)} <span class="text-muted font-semibold">(${escapeHtml(item.sender || 'Bunga')})</span></span>
+                    <span class="text-[10px] text-muted shrink-0">${formatVisitTimestamp(item.ts)}</span>
+                </div>
+            `).join('');
+        }
+
+        window.toggleReactionHistory = function() {
+            document.getElementById('bunga-reaction-history')?.classList.toggle('hidden');
+        };
+
+        window.sendBungaReaction = async function(emoji, text) {
+            const clean = (text || '').trim();
+            if (!clean) return;
+            const entry = {
+                id: 'rx-' + Date.now(),
+                emoji: emoji || '💌',
+                text: clean,
+                sender: isBungaMode ? 'Bunga 🌸' : 'Aku',
+                ts: Date.now()
+            };
+            bungaReactions = [entry, ...(Array.isArray(bungaReactions) ? bungaReactions : [])].slice(0, 20);
+            saveLocal(STORAGE_KEYS.bungaReactions, bungaReactions);
+            renderBungaReactions();
+            await saveToFirebase({ bungaReactions });
+            showToast(`Terkirim: ${entry.emoji} ${entry.text}`);
+        };
+
+        window.handleCustomBungaReaction = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('bunga-reaction-input');
+            const val = input?.value.trim();
+            if (!val) return;
+            input.value = '';
+            await sendBungaReaction('💌', val);
         };
 
         // =========================================
@@ -2689,9 +2769,9 @@
             const val = document.getElementById(`catgif-in-${dayIdx}`).value.trim();
             if (val) customCatGifs[dayIdx] = val;
             else delete customCatGifs[dayIdx];
-            renderDailyCat(selectedCatDay);
+            renderDailyCat();
             await persistSettings();
-            showToast(`GIF kucing hari ${DAILY_CATS[dayIdx].day} disimpan! 🐱`);
+            showToast(`GIF kucing disimpan! 🐱`);
         };
 
         window.saveNewPin = async function() {
@@ -2742,11 +2822,15 @@
             setupStoryDropzone();
             setupVideoDropzone();
             applyModeUI();
-            renderDailyCat(selectedCatDay);
-            loadTrackAtIndex(0, false);
+            renderDailyCat();
+            const initialTrackIdx = playlist.length > 1 ? Math.floor(Math.random() * playlist.length) : 0;
+            refillShuffleBag(initialTrackIdx);
+            loadTrackAtIndex(initialTrackIdx, false);
+            updateShuffleUI();
             renderStories();
             renderVideos();
             renderBungaVisitPanel();
+            renderBungaReactions();
             updatePetCounterBadge();
             lucide.createIcons();
 
