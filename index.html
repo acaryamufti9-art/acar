@@ -382,16 +382,13 @@
                 Ruang Cerita Spesial
             </span>
             <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">Halo Bunga 🌸</h2>
-            <p class="text-sm text-muted leading-relaxed mb-6">
-                Ada cerita harian, kucing lucu yang ganti tiap hari, dan 20 lagu pilihan yang siap nemenin kamu hari ini.
+            <p id="welcome-daily-quote" class="text-sm text-muted leading-relaxed mb-6 italic">
+                "Pelan-pelan aja ya hari ini, kamu nggak harus sempurna buat jadi luar biasa. 🌷"
             </p>
 
             <div class="flex flex-col gap-2.5">
-                <button onclick="enterJournalWithMusic(true)" class="w-full py-3.5 px-5 rounded-2xl theme-btn-primary font-extrabold text-sm sm:text-base shadow-lg cursor-pointer flex items-center justify-center gap-2">
-                    <span>Buka Jurnal & Putar Musik 🐾</span>
-                </button>
-                <button onclick="enterJournalWithMusic(false)" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-muted hover:underline cursor-pointer">
-                    Masuk tanpa memutar musik dulu
+                <button onclick="enterJournalWithMusic(false)" class="w-full py-3.5 px-5 rounded-2xl theme-btn-primary font-extrabold text-sm sm:text-base shadow-lg cursor-pointer flex items-center justify-center gap-2">
+                    <span>Buka Jurnal 🐾</span>
                 </button>
             </div>
         </div>
@@ -824,15 +821,7 @@
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="px-4 py-2.5 border-b theme-subtle flex items-center justify-between gap-2" style="border-color: var(--border-color);">
-                <p class="text-[11px] text-muted leading-snug">
-                    Tes di Preview sebelum upload folder <code class="font-bold">musik/</code>?
-                </p>
-                <button onclick="document.getElementById('local-audio-loader').click()" class="px-3 py-1.5 rounded-xl theme-btn-primary text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
-                    <span>Muat File Lagu dari Laptop</span>
-                </button>
-            </div>
+
             <div id="playlist-modal-list" class="p-3 overflow-y-auto space-y-1.5 flex-1"></div>
         </div>
     </div>
@@ -1132,7 +1121,8 @@
                         }
                         renderDailyCat(selectedCatDay);
                         renderPlaylistModalList();
-                        updateTrackInfoUI();
+                        if (audioEl.paused) loadTrackAtIndex(currentTrackIndex, false);
+                        else updateTrackInfoUI();
                     }
 
                     // 4. Jumlah Elusan Mochi
@@ -1439,11 +1429,42 @@
             return `${m}:${s < 10 ? '0' : ''}${s}`;
         }
 
+        const WELCOME_QUOTES = [
+            '"Pelan-pelan aja ya hari ini, kamu nggak harus sempurna buat jadi luar biasa. 🌷"',
+            '"Semoga hal-hal kecil yang bikin kamu senyum datang bertubi-tubi hari ini. 🌸"',
+            '"Kalau hari ini terasa agak berat, istirahat sebentar nggak apa-apa kok. Kamu sudah hebat sejauh ini. 🐾"',
+            '"Jangan lupa minum air, makan yang enak, dan kasih ruang buat dirimu bernapas lega hari ini. ☕"',
+            '"Hari baru, energi baru—semoga semua urusanmu hari ini dilancarkan dari pagi sampai malam. ✨"',
+            '"Kamu pantas dapat hari yang tenang, hangat, dan penuh kabar baik. 💛"',
+            '"Langkah kecil tetap dihitung maju. Bangga banget sama usahamu setiap hari! 🌿"',
+            '"Apa pun yang terjadi hari ini, ingat selalu ada tempat pulang dan cerita buat kamu di sini. 🏡"',
+            '"Senyummu itu salah satu hal terbaik di dunia—semoga hari ini ada banyak alasan buat senyum. 😊"',
+            '"Nggak semua hal harus selesai sekaligus; kerjakan satu per satu dengan hati yang adem ya. ☁️"',
+            '"Semoga kamu dikelilingi orang-orang baik dan suasana hati yang lembut sepanjang hari ini. 🌷"',
+            '"Capek itu manusiawi, Bunga. Peluk dirimu sebentar, lalu lanjut lagi pelan-pelan ya. 🐱"',
+            '"Hari ini nggak perlu dibandingin sama siapa-siapa—cukup jadi versi terbaik dirimu sendiri. 🌸"',
+            '"Semoga setiap hal yang lagi kamu perjuangkan pelan-pelan nemu jalan terbaiknya. ✨"',
+            '"Boleh kok merayakan hal-hal kecil hari ini, sekecil berhasil bangun dan mulai beraktivitas. ☀️"',
+            '"Tenang aja, badai kecil juga pasti lewat. Habis hujan biasanya langit jadi lebih adem. 🌧️"',
+            '"Jangan terlalu keras sama diri sendiri ya—kamu udah berusaha lebih baik dari yang kamu kira. 💗"',
+            '"Semoga harimu semanis lagu favorit yang diputar pas sore hari. 🎧"',
+            '"Tarik napas pelan, hembuskan pelan. Hari ini bakal baik-baik aja kok. 🌿"',
+            '"Ada banyak hal indah yang masih nungguin kamu di depan sana. Semangat terus ya, Bunga! 🐾"'
+        ];
+
+        function renderWelcomeQuote() {
+            const el = document.getElementById('welcome-daily-quote');
+            if (!el) return;
+            const pick = WELCOME_QUOTES[Math.floor(Math.random() * WELCOME_QUOTES.length)];
+            el.textContent = pick;
+        }
+
         function getTrackSrc(track) {
-            if (!track) return '';
+            if (!track || !track.url) return '';
             const baseName = track.url.split('/').pop().toLowerCase();
             if (localAudioBlobMap[baseName]) return localAudioBlobMap[baseName];
-            return track.url;
+            if (/^(https?:|blob:|data:|\/)/i.test(track.url)) return track.url;
+            return './' + track.url.replace(/^\.\//, '');
         }
 
         function updateTrackInfoUI() {
@@ -1473,13 +1494,18 @@
         }
 
         function playCurrentTrack() {
+            if (!audioEl.src) {
+                const track = playlist[currentTrackIndex] || playlist[0];
+                if (track) audioEl.src = getTrackSrc(track);
+            }
             const playPromise = audioEl.play();
             if (playPromise !== undefined) {
                 playPromise.then(() => {
                     updatePlayingUI(true);
-                }).catch(() => {
+                }).catch((err) => {
+                    if (err && err.name === 'AbortError') return;
                     updatePlayingUI(false);
-                    showToast('File audio belum ditemukan di folder musik/. Klik "Daftar Lagu → Muat File Lagu dari Laptop" untuk tes lokal! 🎵');
+                    showToast('Audio belum bisa diputar. Pastikan koneksi stabil & halaman sudah di-refresh ya 🎵');
                 });
             }
         }
@@ -2712,6 +2738,7 @@
             document.getElementById('story-date').value = now.toISOString().slice(0, 10);
 
             audioEl.volume = 0.8;
+            renderWelcomeQuote();
             setupStoryDropzone();
             setupVideoDropzone();
             applyModeUI();
