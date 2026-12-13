@@ -2343,6 +2343,73 @@
             return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         }
 
+        const ITEM_REACTION_EMOJIS = ['❤️', '🥺', '😂', '🌸', '🔥', '🫂'];
+
+        function getCurrentActorLabel() {
+            return isBungaMode ? 'Bunga 🌸' : 'Aku';
+        }
+
+        function toggleReactionOnMap(reactionsObj, emoji) {
+            const actor = getCurrentActorLabel();
+            const map = (reactionsObj && typeof reactionsObj === 'object') ? { ...reactionsObj } : {};
+            const prev = Array.isArray(map[emoji]) ? [...map[emoji]] : [];
+            if (prev.includes(actor)) {
+                const next = prev.filter(x => x !== actor);
+                if (next.length) map[emoji] = next;
+                else delete map[emoji];
+            } else {
+                map[emoji] = [...prev, actor];
+            }
+            return map;
+        }
+
+        function renderReactionBarHTML(reactionsObj, onClickFn, labelText = '', compact = false) {
+            const actor = getCurrentActorLabel();
+            const map = (reactionsObj && typeof reactionsObj === 'object') ? reactionsObj : {};
+            const buttons = ITEM_REACTION_EMOJIS.map(em => {
+                const users = Array.isArray(map[em]) ? map[em] : [];
+                const active = users.includes(actor);
+                const countHtml = users.length > 0 ? `<span class="text-[10px] font-extrabold">${users.length}</span>` : '';
+                const tip = users.length ? `Direaksi oleh: ${users.join(', ')}` : `Beri reaksi ${em}`;
+                return `<button type="button" onclick="${onClickFn(em)}" title="${escapeHtml(tip)}" class="inline-flex items-center gap-1 ${compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'} rounded-full cursor-pointer active:scale-95 transition-transform ${active ? 'theme-btn-primary shadow-sm' : 'theme-btn-secondary'}"><span>${em}</span>${countHtml}</button>`;
+            }).join('');
+            return `
+                <div class="flex items-center flex-wrap gap-1.5 ${compact ? 'px-2.5 py-2 theme-subtle/60 border-t' : 'pt-1'}" ${compact ? 'style="border-color: var(--border-color);"' : ''}>
+                    ${labelText ? `<span class="text-[10px] font-bold text-muted mr-0.5">${escapeHtml(labelText)}</span>` : ''}
+                    ${buttons}
+                </div>
+            `;
+        }
+
+        window.toggleStoryReaction = async function(storyId, emoji) {
+            if (storyId.startsWith('sample-')) return showToast('Buat cerita pertama dulu untuk memberi reaksi ya 🌸');
+            const target = stories.find(s => s.id === storyId);
+            if (!target) return;
+            target.reactions = toggleReactionOnMap(target.reactions, emoji);
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+        };
+
+        window.toggleStoryMediaReaction = async function(storyId, mediaIdx, emoji) {
+            const target = stories.find(s => s.id === storyId);
+            if (!target || !Array.isArray(target.media) || !target.media[mediaIdx]) return;
+            target.media[mediaIdx].reactions = toggleReactionOnMap(target.media[mediaIdx].reactions, emoji);
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+        };
+
+        window.toggleVideoReaction = async function(videoId, emoji) {
+            if (videoId === 'vid-sample') return showToast('Tambahkan video pertama dulu untuk memberi reaksi ya 🎬');
+            const target = videos.find(v => v.id === videoId);
+            if (!target) return;
+            target.reactions = toggleReactionOnMap(target.reactions, emoji);
+            saveLocal(STORAGE_KEYS.videos, videos);
+            renderVideos();
+            await saveToFirebase({ videos });
+        };
+
         function renderStories() {
             const container = document.getElementById('stories-list');
             const visibleStories = isBungaMode ? stories.filter(s => !s.hidden) : stories;
@@ -2386,9 +2453,16 @@
 
                     <p class="text-sm leading-relaxed whitespace-pre-line">${escapeHtml(s.content)}</p>
 
+                    ${!s.id.startsWith('sample-') ? renderReactionBarHTML(s.reactions, em => `toggleStoryReaction('${s.id}', '${em}')`, 'Reaksi tulisan:') : ''}
+
                     ${Array.isArray(s.media) && s.media.length ? `
                         <div class="grid grid-cols-1 ${s.media.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">
-                            ${s.media.map(m => `<div class="rounded-2xl overflow-hidden border" style="border-color: var(--border-color);">${renderMediaEmbedHTML(m.url, false)}</div>`).join('')}
+                            ${s.media.map((m, mIdx) => `
+                                <div class="rounded-2xl overflow-hidden border flex flex-col" style="border-color: var(--border-color);">
+                                    <div class="flex-1">${renderMediaEmbedHTML(m.url, false)}</div>
+                                    ${!s.id.startsWith('sample-') ? renderReactionBarHTML(m.reactions, em => `toggleStoryMediaReaction('${s.id}', ${mIdx}, '${em}')`, 'Reaksi media:', true) : ''}
+                                </div>
+                            `).join('')}
                         </div>
                     ` : ''}
 
@@ -2621,6 +2695,7 @@
                     <div class="rounded-2xl overflow-hidden border" style="border-color: var(--border-color);">
                         ${renderMediaEmbedHTML(v.url, false, 'video')}
                     </div>
+                    ${v.id !== 'vid-sample' ? renderReactionBarHTML(v.reactions, em => `toggleVideoReaction('${v.id}', '${em}')`, 'Reaksi video:') : ''}
                 </article>
             `).join('');
             lucide.createIcons();
