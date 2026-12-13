@@ -2096,6 +2096,14 @@
             `).join('');
         }
 
+        const hiddenSummaryQuizIds = new Set();
+
+        window.toggleQuizSummary = function(quizId) {
+            if (hiddenSummaryQuizIds.has(quizId)) hiddenSummaryQuizIds.delete(quizId);
+            else hiddenSummaryQuizIds.add(quizId);
+            renderStudyQuizzes();
+        };
+
         function renderStudyQuizzes() {
             const box = document.getElementById('study-quizzes-list');
             if (!box) return;
@@ -2114,18 +2122,46 @@
             box.innerHTML = list.map(quiz => {
                 const ansMap = activeQuizAnswers[quiz.id] || {};
                 const checked = activeQuizChecked[quiz.id] || null;
+                const keyPoints = Array.isArray(quiz.keyPoints) ? quiz.keyPoints.filter(Boolean) : [];
+                const hasNotes = Boolean((quiz.summary && String(quiz.summary).trim()) || keyPoints.length);
+                const isSummaryHidden = hiddenSummaryQuizIds.has(quiz.id);
                 return `
                     <article class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(quiz.subject || 'Latihan UAS')}</span>
                                 <h4 class="text-base font-black mt-1">${escapeHtml(quiz.title)}</h4>
-                                <p class="text-[11px] text-muted">${quiz.questions.length} soal latihan</p>
+                                <p class="text-[11px] text-muted">${quiz.questions.length} soal latihan${hasNotes ? ' • Ada rangkuman materi' : ''}</p>
                             </div>
                             <button type="button" onclick="deleteStudyQuiz('${quiz.id}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Paket Soal">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
+
+                        ${hasNotes ? `
+                            <div class="rounded-2xl theme-subtle p-3.5 sm:p-4 space-y-2.5 border" style="border-color: var(--border-color);">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs sm:text-sm font-black flex items-center gap-1.5">
+                                        <span>📖</span>
+                                        <span>Rangkuman & Key Points Materi</span>
+                                    </p>
+                                    <button type="button" onclick="toggleQuizSummary('${quiz.id}')" class="px-2.5 py-1 rounded-xl theme-btn-secondary text-[11px] font-extrabold cursor-pointer shrink-0">
+                                        ${isSummaryHidden ? 'Buka Rangkuman ▾' : 'Sembunyikan ▴'}
+                                    </button>
+                                </div>
+                                ${!isSummaryHidden ? `
+                                    <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+                                        ${quiz.summary ? `<p class="text-xs leading-relaxed whitespace-pre-line">${escapeHtml(quiz.summary)}</p>` : ''}
+                                        ${keyPoints.length ? `
+                                            <ul class="space-y-1.5 text-xs leading-relaxed">
+                                                ${keyPoints.map(pt => `<li class="flex items-start gap-2"><span class="font-black shrink-0" style="color: var(--accent);">•</span><span>${escapeHtml(pt)}</span></li>`).join('')}
+                                            </ul>
+                                        ` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+
                         <div class="space-y-4">
                             ${quiz.questions.map((item, qIdx) => {
                                 const picked = ansMap[qIdx];
