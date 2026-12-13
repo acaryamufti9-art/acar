@@ -508,7 +508,31 @@
     <!-- =========================================
          MAIN CONTENT
     ========================================= -->
-    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+        <div class="flex flex-col md:flex-row gap-6 items-start">
+            <!-- SIDEBAR NAVIGASI KIRI -->
+            <aside class="w-full md:w-56 shrink-0 md:sticky md:top-32 z-20">
+                <nav class="theme-card rounded-3xl p-2.5 sm:p-3 space-y-1.5">
+                    <p class="hidden md:block px-3 pt-1 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-muted">Menu Jurnal</p>
+                    <div class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible">
+                        <button id="tab-btn-stories" onclick="switchMainTab('stories')" class="shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all theme-btn-primary text-left">
+                            <span>🐾</span>
+                            <span class="whitespace-nowrap">Cerita Harian</span>
+                        </button>
+                        <button id="tab-btn-videos" onclick="switchMainTab('videos')" class="shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all text-muted hover:opacity-90 text-left">
+                            <span>🎬</span>
+                            <span class="whitespace-nowrap">Galeri Video & Film</span>
+                        </button>
+                        <button id="tab-btn-study" onclick="switchMainTab('study')" class="shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all text-muted hover:opacity-90 text-left">
+                            <span>📚</span>
+                            <span class="whitespace-nowrap">Latihan & Tugas UAS</span>
+                        </button>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- KONTEN UTAMA KANAN -->
+            <div class="flex-1 min-w-0 w-full space-y-6">
 
         <!-- WIDGET "GIF HARI INI 🐾" (OTOMATIS ACAK TIAP HARI, KHUSUS HARI INI SAJA) -->
         <section class="theme-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
@@ -599,15 +623,7 @@
             <div id="visit-history-box" class="hidden pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
         </section>
 
-        <!-- NAVIGASI 2 TAB TERPISAH -->
-        <div class="flex items-center gap-2 p-1.5 rounded-2xl theme-card">
-            <button id="tab-btn-stories" onclick="switchMainTab('stories')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary">
-                <span>Cerita Harian 🐾</span>
-            </button>
-            <button id="tab-btn-videos" onclick="switchMainTab('videos')" class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all text-muted">
-                <span>Galeri Video & Film 🎬</span>
-            </button>
-        </div>
+
 
         <!-- TAB 1: CERITA HARIAN 🐾 -->
         <section id="tab-panel-stories" class="space-y-6">
@@ -748,6 +764,77 @@
 
             <div id="videos-list" class="grid grid-cols-1 gap-5"></div>
         </section>
+
+        <!-- TAB 3: LATIHAN & TUGAS UAS 📚 -->
+        <section id="tab-panel-study" class="hidden space-y-6">
+            <!-- Kotak Drop Materi UAS (Bisa diisi Bunga maupun Pemilik) -->
+            <div class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
+                <div>
+                    <h3 class="text-base font-black flex items-center gap-2">
+                        <span>📂</span>
+                        <span>Drop Materi UAS di Sini</span>
+                    </h3>
+                    <p class="text-xs text-muted mt-0.5 leading-relaxed">
+                        Bunga bisa tempel link materi (Google Drive, PDF, PPT, atau catatan kuliah) di sini biar nanti dibikinin latihan soal UAS khusus buat kamu 🌸
+                    </p>
+                </div>
+
+                <form id="study-material-form" onsubmit="handleAddStudyMaterial(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="text" id="study-mat-subject" required placeholder="Nama mata kuliah / topik UAS..." class="px-4 py-2.5 rounded-2xl text-sm font-semibold theme-input">
+                        <input type="url" id="study-mat-url" placeholder="Link Google Drive / PDF / catatan (opsional)..." class="px-4 py-2.5 rounded-2xl text-sm theme-input">
+                    </div>
+                    <textarea id="study-mat-note" rows="2" placeholder="Catatan materi / bab yang mau dilatih (opsional)..." class="w-full px-4 py-2.5 rounded-2xl text-sm theme-input resize-y"></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Kirim Materi 📚</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="study-materials-list" class="space-y-2 pt-2 border-t" style="border-color: var(--border-color);"></div>
+            </div>
+
+            <!-- Panel Import Paket Soal (Khusus Mode Pemilik) -->
+            <div class="owner-only theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs sm:text-sm font-black">⚙️ Tambah / Import Paket Latihan Soal</p>
+                        <p class="text-[11px] text-muted">Tempel JSON paket soal yang sudah dibuat untuk langsung muncul sebagai kuis interaktif</p>
+                    </div>
+                    <button type="button" onclick="toggleQuizImporter()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-extrabold cursor-pointer shrink-0">Buka / Tutup</button>
+                </div>
+                <div id="quiz-importer-box" class="hidden space-y-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+                    <textarea id="quiz-json-input" rows="5" placeholder='{"title":"Latihan UAS Bab 1","subject":"Mata Kuliah","questions":[{"q":"Pertanyaan?","options":["Opsi A","Opsi B","Opsi C","Opsi D"],"answer":0,"explain":"Pembahasan singkat..."}]}' class="w-full px-3.5 py-2.5 rounded-2xl text-xs font-mono theme-input resize-y"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="handleImportQuizJson()" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Simpan Paket Soal ✨</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Paket Latihan Soal Interaktif -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-black flex items-center gap-2">
+                        <span>📝</span>
+                        <span>Latihan Soal & Kuis UAS</span>
+                    </h3>
+                </div>
+                <div id="study-quizzes-list" class="space-y-4"></div>
+            </div>
+
+            <!-- Riwayat Skor Latihan -->
+            <div class="theme-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+                <p class="text-xs sm:text-sm font-black flex items-center gap-1.5">
+                    <span>🏆</span>
+                    <span>Riwayat Latihan Bunga</span>
+                </p>
+                <div id="study-results-list" class="space-y-1.5"></div>
+            </div>
+        </section>
+            </div>
+        </div>
     </main>
 
     <!-- =========================================
@@ -1001,7 +1088,10 @@
             pin: 'jurnal_bunga_pin_v2',
             petCount: 'jurnal_bunga_pet_count_v2',
             bungaVisits: 'jurnal_bunga_visits_v2',
-            bungaReactions: 'jurnal_bunga_reactions_v2'
+            bungaReactions: 'jurnal_bunga_reactions_v2',
+            studyMaterials: 'jurnal_bunga_study_materials_v1',
+            studyQuizzes: 'jurnal_bunga_study_quizzes_v1',
+            studyResults: 'jurnal_bunga_study_results_v1'
         };
 
         function loadLocal(key, fallback) {
@@ -1034,6 +1124,11 @@
         let catPetCount = loadLocal(STORAGE_KEYS.petCount, 0);
         let bungaVisits = loadLocal(STORAGE_KEYS.bungaVisits, { count: 0, lastSeen: null, lastActiveAt: null, history: [] });
         let bungaReactions = loadLocal(STORAGE_KEYS.bungaReactions, []);
+        let studyMaterials = loadLocal(STORAGE_KEYS.studyMaterials, []);
+        let studyQuizzes = loadLocal(STORAGE_KEYS.studyQuizzes, []);
+        let studyResults = loadLocal(STORAGE_KEYS.studyResults, []);
+        let activeQuizAnswers = {};
+        let activeQuizChecked = {};
         let currentVisitTs = null;
 
         let currentTheme = "senja";
@@ -1158,9 +1253,28 @@
                         saveLocal(STORAGE_KEYS.bungaReactions, bungaReactions);
                         renderBungaReactions();
                     }
+
+                    // 7. Materi, Kuis & Hasil Latihan UAS
+                    let studyChanged = false;
+                    if (Array.isArray(data.studyMaterials) && JSON.stringify(data.studyMaterials) !== JSON.stringify(studyMaterials)) {
+                        studyMaterials = data.studyMaterials;
+                        saveLocal(STORAGE_KEYS.studyMaterials, studyMaterials);
+                        studyChanged = true;
+                    }
+                    if (Array.isArray(data.studyQuizzes) && JSON.stringify(data.studyQuizzes) !== JSON.stringify(studyQuizzes)) {
+                        studyQuizzes = data.studyQuizzes;
+                        saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
+                        studyChanged = true;
+                    }
+                    if (Array.isArray(data.studyResults) && JSON.stringify(data.studyResults) !== JSON.stringify(studyResults)) {
+                        studyResults = data.studyResults;
+                        saveLocal(STORAGE_KEYS.studyResults, studyResults);
+                        studyChanged = true;
+                    }
+                    if (studyChanged) renderStudySection();
                 } else if (isInitial) {
                     await saveToFirebase({
-                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, bungaReactions
+                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults
                     }, true);
                 }
 
@@ -1871,20 +1985,255 @@
         // 7. TAB 1: CERITA HARIAN TERPADU 🐾
         // =========================================
         window.switchMainTab = function(tab) {
-            const isStories = tab === 'stories';
-            document.getElementById('tab-panel-stories').classList.toggle('hidden', !isStories);
-            document.getElementById('tab-panel-videos').classList.toggle('hidden', isStories);
+            const tabs = ['stories', 'videos', 'study'];
+            const activeTab = tabs.includes(tab) ? tab : 'stories';
+            tabs.forEach(t => {
+                document.getElementById(`tab-panel-${t}`)?.classList.toggle('hidden', t !== activeTab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!btn) return;
+                btn.className = t === activeTab
+                    ? 'shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all theme-btn-primary text-left shadow-sm'
+                    : 'shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all text-muted hover:opacity-90 text-left';
+            });
+        };
 
-            const btnS = document.getElementById('tab-btn-stories');
-            const btnV = document.getElementById('tab-btn-videos');
-            if (isStories) {
-                btnS.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary';
-                btnV.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all text-muted';
-            } else {
-                btnV.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all theme-btn-primary';
-                btnS.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-all text-muted';
+        // =========================================
+        // 7B. TAB 3: LATIHAN & TUGAS UAS 📚
+        // =========================================
+        window.handleAddStudyMaterial = async function(e) {
+            e.preventDefault();
+            const subject = document.getElementById('study-mat-subject')?.value.trim();
+            const url = document.getElementById('study-mat-url')?.value.trim() || '';
+            const note = document.getElementById('study-mat-note')?.value.trim() || '';
+            if (!subject) return showToast('Isi nama mata kuliah / topiknya dulu ya!');
+            const entry = {
+                id: 'mat-' + Date.now(),
+                subject,
+                url,
+                note,
+                sender: isBungaMode ? 'Bunga 🌸' : 'Aku',
+                ts: Date.now()
+            };
+            studyMaterials = [entry, ...(Array.isArray(studyMaterials) ? studyMaterials : [])].slice(0, 30);
+            saveLocal(STORAGE_KEYS.studyMaterials, studyMaterials);
+            document.getElementById('study-mat-subject').value = '';
+            document.getElementById('study-mat-url').value = '';
+            document.getElementById('study-mat-note').value = '';
+            renderStudySection();
+            await saveToFirebase({ studyMaterials });
+            showToast('Materi UAS berhasil dikirim! 📚');
+        };
+
+        window.deleteStudyMaterial = async function(id) {
+            studyMaterials = (studyMaterials || []).filter(m => m.id !== id);
+            saveLocal(STORAGE_KEYS.studyMaterials, studyMaterials);
+            renderStudySection();
+            await saveToFirebase({ studyMaterials });
+            showToast('Materi dihapus.');
+        };
+
+        window.toggleQuizImporter = function() {
+            document.getElementById('quiz-importer-box')?.classList.toggle('hidden');
+        };
+
+        window.handleImportQuizJson = async function() {
+            if (isBungaMode) return;
+            const raw = document.getElementById('quiz-json-input')?.value.trim();
+            if (!raw) return showToast('Tempel JSON paket soal dulu ya!');
+            try {
+                const parsed = JSON.parse(raw);
+                const items = Array.isArray(parsed) ? parsed : [parsed];
+                const valid = items.filter(q => q && q.title && Array.isArray(q.questions) && q.questions.length > 0).map((q, idx) => ({
+                    id: q.id || ('quiz-' + Date.now() + '-' + idx),
+                    title: String(q.title),
+                    subject: String(q.subject || 'Latihan UAS'),
+                    createdAt: Date.now(),
+                    questions: q.questions.map(item => ({
+                        q: String(item.q || ''),
+                        options: Array.isArray(item.options) ? item.options.map(String) : [],
+                        answer: Number(item.answer) || 0,
+                        explain: String(item.explain || '')
+                    }))
+                }));
+                if (!valid.length) return showToast('Format JSON tidak valid. Pastikan ada title dan questions.');
+                studyQuizzes = [...valid, ...(studyQuizzes || [])];
+                saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
+                document.getElementById('quiz-json-input').value = '';
+                toggleQuizImporter();
+                renderStudySection();
+                await saveToFirebase({ studyQuizzes });
+                showToast(`${valid.length} paket latihan soal berhasil ditambahkan! 📝`);
+            } catch {
+                showToast('JSON belum valid—cek tanda kutip/kurungnya ya!');
             }
         };
+
+        window.deleteStudyQuiz = async function(id) {
+            if (isBungaMode) return;
+            studyQuizzes = (studyQuizzes || []).filter(q => q.id !== id);
+            saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
+            renderStudySection();
+            await saveToFirebase({ studyQuizzes });
+            showToast('Paket soal dihapus.');
+        };
+
+        window.selectQuizOption = function(quizId, qIdx, optIdx) {
+            if (activeQuizChecked[quizId]) return;
+            if (!activeQuizAnswers[quizId]) activeQuizAnswers[quizId] = {};
+            activeQuizAnswers[quizId][qIdx] = optIdx;
+            renderStudyQuizzes();
+        };
+
+        window.submitStudyQuiz = async function(quizId) {
+            const quiz = (studyQuizzes || []).find(q => q.id === quizId);
+            if (!quiz) return;
+            const ansMap = activeQuizAnswers[quizId] || {};
+            let correct = 0;
+            quiz.questions.forEach((item, idx) => {
+                if (ansMap[idx] === item.answer) correct++;
+            });
+            const total = quiz.questions.length;
+            const score = total ? Math.round((correct / total) * 100) : 0;
+            activeQuizChecked[quizId] = { correct, total, score };
+            const resEntry = {
+                id: 'res-' + Date.now(),
+                quizId,
+                title: quiz.title,
+                subject: quiz.subject || 'UAS',
+                correct,
+                total,
+                score,
+                sender: isBungaMode ? 'Bunga 🌸' : 'Aku',
+                ts: Date.now()
+            };
+            studyResults = [resEntry, ...(studyResults || [])].slice(0, 25);
+            saveLocal(STORAGE_KEYS.studyResults, studyResults);
+            renderStudySection();
+            await saveToFirebase({ studyResults });
+            showToast(`Selesai! Skor kamu: ${score} (${correct}/${total}) 🎉`);
+        };
+
+        window.retryStudyQuiz = function(quizId) {
+            delete activeQuizAnswers[quizId];
+            delete activeQuizChecked[quizId];
+            renderStudyQuizzes();
+        };
+
+        function renderStudyMaterials() {
+            const box = document.getElementById('study-materials-list');
+            if (!box) return;
+            const list = Array.isArray(studyMaterials) ? studyMaterials : [];
+            if (!list.length) {
+                box.innerHTML = '<p class="text-xs text-muted">Belum ada materi yang di-drop. Yuk kirim link materi UAS kamu di atas 🌸</p>';
+                return;
+            }
+            box.innerHTML = list.map(m => `
+                <div class="p-3 rounded-2xl theme-subtle flex items-start justify-between gap-2.5 text-xs">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-extrabold">📘 ${escapeHtml(m.subject)}</span>
+                            <span class="text-[10px] text-muted">${escapeHtml(m.sender || 'Bunga')} • ${formatVisitTimestamp(m.ts)}</span>
+                        </div>
+                        ${m.url ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" class="block text-[11px] font-bold underline truncate" style="color: var(--accent);">${escapeHtml(m.url)} ↗</a>` : ''}
+                        ${m.note ? `<p class="text-[11px] text-muted leading-relaxed whitespace-pre-line">${escapeHtml(m.note)}</p>` : ''}
+                    </div>
+                    <button type="button" onclick="deleteStudyMaterial('${m.id}')" class="w-6 h-6 rounded-full theme-btn-secondary text-xs font-black text-muted hover:text-red-500 flex items-center justify-center cursor-pointer shrink-0" title="Hapus materi">×</button>
+                </div>
+            `).join('');
+        }
+
+        function renderStudyQuizzes() {
+            const box = document.getElementById('study-quizzes-list');
+            if (!box) return;
+            const list = Array.isArray(studyQuizzes) ? studyQuizzes : [];
+            if (!list.length) {
+                box.innerHTML = `
+                    <div class="theme-card rounded-3xl p-6 text-center space-y-1.5">
+                        <div class="text-3xl">📝</div>
+                        <p class="text-sm font-black">Belum ada paket latihan soal hari ini</p>
+                        <p class="text-xs text-muted leading-relaxed">Drop link materi UAS di kotak atas dulu ya Bunga—nanti soal latihannya segera dibikinin di sini! ✨</p>
+                    </div>
+                `;
+                return;
+            }
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            box.innerHTML = list.map(quiz => {
+                const ansMap = activeQuizAnswers[quiz.id] || {};
+                const checked = activeQuizChecked[quiz.id] || null;
+                return `
+                    <article class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(quiz.subject || 'Latihan UAS')}</span>
+                                <h4 class="text-base font-black mt-1">${escapeHtml(quiz.title)}</h4>
+                                <p class="text-[11px] text-muted">${quiz.questions.length} soal latihan</p>
+                            </div>
+                            <button type="button" onclick="deleteStudyQuiz('${quiz.id}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Paket Soal">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-4">
+                            ${quiz.questions.map((item, qIdx) => {
+                                const picked = ansMap[qIdx];
+                                return `
+                                    <div class="p-3.5 rounded-2xl theme-subtle space-y-2.5">
+                                        <p class="text-xs sm:text-sm font-extrabold leading-relaxed">${qIdx + 1}. ${escapeHtml(item.q)}</p>
+                                        <div class="space-y-1.5">
+                                            ${item.options.map((opt, optIdx) => {
+                                                let cls = 'theme-card text-left';
+                                                if (checked) {
+                                                    if (optIdx === item.answer) cls = 'bg-emerald-500/15 border border-emerald-500 text-emerald-700 dark:text-emerald-300';
+                                                    else if (picked === optIdx) cls = 'bg-rose-500/15 border border-rose-400 text-rose-700';
+                                                } else if (picked === optIdx) {
+                                                    cls = 'theme-btn-primary';
+                                                }
+                                                return `<button type="button" onclick="selectQuizOption('${quiz.id}', ${qIdx}, ${optIdx})" class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-start gap-2 cursor-pointer transition-all ${cls}"><span class="font-black shrink-0">${letters[optIdx] || (optIdx + 1)}.</span><span>${escapeHtml(opt)}</span></button>`;
+                                            }).join('')}
+                                        </div>
+                                        ${checked && item.explain ? `<p class="text-[11px] text-muted pt-1 leading-relaxed">💡 <strong>Pembahasan:</strong> ${escapeHtml(item.explain)}</p>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2">
+                            ${checked ? `
+                                <span class="text-xs sm:text-sm font-black" style="color: var(--accent);">Skor: ${checked.score}/100 (${checked.correct} dari ${checked.total} benar) 🎉</span>
+                                <button type="button" onclick="retryStudyQuiz('${quiz.id}')" class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-extrabold cursor-pointer">Coba Lagi 🔄</button>
+                            ` : `
+                                <span class="text-[11px] text-muted">Terjawab: ${Object.keys(ansMap).length}/${quiz.questions.length} soal</span>
+                                <button type="button" onclick="submitStudyQuiz('${quiz.id}')" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-xs sm:text-sm font-extrabold cursor-pointer">Periksa Jawaban ✅</button>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderStudyResults() {
+            const box = document.getElementById('study-results-list');
+            if (!box) return;
+            const list = Array.isArray(studyResults) ? studyResults : [];
+            if (!list.length) {
+                box.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat latihan soal.</p>';
+                return;
+            }
+            box.innerHTML = list.slice(0, 10).map(r => `
+                <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-3 py-2 rounded-xl theme-subtle">
+                    <span class="font-extrabold truncate">${escapeHtml(r.title)} <span class="text-muted font-semibold">(${escapeHtml(r.subject || 'UAS')})</span></span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">Skor ${r.score} (${r.correct}/${r.total})</span>
+                        <span class="text-[10px] text-muted">${formatVisitTimestamp(r.ts)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStudySection() {
+            renderStudyMaterials();
+            renderStudyQuizzes();
+            renderStudyResults();
+        }
 
         function isImageFile(file) {
             if (!file) return false;
@@ -2926,6 +3275,7 @@
             renderVideos();
             renderBungaVisitPanel();
             renderBungaReactions();
+            renderStudySection();
             updatePetCounterBadge();
             lucide.createIcons();
 
