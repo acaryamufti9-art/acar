@@ -383,7 +383,7 @@
             </span>
             <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">Halo Bunga 🌸</h2>
             <p class="text-sm text-muted leading-relaxed mb-6">
-                Ada cerita harian, kucing lucu yang ganti tiap hari, dan 27 lagu pilihan yang siap nemenin kamu hari ini.
+                Ada cerita harian, kucing lucu yang ganti tiap hari, dan 20 lagu pilihan yang siap nemenin kamu hari ini.
             </p>
 
             <div class="flex flex-col gap-2.5">
@@ -493,7 +493,7 @@
                                 <p id="global-track-title" class="text-xs font-extrabold truncate">Akad</p>
                             </div>
                             <span id="auto-theme-badge" class="text-[10px] font-bold text-muted shrink-0 hidden sm:inline">
-                                Senja Akustik • 1/27
+                                Senja Akustik • 1/20
                             </span>
                         </div>
 
@@ -817,7 +817,7 @@
         <div class="theme-card rounded-3xl max-w-md w-full max-h-[82vh] flex flex-col overflow-hidden">
             <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
                 <div>
-                    <h3 id="playlist-modal-title" class="text-base font-black">🎵 Daftar 27 Lagu Pilihan</h3>
+                    <h3 id="playlist-modal-title" class="text-base font-black">🎵 Daftar 20 Lagu Pilihan</h3>
                     <p class="text-[11px] text-muted">Klik lagu mana saja untuk langsung memutar</p>
                 </div>
                 <button onclick="closePlaylistModal()" class="p-2 rounded-xl theme-btn-secondary cursor-pointer">
@@ -891,7 +891,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <p class="text-xs font-extrabold">Daftar Lagu Aktif</p>
-                            <button onclick="resetDefaultPlaylist()" class="text-[11px] font-bold text-muted hover:underline cursor-pointer">Reset ke 27 Lagu Default</button>
+                            <button onclick="resetDefaultPlaylist()" class="text-[11px] font-bold text-muted hover:underline cursor-pointer">Reset ke 20 Lagu Default</button>
                         </div>
                         <div id="settings-playlist-list" class="space-y-1.5"></div>
                     </div>
@@ -957,7 +957,7 @@
     ========================================= -->
     <script>
         // =========================================
-        // 1. KONSTANTA, FIREBASE URL & 27 LAGU DEFAULT
+        // 1. KONSTANTA, FIREBASE URL & 20 LAGU DEFAULT (10 PAYUNG TEDUH + 10 BUNGA, BATIK, DAN KEBAYA)
         // =========================================
         const RTDB_URL = "https://bungaa-97d33-default-rtdb.asia-southeast1.firebasedatabase.app/jurnalBunga.json";
 
@@ -972,38 +972,32 @@
 
         const DEFAULT_PLAYLIST = [
             { title: "Akad", url: "musik/01_akad.m4a", theme: "sakura" },
-            { title: "Berjalanlah (feat. Natlia)", url: "musik/02_berjalanlah.m4a", theme: "pagi" },
-            { title: "Biarkan", url: "musik/03_biarkan.m4a", theme: "senja" },
-            { title: "Di Ujung Malam", url: "musik/04_di_ujung_malam.m4a", theme: "malam" },
-            { title: "Diam Dangdut (feat. Tia, Vini)", url: "musik/05_diam_dangdut.m4a", theme: "senja" },
-            { title: "Diam Keroncong (feat. Citra)", url: "musik/06_diam_keroncong.m4a", theme: "sakura" },
-            { title: "Kerinduan", url: "musik/07_kerinduan.m4a", theme: "hujan" },
-            { title: "Kita Hanya Sebentar", url: "musik/08_kita_hanya_sebentar.m4a", theme: "malam" },
-            { title: "Lagu Duka", url: "musik/09_lagu_duka.m4a", theme: "kelabu" },
-            { title: "Makin Lelah (feat. Yudhistira)", url: "musik/10_makin_lelah.m4a", theme: "kelabu" },
-            { title: "Mari Bercerita (feat. Ichamalia)", url: "musik/11_mari_bercerita.m4a", theme: "pagi" },
-            { title: "Mencarimu", url: "musik/12_mencarimu.m4a", theme: "hujan" },
-            { title: "Menuju Senja", url: "musik/13_menuju_senja.m4a", theme: "senja" },
-            { title: "Menunggu Untuk Bertemu", url: "musik/14_menunggu_untuk_bertemu.m4a", theme: "sakura" },
-            { title: "Muram", url: "musik/15_muram.m4a", theme: "kelabu" },
-            { title: "Pagi Belum Sempurna (feat. Titi)", url: "musik/16_pagi_belum_sempurna.m4a", theme: "pagi" },
-            { title: "Puan Bermain Hujan", url: "musik/17_puan_bermain_hujan.m4a", theme: "hujan" },
-            { title: "Pudar (feat. Ghita)", url: "musik/18_pudar.m4a", theme: "malam" },
-            { title: "Rahasia", url: "musik/19_rahasia.m4a", theme: "malam" },
-            { title: "Resah", url: "musik/20_resah.m4a", theme: "hujan" },
-            { title: "Sebuah Lagu", url: "musik/21_sebuah_lagu.m4a", theme: "senja" },
-            { title: "Selalu Muda", url: "musik/22_selalu_muda.m4a", theme: "pagi" },
-            { title: "Cheap Thrills (Sia ft. Sean Paul)", url: "musik/23_cheap_thrills.m4a", theme: "sakura" },
-            { title: "Sisa Kebahagiaan (feat. Ichamalia)", url: "musik/24_sisa_kebahagiaan.m4a", theme: "kelabu" },
-            { title: "Tertawalah", url: "musik/25_tertawalah.m4a", theme: "pagi" },
-            { title: "Ugil-Ugil (feat. Titi, Citra, Natlia, Ghita, Tia, Vini)", url: "musik/26_ugil_ugil.m4a", theme: "senja" },
-            { title: "Untuk Perempuan Yang Sedang Di Pelukan", url: "musik/27_untuk_perempuan_yang_sedang_di_pelukan.m4a", theme: "sakura" }
+            { title: "Untuk Perempuan Yang Sedang Di Pelukan", url: "musik/02_untuk_perempuan_yang_sedang_di_pelukan.m4a", theme: "sakura" },
+            { title: "Menuju Senja", url: "musik/03_menuju_senja.m4a", theme: "senja" },
+            { title: "Resah", url: "musik/04_resah.m4a", theme: "hujan" },
+            { title: "Berjalanlah (feat. Natlia)", url: "musik/05_berjalanlah.m4a", theme: "pagi" },
+            { title: "Di Ujung Malam", url: "musik/06_di_ujung_malam.m4a", theme: "malam" },
+            { title: "Mari Bercerita (feat. Ichamalia)", url: "musik/07_mari_bercerita.m4a", theme: "pagi" },
+            { title: "Menunggu Untuk Bertemu", url: "musik/08_menunggu_untuk_bertemu.m4a", theme: "sakura" },
+            { title: "Puan Bermain Hujan", url: "musik/09_puan_bermain_hujan.m4a", theme: "hujan" },
+            { title: "Rahasia", url: "musik/10_rahasia.m4a", theme: "malam" },
+            { title: "Aku Makin Cinta", url: "musik/11_aku_makin_cinta.mp3", theme: "sakura" },
+            { title: "Dia", url: "musik/12_dia.mp3", theme: "senja" },
+            { title: "Dilanda Cinta", url: "musik/13_dilanda_cinta.mp3", theme: "sakura" },
+            { title: "Esok Kan Masih Ada", url: "musik/14_esok_kan_masih_ada.mp3", theme: "pagi" },
+            { title: "Semesra Pesona", url: "musik/15_semesra_pesona.mp3", theme: "senja" },
+            { title: "Semua Bisa Bilang", url: "musik/16_semua_bisa_bilang.mp3", theme: "malam" },
+            { title: "Serasa", url: "musik/17_serasa.mp3", theme: "pagi" },
+            { title: "Surat Cinta", url: "musik/18_surat_cinta.mp3", theme: "sakura" },
+            { title: "Tersiksa Lagi", url: "musik/19_tersiksa_lagi.mp3", theme: "hujan" },
+            { title: "Tirai", url: "musik/20_tirai.mp3", theme: "kelabu" }
         ];
 
         function isLegacy20Playlist(list) {
-            return Array.isArray(list) && list.length === 20 &&
-                list[0]?.url === 'musik/01_akad.m4a' &&
-                list[19]?.url === 'musik/20_resah.m4a';
+            if (!Array.isArray(list)) return false;
+            const isOld20 = list.length === 20 && list[0]?.url === 'musik/01_akad.m4a' && list[19]?.url === 'musik/20_resah.m4a';
+            const isOld27 = list.length === 27 && list[0]?.url === 'musik/01_akad.m4a' && list[26]?.url === 'musik/27_untuk_perempuan_yang_sedang_di_pelukan.m4a';
+            return isOld20 || isOld27;
         }
 
         const STORAGE_KEYS = {
@@ -1216,6 +1210,21 @@
             });
         }
 
+        let visitActiveSeconds = 0;
+        let visitLastTickMs = null;
+
+        function formatVisitDuration(sec) {
+            const total = Math.max(0, Math.round(Number(sec) || 0));
+            if (total < 15) return '< 1 menit';
+            if (total < 60) return `${total} detik`;
+            const mins = Math.floor(total / 60);
+            const remSec = total % 60;
+            if (mins < 60) return remSec >= 10 ? `${mins} mnt ${remSec} dtk` : `${mins} menit`;
+            const hrs = Math.floor(mins / 60);
+            const remMins = mins % 60;
+            return remMins > 0 ? `${hrs} jam ${remMins} mnt` : `${hrs} jam`;
+        }
+
         function renderBungaVisitPanel() {
             const dot = document.getElementById('visit-status-dot');
             const headline = document.getElementById('visit-status-headline');
@@ -1226,7 +1235,7 @@
             const count = Number(bungaVisits?.count) || 0;
             const lastSeen = bungaVisits?.lastSeen || null;
             const lastActiveAt = bungaVisits?.lastActiveAt || lastSeen;
-            const isActiveNow = !!(lastActiveAt && (Date.now() - lastActiveAt) < 90000);
+            const isActiveNow = !!(lastActiveAt && (Date.now() - lastActiveAt) < 45000);
 
             if (count === 0) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
@@ -1237,6 +1246,9 @@
                 return;
             }
 
+            const list = Array.isArray(bungaVisits.history) ? bungaVisits.history.slice(0, 10) : [];
+            const latestDur = list[0] && typeof list[0].durationSec === 'number' ? ` • Durasi: ${formatVisitDuration(list[0].durationSec)}` : '';
+
             if (isActiveNow) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
                 dot.style.backgroundColor = '';
@@ -1246,13 +1258,15 @@
                 dot.style.backgroundColor = 'var(--accent)';
                 headline.textContent = `🌸 Sudah dibuka ${count}× oleh Bunga`;
             }
-            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}`;
+            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}${latestDur}`;
 
-            const list = Array.isArray(bungaVisits.history) ? bungaVisits.history.slice(0, 10) : [];
             historyBox.innerHTML = list.length ? list.map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
+                <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
                     <span class="font-bold">${idx + 1}. ${formatVisitTimestamp(item.ts)}</span>
-                    <span class="text-muted font-semibold">${item.entered ? 'Masuk ke jurnal 🐾' : 'Buka halaman'}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">⏱️ ${formatVisitDuration(item.durationSec)}</span>
+                        <span class="text-muted font-semibold">${item.entered ? 'Masuk jurnal 🐾' : 'Buka halaman'}</span>
+                    </div>
                 </div>
             `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan.</p>';
         }
@@ -1270,16 +1284,36 @@
             showToast('Hitungan kunjungan Bunga direset ke 0.');
         };
 
+        function tickActiveVisitDuration() {
+            if (!openedInBungaMode || !currentVisitTs) return;
+            const now = Date.now();
+            if (!document.hidden && visitLastTickMs) {
+                const delta = Math.max(0, Math.min(60, (now - visitLastTickMs) / 1000));
+                visitActiveSeconds += delta;
+            }
+            visitLastTickMs = now;
+            const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
+            if (hist.length && hist[0].ts === currentVisitTs) {
+                hist[0] = { ...hist[0], durationSec: Math.round(visitActiveSeconds) };
+                bungaVisits = { ...bungaVisits, lastActiveAt: now, history: hist };
+            } else {
+                bungaVisits = { ...bungaVisits, lastActiveAt: now };
+            }
+            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+        }
+
         async function recordBungaVisit() {
             if (!openedInBungaMode) return;
             const now = Date.now();
             currentVisitTs = now;
+            visitActiveSeconds = 0;
+            visitLastTickMs = now;
             const prevHistory = Array.isArray(bungaVisits.history) ? bungaVisits.history : [];
             bungaVisits = {
                 count: (Number(bungaVisits.count) || 0) + 1,
                 lastSeen: now,
                 lastActiveAt: now,
-                history: [{ ts: now, entered: false }, ...prevHistory].slice(0, 15)
+                history: [{ ts: now, entered: false, durationSec: 0 }, ...prevHistory].slice(0, 15)
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
             await saveToFirebase({ bungaVisits }, true);
@@ -1287,14 +1321,14 @@
 
         async function markBungaEnteredJournal() {
             if (!openedInBungaMode) return;
-            const now = Date.now();
+            tickActiveVisitDuration();
             const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
             if (hist.length && (!currentVisitTs || hist[0].ts === currentVisitTs)) {
-                hist[0] = { ...hist[0], entered: true };
+                hist[0] = { ...hist[0], entered: true, durationSec: Math.round(visitActiveSeconds) };
             }
             bungaVisits = {
                 ...bungaVisits,
-                lastActiveAt: now,
+                lastActiveAt: Date.now(),
                 history: hist
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
@@ -1302,10 +1336,22 @@
         }
 
         async function heartbeatBungaPresence() {
-            if (!openedInBungaMode || document.hidden) return;
-            bungaVisits = { ...bungaVisits, lastActiveAt: Date.now() };
-            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+            if (!openedInBungaMode || !currentVisitTs || document.hidden) return;
+            tickActiveVisitDuration();
             await saveToFirebase({ bungaVisits }, true);
+        }
+
+        function flushBungaVisitOnLeave() {
+            if (!openedInBungaMode || !currentVisitTs) return;
+            tickActiveVisitDuration();
+            try {
+                fetch(RTDB_URL, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bungaVisits, updatedAt: Date.now() }),
+                    keepalive: true
+                });
+            } catch {}
         }
 
         window.enterJournalWithMusic = function(shouldPlay) {
@@ -2136,7 +2182,7 @@
                     title: 'Selamat Datang di Jurnal untuk Bunga 🌸',
                     date: new Date().toISOString().slice(0, 10),
                     mood: '💖 Kangen Bunga',
-                    content: 'Hai Bunga! Web ini kubuat khusus buat cerita tentang hari-hariku sambil ditemani 27 lagu pilihan dan kucing lucu yang ganti tiap hari. Kamu bisa baca cerita, tonton video di tab sebelah, elus Mochi di pojok kiri bawah, dan tinggalin komentar di bawah ya!',
+                    content: 'Hai Bunga! Web ini kubuat khusus buat cerita tentang hari-hariku sambil ditemani 20 lagu pilihan dan kucing lucu yang ganti tiap hari. Kamu bisa baca cerita, tonton video di tab sebelah, elus Mochi di pojok kiri bawah, dan tinggalin komentar di bawah ya!',
                     media: [],
                     comments: [comment],
                     createdAt: Date.now()
@@ -2164,6 +2210,13 @@
             showToast('Komentar dihapus.');
         };
 
+        function formatStoryUploadTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            if (isNaN(d)) return '';
+            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+
         function renderStories() {
             const container = document.getElementById('stories-list');
             const visibleStories = isBungaMode ? stories.filter(s => !s.hidden) : stories;
@@ -2172,7 +2225,7 @@
                 title: 'Selamat Datang di Jurnal untuk Bunga 🌸',
                 date: new Date().toISOString().slice(0, 10),
                 mood: '💖 Kangen Bunga',
-                content: 'Hai Bunga! Web ini kubuat khusus buat cerita tentang hari-hariku sambil ditemani 27 lagu pilihan dan kucing lucu yang ganti tiap hari. Kamu bisa baca cerita, tonton video di tab sebelah, elus Mochi di pojok kiri bawah, dan tinggalin komentar di bawah ya!',
+                content: 'Hai Bunga! Web ini kubuat khusus buat cerita tentang hari-hariku sambil ditemani 20 lagu pilihan dan kucing lucu yang ganti tiap hari. Kamu bisa baca cerita, tonton video di tab sebelah, elus Mochi di pojok kiri bawah, dan tinggalin komentar di bawah ya!',
                 media: [],
                 comments: [{ id: 'c-init', author: 'Mochi 🐱', text: 'Meong~ Halo Bunga! Jangan lupa klik tombol Play musiknya ya! 🎧', time: 'Hari ini' }]
             }];
@@ -2185,7 +2238,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap mb-1">
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(s.mood || '🌸 Cerita')}</span>
-                                <span class="text-xs font-semibold text-muted">${formatDateIndo(s.date)}</span>
+                                <span class="text-xs font-semibold text-muted">${formatDateIndo(s.date)}${s.createdAt ? ` • 🕒 ${formatStoryUploadTime(s.createdAt)}` : ''}${s.editedAt ? ` (diedit ${formatStoryUploadTime(s.editedAt)})` : ''}</span>
                                 ${s.hidden ? `<span class="owner-only px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600">🙈 Disembunyikan dari Bunga</span>` : ''}
                             </div>
                             <h3 class="text-lg font-black tracking-tight">${escapeHtml(s.title)}</h3>
@@ -2592,7 +2645,7 @@
             renderPlaylistModalList();
             loadTrackAtIndex(0, false);
             await persistSettings();
-            showToast('Playlist dikembalikan ke 27 lagu default! 🎵');
+            showToast('Playlist dikembalikan ke 20 lagu default! 🎵');
         };
 
         function renderSettingsCatGifs() {
@@ -2670,11 +2723,16 @@
             updatePetCounterBadge();
             lucide.createIcons();
 
-            // Sinkronisasi awal, catat kunjungan jika Mode Bunga, & polling diam-diam tiap 5 detik
+            // Sinkronisasi awal, catat kunjungan & durasi jika Mode Bunga, & polling diam-diam tiap 5 detik
             syncFromFirebase(true).then(() => {
                 if (openedInBungaMode) {
                     recordBungaVisit();
-                    setInterval(() => heartbeatBungaPresence(), 60000);
+                    setInterval(() => heartbeatBungaPresence(), 15000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.hidden) flushBungaVisitOnLeave();
+                        else visitLastTickMs = Date.now();
+                    });
+                    window.addEventListener('pagehide', flushBungaVisitOnLeave);
                 }
             });
             setInterval(() => {
