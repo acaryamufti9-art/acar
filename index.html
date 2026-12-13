@@ -558,7 +558,14 @@
                 <button type="button" onclick="sendBungaReaction('💖', 'Kangen kamu')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">💖 Kangen kamu</button>
                 <button type="button" onclick="sendBungaReaction('🎧', 'Lagi dengerin lagunya')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🎧 Lagi dengerin lagunya</button>
                 <button type="button" onclick="sendBungaReaction('😊', 'Lagi seneng hari ini')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">😊 Lagi seneng hari ini</button>
+                <button type="button" onclick="sendBungaReaction('✨', 'Semangat hari ini')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">✨ Semangat hari ini</button>
+                <button type="button" onclick="sendBungaReaction('🥰', 'Makasih ya')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🥰 Makasih ya</button>
                 <button type="button" onclick="sendBungaReaction('🫂', 'Butuh peluk')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🫂 Butuh peluk</button>
+                <button type="button" onclick="sendBungaReaction('🥺', 'Lagi capek')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🥺 Lagi capek</button>
+                <button type="button" onclick="sendBungaReaction('😴', 'Lagi ngantuk')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">😴 Lagi ngantuk</button>
+                <button type="button" onclick="sendBungaReaction('🌧️', 'Lagi mellow')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🌧️ Lagi mellow</button>
+                <button type="button" onclick="sendBungaReaction('🍽️', 'Lagi laper / makan')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🍽️ Lagi laper / makan</button>
+                <button type="button" onclick="sendBungaReaction('🤣', 'Lagi gabut')" class="px-3 py-1.5 rounded-2xl theme-btn-secondary text-xs font-extrabold cursor-pointer active:scale-95 transition-transform">🤣 Lagi gabut</button>
             </div>
 
             <form onsubmit="handleCustomBungaReaction(event)" class="flex gap-2">
@@ -1809,10 +1816,13 @@
 
             const top = list[0];
             latestEl.textContent = `Terbaru: ${top.emoji || '💌'} "${top.text}" • ${formatVisitTimestamp(top.ts)}`;
-            box.innerHTML = list.slice(0, 12).map((item) => `
+            box.innerHTML = list.slice(0, 15).map((item, idx) => `
                 <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
                     <span class="font-bold truncate">${escapeHtml(item.emoji || '💌')} ${escapeHtml(item.text)} <span class="text-muted font-semibold">(${escapeHtml(item.sender || 'Bunga')})</span></span>
-                    <span class="text-[10px] text-muted shrink-0">${formatVisitTimestamp(item.ts)}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] text-muted">${formatVisitTimestamp(item.ts)}</span>
+                        <button type="button" onclick="deleteBungaReaction('${escapeHtml(item.id || '')}', ${idx})" class="w-5 h-5 rounded-full theme-btn-secondary text-[11px] font-black text-muted hover:text-red-500 flex items-center justify-center cursor-pointer" title="Hapus reaksi ini">×</button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -1836,6 +1846,16 @@
             renderBungaReactions();
             await saveToFirebase({ bungaReactions });
             showToast(`Terkirim: ${entry.emoji} ${entry.text}`);
+        };
+
+        window.deleteBungaReaction = async function(id, idx) {
+            const list = Array.isArray(bungaReactions) ? [...bungaReactions] : [];
+            const next = id ? list.filter(item => item.id !== id) : list.filter((_, i) => i !== idx);
+            bungaReactions = next;
+            saveLocal(STORAGE_KEYS.bungaReactions, bungaReactions);
+            renderBungaReactions();
+            await saveToFirebase({ bungaReactions });
+            showToast('Reaksi dihapus.');
         };
 
         window.handleCustomBungaReaction = async function(e) {
