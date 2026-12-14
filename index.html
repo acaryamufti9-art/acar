@@ -1141,7 +1141,8 @@
         // =========================================
         // 1. KONSTANTA, FIREBASE URL & 20 LAGU DEFAULT (10 PAYUNG TEDUH + 10 BUNGA, BATIK, DAN KEBAYA)
         // =========================================
-        const RTDB_URL = "https://bungaa-97d33-default-rtdb.asia-southeast1.firebasedatabase.app/jurnalBunga.json";
+        const RTDB_BASE_URL = "https://bungaa-97d33-default-rtdb.asia-southeast1.firebasedatabase.app/jurnalBunga";
+        const RTDB_URL = `${RTDB_BASE_URL}.json`;
 
         const THEME_NAMES = {
             senja: "Senja Akustik",
@@ -1253,10 +1254,13 @@
         let editingStoryId = null;
         const localAudioBlobMap = {};
 
-        // Cache snapshot terakhir untuk polling 5 detik
+        // Cache snapshot terakhir untuk polling hemat bandwidth
         let lastRemoteStoriesHash = "";
         let lastRemoteVideosHash = "";
         let lastRemoteSettingsHash = "";
+        let lastRemoteUpdatedAt = null;
+        let lastRemoteQuizShallowHash = "";
+        let syncPollTick = 0;
         let pendingCloudSaves = 0;
 
         function normalizeRemoteList(val) {
@@ -1280,12 +1284,80 @@
             label.textContent = text;
         }
 
-        async function syncFromFirebase(isInitial = false) {
-            if (pendingCloudSaves > 0) return;
+        async function syncBungaVisitsOnly() {
+            if (pendingCloudSaves > 0 || document.hidden) return;
             try {
+                const res = await fetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const remoteVisits = await res.json();
+                if (remoteVisits && typeof remoteVisits === 'object') {
+                    bungaVisits = {
+                        count: Number(remoteVisits.count) || 0,
+                        lastSeen: remoteVisits.lastSeen || null,
+                        lastActiveAt: remoteVisits.lastActiveAt || null,
+                        history: normalizeRemoteList(remoteVisits.history).slice(0, 15)
+                    };
+                    saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+                    renderBungaVisitPanel();
+                }
+            } catch {}
+        }
+
+        async function syncStudyQuizzesIfChanged() {
+            if (pendingCloudSaves > 0 || document.hidden) return;
+            try {
+                const shallowRes = await fetch(`${RTDB_BASE_URL}/studyQuizzes.json?shallow=true`, { cache: 'no-store' });
+                if (!shallowRes.ok) return;
+                const shallowData = await shallowRes.json();
+                const keys = shallowData && typeof shallowData === 'object' ? Object.keys(shallowData).sort() : [];
+                const shallowHash = JSON.stringify(keys);
+                if (shallowHash === lastRemoteQuizShallowHash) return;
+
+                lastRemoteQuizShallowHash = shallowHash;
+                const qRes = await fetch(`${RTDB_BASE_URL}/studyQuizzes.json`, { cache: 'no-store' });
+                if (!qRes.ok) return;
+                const qData = await qRes.json();
+                const remoteQuizzes = normalizeRemoteList(qData);
+                if (JSON.stringify(remoteQuizzes) !== JSON.stringify(studyQuizzes)) {
+                    studyQuizzes = remoteQuizzes;
+                    saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
+                    renderStudySection();
+                }
+            } catch {}
+        }
+
+        async function syncFromFirebase(isInitial = false) {
+            if (pendingCloudSaves > 0) return false;
+            if (!isInitial && document.hidden) return false;
+            try {
+                if (!isInitial && lastRemoteUpdatedAt !== null) {
+                    const tsRes = await fetch(`${RTDB_BASE_URL}/updatedAt.json`, { cache: 'no-store' });
+                    if (!tsRes.ok) throw new Error('HTTP ' + tsRes.status);
+                    const remoteUpdatedAt = await tsRes.json();
+                    if (remoteUpdatedAt === lastRemoteUpdatedAt) {
+                        syncPollTick += 1;
+                        if (!isBungaMode && syncPollTick % 2 === 0) {
+                            await syncBungaVisitsOnly();
+                        }
+                        if (syncPollTick % 4 === 0) {
+                            await syncStudyQuizzesIfChanged();
+                        }
+                        setSyncStatus('synced', 'Tersinkronisasi');
+                        return true;
+                    }
+                }
+
                 const res = await fetch(RTDB_URL, { cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
+                if (data && typeof data === 'object') {
+                    lastRemoteUpdatedAt = data.updatedAt ?? Date.now();
+                    if (data.studyQuizzes && typeof data.studyQuizzes === 'object') {
+                        lastRemoteQuizShallowHash = JSON.stringify(Object.keys(data.studyQuizzes).sort());
+                    } else {
+                        lastRemoteQuizShallowHash = '[]';
+                    }
+                }
 
                 if (data && typeof data === 'object') {
                     // 1. Cerita & Komentar (pertahankan input komentar yang sedang diketik)
@@ -1454,18 +1526,38 @@
             pendingCloudSaves += 1;
             if (!silent) setSyncStatus('saving', 'Menyimpan...');
             try {
+                const nowTs = Date.now();
                 const res = await fetch(RTDB_URL, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...patchObj, updatedAt: Date.now() })
+                    body: JSON.stringify({ ...patchObj, updatedAt: nowTs })
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
+                lastRemoteUpdatedAt = nowTs;
                 if (patchObj.stories) lastRemoteStoriesHash = JSON.stringify(patchObj.stories);
                 if (patchObj.videos) lastRemoteVideosHash = JSON.stringify(patchObj.videos);
+                if (patchObj.studyQuizzes) {
+                    lastRemoteQuizShallowHash = JSON.stringify(Object.keys(patchObj.studyQuizzes).sort());
+                }
                 setSyncStatus('synced', 'Tersinkronisasi');
             } catch (err) {
                 console.warn('Firebase PATCH warning:', err);
                 setSyncStatus('offline', 'Mode Lokal');
+            } finally {
+                pendingCloudSaves = Math.max(0, pendingCloudSaves - 1);
+            }
+        }
+
+        async function saveSubpathToFirebase(subpath, value) {
+            pendingCloudSaves += 1;
+            try {
+                await fetch(`${RTDB_BASE_URL}/${subpath}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(value)
+                });
+            } catch (err) {
+                console.warn('Firebase subpath PUT warning:', err);
             } finally {
                 pendingCloudSaves = Math.max(0, pendingCloudSaves - 1);
             }
@@ -1624,7 +1716,7 @@
             };
             saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
             renderOwnerVisitPanel();
-            await saveToFirebase({ ownerVisits }, true);
+            await saveSubpathToFirebase('ownerVisits', ownerVisits);
         }
 
         function tickActiveVisitDuration() {
@@ -1665,7 +1757,7 @@
                 history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }, ...prevHistory].slice(0, 15)
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
-            await saveToFirebase({ bungaVisits }, true);
+            await saveSubpathToFirebase('bungaVisits', bungaVisits);
         }
 
         async function markBungaEnteredJournal() {
@@ -1684,23 +1776,23 @@
                 history: hist
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
-            await saveToFirebase({ bungaVisits }, true);
+            await saveSubpathToFirebase('bungaVisits', bungaVisits);
         }
 
         async function heartbeatBungaPresence() {
             if (!openedInBungaMode || !currentVisitTs || document.hidden) return;
             tickActiveVisitDuration();
-            await saveToFirebase({ bungaVisits }, true);
+            await saveSubpathToFirebase('bungaVisits', bungaVisits);
         }
 
         function flushBungaVisitOnLeave() {
             if (!openedInBungaMode || !currentVisitTs) return;
             tickActiveVisitDuration();
             try {
-                fetch(RTDB_URL, {
-                    method: 'PATCH',
+                fetch(`${RTDB_BASE_URL}/bungaVisits.json`, {
+                    method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ bungaVisits, updatedAt: Date.now() }),
+                    body: JSON.stringify(bungaVisits),
                     keepalive: true
                 });
             } catch {}
@@ -3997,7 +4089,13 @@
                     recordOwnerVisit();
                 }
             });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    syncFromFirebase(false);
+                }
+            });
             setInterval(() => {
+                if (document.hidden) return;
                 syncFromFirebase(false).then((syncedOk) => {
                     if (openedInBungaMode && syncedOk && !hasRecordedCurrentVisit) {
                         recordBungaVisit();
@@ -4009,7 +4107,7 @@
                         renderOwnerVisitPanel();
                     }
                 });
-            }, 5000);
+            }, 15000);
         });
     </script>
 </body>
