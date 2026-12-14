@@ -1213,6 +1213,8 @@
         let activeQuizAnswers = {};
         let activeQuizChecked = {};
         let currentVisitTs = null;
+        let hasRecordedCurrentVisit = false;
+        let hasEnteredJournalThisSession = false;
 
         let currentTheme = "senja";
         let autoThemeEnabled = true;
@@ -1326,11 +1328,30 @@
 
                     // 5. Status Kunjungan Bunga
                     if (data.bungaVisits && typeof data.bungaVisits === 'object') {
+                        const remoteHist = normalizeRemoteList(data.bungaVisits.history);
+                        const mergedHist = [...remoteHist];
+                        if (openedInBungaMode && currentVisitTs) {
+                            const idx = mergedHist.findIndex(item => item && item.ts === currentVisitTs);
+                            const localEntry = {
+                                ts: currentVisitTs,
+                                entered: hasEnteredJournalThisSession,
+                                durationSec: Math.round(visitActiveSeconds)
+                            };
+                            if (idx >= 0) {
+                                mergedHist[idx] = {
+                                    ...mergedHist[idx],
+                                    entered: Boolean(mergedHist[idx].entered || localEntry.entered),
+                                    durationSec: Math.max(Number(mergedHist[idx].durationSec) || 0, localEntry.durationSec)
+                                };
+                            } else {
+                                mergedHist.unshift(localEntry);
+                            }
+                        }
                         bungaVisits = {
                             count: Number(data.bungaVisits.count) || 0,
                             lastSeen: data.bungaVisits.lastSeen || null,
-                            lastActiveAt: data.bungaVisits.lastActiveAt || null,
-                            history: Array.isArray(data.bungaVisits.history) ? data.bungaVisits.history : []
+                            lastActiveAt: Math.max(Number(data.bungaVisits.lastActiveAt) || 0, openedInBungaMode && currentVisitTs ? (visitLastTickMs || 0) : 0) || null,
+                            history: mergedHist.slice(0, 15)
                         };
                         saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
                         renderBungaVisitPanel();
@@ -1384,9 +1405,11 @@
                 }
 
                 setSyncStatus('synced', 'Tersinkronisasi');
+                return true;
             } catch (err) {
                 console.warn('Firebase GET warning:', err);
                 setSyncStatus('offline', 'Mode Lokal');
+                return false;
             }
         }
 
@@ -1522,8 +1545,13 @@
             }
             visitLastTickMs = now;
             const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
-            if (hist.length && hist[0].ts === currentVisitTs) {
-                hist[0] = { ...hist[0], durationSec: Math.round(visitActiveSeconds) };
+            const idx = hist.findIndex(item => item && item.ts === currentVisitTs);
+            if (idx >= 0) {
+                hist[idx] = {
+                    ...hist[idx],
+                    entered: Boolean(hist[idx].entered || hasEnteredJournalThisSession),
+                    durationSec: Math.round(visitActiveSeconds)
+                };
                 bungaVisits = { ...bungaVisits, lastActiveAt: now, history: hist };
             } else {
                 bungaVisits = { ...bungaVisits, lastActiveAt: now };
@@ -1532,7 +1560,8 @@
         }
 
         async function recordBungaVisit() {
-            if (!openedInBungaMode) return;
+            if (!openedInBungaMode || hasRecordedCurrentVisit) return;
+            hasRecordedCurrentVisit = true;
             const now = Date.now();
             currentVisitTs = now;
             visitActiveSeconds = 0;
@@ -1542,7 +1571,7 @@
                 count: (Number(bungaVisits.count) || 0) + 1,
                 lastSeen: now,
                 lastActiveAt: now,
-                history: [{ ts: now, entered: false, durationSec: 0 }, ...prevHistory].slice(0, 15)
+                history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }, ...prevHistory].slice(0, 15)
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
             await saveToFirebase({ bungaVisits }, true);
@@ -1550,10 +1579,13 @@
 
         async function markBungaEnteredJournal() {
             if (!openedInBungaMode) return;
+            hasEnteredJournalThisSession = true;
+            if (!currentVisitTs) return;
             tickActiveVisitDuration();
             const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
-            if (hist.length && (!currentVisitTs || hist[0].ts === currentVisitTs)) {
-                hist[0] = { ...hist[0], entered: true, durationSec: Math.round(visitActiveSeconds) };
+            const idx = hist.findIndex(item => item && item.ts === currentVisitTs);
+            if (idx >= 0) {
+                hist[idx] = { ...hist[idx], entered: true, durationSec: Math.round(visitActiveSeconds) };
             }
             bungaVisits = {
                 ...bungaVisits,
@@ -3839,9 +3871,9 @@
             lucide.createIcons();
 
             // Sinkronisasi awal, catat kunjungan & durasi jika Mode Bunga, & polling diam-diam tiap 5 detik
-            syncFromFirebase(true).then(() => {
+            syncFromFirebase(true).then((syncedOk) => {
                 if (openedInBungaMode) {
-                    recordBungaVisit();
+                    if (syncedOk) recordBungaVisit();
                     setInterval(() => heartbeatBungaPresence(), 15000);
                     document.addEventListener('visibilitychange', () => {
                         if (document.hidden) flushBungaVisitOnLeave();
@@ -3851,8 +3883,12 @@
                 }
             });
             setInterval(() => {
-                syncFromFirebase(false);
-                if (!isBungaMode) renderBungaVisitPanel();
+                syncFromFirebase(false).then((syncedOk) => {
+                    if (openedInBungaMode && syncedOk && !hasRecordedCurrentVisit) {
+                        recordBungaVisit();
+                    }
+                    if (!isBungaMode) renderBungaVisitPanel();
+                });
             }, 5000);
         });
     </script>
