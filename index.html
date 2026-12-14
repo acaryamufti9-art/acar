@@ -2800,6 +2800,18 @@
             showToast(target.hidden ? 'Cerita disembunyikan sementara dari Bunga 🙈' : 'Cerita ditampilkan kembali untuk Bunga 🌸');
         };
 
+        window.togglePinStory = async function(id) {
+            if (isBungaMode) return;
+            const target = stories.find(s => s.id === id);
+            if (!target) return;
+            target.pinned = !target.pinned;
+            target.pinnedAt = target.pinned ? Date.now() : null;
+            saveLocal(STORAGE_KEYS.stories, stories);
+            renderStories();
+            await saveToFirebase({ stories });
+            showToast(target.pinned ? '📌 Cerita disematkan di paling atas!' : 'Sematkan cerita dilepas.');
+        };
+
         window.handleSaveStory = async function(e) {
             e.preventDefault();
             const title = document.getElementById('story-title').value.trim() || 'Catatan Hari Ini';
@@ -2996,7 +3008,12 @@
         function renderStories() {
             const container = document.getElementById('stories-list');
             const visibleStories = isBungaMode ? stories.filter(s => !s.hidden) : stories;
-            const list = visibleStories.length ? visibleStories : [{
+            const sortedVisible = [...visibleStories].sort((a, b) => {
+                if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+                if (a.pinned && b.pinned) return (b.pinnedAt || 0) - (a.pinnedAt || 0);
+                return 0;
+            });
+            const list = sortedVisible.length ? sortedVisible : [{
                 id: 'sample-1',
                 title: 'Selamat Datang di Jurnal untuk Bunga 🌸',
                 date: new Date().toISOString().slice(0, 10),
@@ -3011,10 +3028,11 @@
             container.innerHTML = list.map(s => {
                 const isExpanded = expandedStoryIds.has(s.id);
                 return `
-                <article class="theme-card rounded-3xl ${isExpanded ? 'p-5 sm:p-6 space-y-4' : 'p-4 sm:p-5'} ${s.hidden ? 'opacity-80 border-dashed' : ''} transition-all">
+                <article class="theme-card rounded-3xl ${isExpanded ? 'p-5 sm:p-6 space-y-4' : 'p-4 sm:p-5'} ${s.hidden ? 'opacity-80 border-dashed' : ''} transition-all" ${s.pinned ? 'style="border-color: var(--accent);"' : ''}>
                     <div class="flex items-start justify-between gap-3">
-                        <div onclick="toggleStoryExpand('${s.id}')" class="min-w-0 flex-1 cursor-pointer select-none group">
+                        <div onclick="toggleStoryExpand('${escapeHtml(s.id)}')" class="min-w-0 flex-1 cursor-pointer select-none group">
                             <div class="flex items-center gap-2 flex-wrap mb-1">
+                                ${s.pinned ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-btn-primary">📌 Disematkan</span>` : ''}
                                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(s.mood || '🌸 Cerita')}</span>
                                 <span class="text-xs font-semibold text-muted">${formatDateIndo(s.date)}${s.createdAt ? ` • 🕒 ${formatStoryUploadTime(s.createdAt)}` : ''}${s.editedAt ? ` (diedit ${formatStoryUploadTime(s.editedAt)})` : ''}</span>
                                 ${s.hidden ? `<span class="owner-only px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600">🙈 Disembunyikan dari Bunga</span>` : ''}
@@ -3026,7 +3044,10 @@
                         </div>
                         ${!s.id.startsWith('sample-') ? `
                             <div class="owner-only flex items-center gap-1.5 shrink-0">
-                                <button onclick="event.stopPropagation(); startEditStory('${s.id}')" class="p-2 rounded-xl theme-btn-secondary text-muted hover:opacity-100 cursor-pointer" title="Edit Cerita">
+                                <button onclick="event.stopPropagation(); togglePinStory('${escapeHtml(s.id)}')" class="p-2 rounded-xl cursor-pointer transition-all ${s.pinned ? 'theme-btn-primary shadow-sm' : 'theme-btn-secondary text-muted hover:opacity-100'}" title="${s.pinned ? 'Lepas sematan (Unpin)' : 'Sematkan di paling atas (Pin)'}">
+                                    <i data-lucide="pin" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); startEditStory('${escapeHtml(s.id)}')" class="p-2 rounded-xl theme-btn-secondary text-muted hover:opacity-100 cursor-pointer" title="Edit Cerita">
                                     <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
                                 <button onclick="event.stopPropagation(); toggleHideStory('${s.id}')" class="p-2 rounded-xl theme-btn-secondary cursor-pointer ${s.hidden ? 'text-amber-600' : 'text-muted'}" title="${s.hidden ? 'Tampilkan ke Bunga' : 'Sembunyikan sementara dari Bunga'}">
