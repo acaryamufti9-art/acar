@@ -625,6 +625,29 @@
                 </div>
             </div>
             <div id="visit-history-box" class="hidden pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
+
+            <!-- PENGHITUNG KUNJUNGAN PEMILIK -->
+            <div class="pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+                        <div class="min-w-0">
+                            <p id="owner-visit-headline" class="text-xs sm:text-sm font-extrabold truncate">👤 Kamu belum tercatat membuka link ini</p>
+                            <p id="owner-visit-sub" class="text-[11px] text-muted truncate">Otomatis tercatat setiap kali link utama (Mode Pemilik) dibuka</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="toggleOwnerVisitHistory()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="clock" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                            <span>Riwayat</span>
+                        </button>
+                        <button type="button" onclick="resetOwnerVisits()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold text-muted hover:text-red-500 cursor-pointer" title="Nolkan hitungan kunjungan pemilik">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+                <div id="owner-visit-history-box" class="hidden pt-2 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
+            </div>
         </section>
 
 
@@ -1167,6 +1190,7 @@
             pin: 'jurnal_bunga_pin_v2',
             petCount: 'jurnal_bunga_pet_count_v2',
             bungaVisits: 'jurnal_bunga_visits_v2',
+            ownerVisits: 'jurnal_bunga_owner_visits_v1',
             bungaReactions: 'jurnal_bunga_reactions_v2',
             studyMaterials: 'jurnal_bunga_study_materials_v1',
             studyQuizzes: 'jurnal_bunga_study_quizzes_v1',
@@ -1204,6 +1228,7 @@
         let ownerPin = loadLocal(STORAGE_KEYS.pin, "1234");
         let catPetCount = loadLocal(STORAGE_KEYS.petCount, 0);
         let bungaVisits = loadLocal(STORAGE_KEYS.bungaVisits, { count: 0, lastSeen: null, lastActiveAt: null, history: [] });
+        let ownerVisits = loadLocal(STORAGE_KEYS.ownerVisits, { count: 0, lastSeen: null, history: [] });
         let bungaReactions = loadLocal(STORAGE_KEYS.bungaReactions, []);
         let studyMaterials = loadLocal(STORAGE_KEYS.studyMaterials, []);
         let studyQuizzes = loadLocal(STORAGE_KEYS.studyQuizzes, []);
@@ -1215,6 +1240,7 @@
         let currentVisitTs = null;
         let hasRecordedCurrentVisit = false;
         let hasEnteredJournalThisSession = false;
+        let hasRecordedOwnerVisit = false;
 
         let currentTheme = "senja";
         let autoThemeEnabled = true;
@@ -1357,6 +1383,17 @@
                         renderBungaVisitPanel();
                     }
 
+                    // 5B. Riwayat Kunjungan Pemilik
+                    if (data.ownerVisits && typeof data.ownerVisits === 'object') {
+                        ownerVisits = {
+                            count: Number(data.ownerVisits.count) || 0,
+                            lastSeen: data.ownerVisits.lastSeen || null,
+                            history: normalizeRemoteList(data.ownerVisits.history).slice(0, 15)
+                        };
+                        saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
+                        renderOwnerVisitPanel();
+                    }
+
                     // 6. Sapaan & Reaksi dari Bunga
                     const remoteReactions = normalizeRemoteList(data.bungaReactions);
                     if (JSON.stringify(remoteReactions) !== JSON.stringify(bungaReactions)) {
@@ -1400,7 +1437,7 @@
                     }
                 } else if (isInitial) {
                     await saveToFirebase({
-                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, wishlistItems
+                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, ownerVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, wishlistItems
                     }, true);
                 }
 
@@ -1535,6 +1572,60 @@
             await saveToFirebase({ bungaVisits });
             showToast('Hitungan kunjungan Bunga direset ke 0.');
         };
+
+        function renderOwnerVisitPanel() {
+            const headline = document.getElementById('owner-visit-headline');
+            const sub = document.getElementById('owner-visit-sub');
+            const historyBox = document.getElementById('owner-visit-history-box');
+            if (!headline || !sub || !historyBox) return;
+
+            const count = Number(ownerVisits?.count) || 0;
+            const lastSeen = ownerVisits?.lastSeen || null;
+            if (count === 0) {
+                headline.textContent = '👤 Kamu belum tercatat membuka link ini';
+                sub.textContent = 'Otomatis tercatat setiap kali link utama (Mode Pemilik) dibuka';
+                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik.</p>';
+                return;
+            }
+
+            headline.textContent = `👤 Kamu sudah buka link ini ${count}×`;
+            sub.textContent = `Terakhir kamu buka: ${formatVisitTimestamp(lastSeen)}`;
+            const list = Array.isArray(ownerVisits.history) ? ownerVisits.history.slice(0, 10) : [];
+            historyBox.innerHTML = list.length ? list.map((item, idx) => `
+                <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
+                    <span class="font-bold">${idx + 1}. ${formatVisitTimestamp(item.ts)}</span>
+                    <span class="text-muted font-semibold">Mode Pemilik 🔓</span>
+                </div>
+            `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik.</p>';
+        }
+
+        window.toggleOwnerVisitHistory = function() {
+            document.getElementById('owner-visit-history-box')?.classList.toggle('hidden');
+        };
+
+        window.resetOwnerVisits = async function() {
+            if (isBungaMode) return;
+            ownerVisits = { count: 0, lastSeen: null, history: [] };
+            saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
+            renderOwnerVisitPanel();
+            await saveToFirebase({ ownerVisits });
+            showToast('Hitungan kunjungan pemilik direset ke 0.');
+        };
+
+        async function recordOwnerVisit() {
+            if (openedInBungaMode || hasRecordedOwnerVisit) return;
+            hasRecordedOwnerVisit = true;
+            const now = Date.now();
+            const prevHistory = Array.isArray(ownerVisits.history) ? ownerVisits.history : [];
+            ownerVisits = {
+                count: (Number(ownerVisits.count) || 0) + 1,
+                lastSeen: now,
+                history: [{ ts: now }, ...prevHistory].slice(0, 15)
+            };
+            saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
+            renderOwnerVisitPanel();
+            await saveToFirebase({ ownerVisits }, true);
+        }
 
         function tickActiveVisitDuration() {
             if (!openedInBungaMode || !currentVisitTs) return;
@@ -3884,6 +3975,7 @@
             renderStories();
             renderVideos();
             renderBungaVisitPanel();
+            renderOwnerVisitPanel();
             renderBungaReactions();
             renderStudySection();
             renderPomodoroUI();
@@ -3901,14 +3993,21 @@
                         else visitLastTickMs = Date.now();
                     });
                     window.addEventListener('pagehide', flushBungaVisitOnLeave);
+                } else if (syncedOk) {
+                    recordOwnerVisit();
                 }
             });
             setInterval(() => {
                 syncFromFirebase(false).then((syncedOk) => {
                     if (openedInBungaMode && syncedOk && !hasRecordedCurrentVisit) {
                         recordBungaVisit();
+                    } else if (!openedInBungaMode && syncedOk && !hasRecordedOwnerVisit) {
+                        recordOwnerVisit();
                     }
-                    if (!isBungaMode) renderBungaVisitPanel();
+                    if (!isBungaMode) {
+                        renderBungaVisitPanel();
+                        renderOwnerVisitPanel();
+                    }
                 });
             }, 5000);
         });
