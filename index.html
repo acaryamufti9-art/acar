@@ -2066,8 +2066,8 @@
             label.textContent = text;
         }
 
-        async function syncBungaVisitsOnly() {
-            if (pendingCloudSaves > 0 || document.hidden) return;
+        async function syncBungaVisitsOnly(force = false) {
+            if (pendingCloudSaves > 0 || (!force && document.hidden)) return;
             try {
                 const res = await firebaseFetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
                 if (!res.ok) return;
@@ -2081,6 +2081,24 @@
                     };
                     saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
                     renderBungaVisitPanel();
+                }
+            } catch {}
+        }
+
+        async function syncOwnerVisitsOnly(force = false) {
+            if (pendingCloudSaves > 0 || (!force && document.hidden)) return;
+            try {
+                const res = await firebaseFetch(`${RTDB_BASE_URL}/ownerVisits.json`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const remoteOwnerVisits = await res.json();
+                if (remoteOwnerVisits && typeof remoteOwnerVisits === 'object') {
+                    ownerVisits = {
+                        count: Number(remoteOwnerVisits.count) || 0,
+                        lastSeen: remoteOwnerVisits.lastSeen || null,
+                        history: normalizeRemoteList(remoteOwnerVisits.history).slice(0, 15)
+                    };
+                    saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
+                    renderOwnerVisitPanel();
                 }
             } catch {}
         }
@@ -2133,7 +2151,8 @@
                                 customCatGifs: customCatGifs || {},
                                 ownerPin: ownerPin || null
                             });
-                            if (!isBungaMode) { await syncBungaVisitsOnly(); }
+                            await syncBungaVisitsOnly(true);
+                            if (!isBungaMode) { await syncOwnerVisitsOnly(true); }
                         } else {
                             syncPollTick += 1;
                             if (!isBungaMode && syncPollTick % 2 === 0) {
