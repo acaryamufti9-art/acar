@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paket Lengkap Belajar UAS TPP 1 — Untuk Bunga 🐱✨</title>
+    <style>
+        :root {
+            --primary: #ff758f;
+            --primary-dark: #e05772;
+            --secondary: #ffccd5;
+            --bg: #fff5f7;
+            --card-bg: #ffffff;
+            --text: #3d2c2e;
+            --text-muted: #7a5c61;
+            --accent: #ffd166;
+            --success: #06d6a0;
+            --danger: #ef476f;
+            --border: #f4d3da;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff758f 0%, #ff8fa3 100%);
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 6px 20px rgba(255, 117, 143, 0.25);
+        }
+
+        header h1 {
+            font-size: 1.65rem;
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        .cat-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px auto;
+            max-width: 960px;
+            padding: 0 15px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(255, 117, 143, 0.3);
+        }
+
+        .container {
+            max-width: 940px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 18px;
+            border: 1.5px solid var(--border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .card h2 {
+            color: var(--primary-dark);
+            font-size: 1.22rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px dashed var(--secondary);
+            padding-bottom: 8px;
+        }
+
+        .card h3 {
+            color: #593d42;
+            font-size: 1.04rem;
+            margin: 14px 0 8px;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .highlight-box {
+            background: #fff0f3;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin: 12px 0;
+        }
+
+        .formula-box {
+            background: #fffbeb;
+            border: 2px dashed #f59e0b;
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin: 12px 0;
+            text-align: center;
+        }
+
+        .formula-math {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #b45309;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            margin: 6px 0;
+        }
+
+        .flow-steps {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .step-pill {
+            background: #ffe5ec;
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .step-arrow {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #ffe5ec;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fffafb;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .calc-input label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        .calc-input input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .btn-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-action:hover {
+            background: var(--primary-dark);
+        }
+
+        .flashcard-container {
+            margin: 16px 0;
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, #ffffff 0%, #fff0f3 100%);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+            box-shadow: 0 6px 16px rgba(255, 117, 143, 0.15);
+            user-select: none;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.01);
+        }
+
+        .fc-tag {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-dark);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .fc-text {
+            font-size: 1.08rem;
+            font-weight: 600;
+            max-width: 680px;
+        }
+
+        .fc-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .quiz-item {
+            background: #fffafb;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-q {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .opt-btn {
+            text-align: left;
+            background: white;
+            border: 1.5px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: all 0.15s;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #fff0f3;
+            border-color: var(--primary);
+        }
+
+        .opt-btn.correct {
+            background: #d1fae5;
+            border-color: #059669;
+            color: #065f46;
+            font-weight: 700;
+        }
+
+        .opt-btn.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #f0fdf4;
+            border-left: 4px solid #10b981;
+            border-radius: 8px;
+            font-size: 0.88rem;
+        }
+
+        .score-banner {
+            background: var(--primary);
+            color: white;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge-complete {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📚 Paket Lengkap Belajar UAS — TPP 1</h1>
+    <p>Teknologi Pengolahan Pangan 1 • S-1 Teknologi Pangan UNTIRTA (4 Modul Lengkap)</p>
+    <div class="cat-badge">🐾 Semangat belajar buat besok, Bunga! Semua 4 materi sudah lengkap di sini! 🐱✨</div>
+</header>
+
+<div class="nav-tabs">
+    <button class="tab-btn active" onclick="openTab('tab-fermentasi', this)">1. Fermentasi</button>
+    <button class="tab-btn" onclick="openTab('tab-drying', this)">2. Drying & GAB</button>
+    <button class="tab-btn" onclick="openTab('tab-minimal', this)">3. Minimal Processing</button>
+    <button class="tab-btn" onclick="openTab('tab-extrusion', this)">4. Food Extrusion</button>
+    <button class="tab-btn" onclick="openTab('tab-flashcard', this)">5. Flashcard (18)</button>
+    <button class="tab-btn" onclick="openTab('tab-quiz', this)">6. Latihan Soal (22)</button>
+</div>
+
+<div class="container">
+
+    <div class="badge-complete">
+        ✅ 4/4 Materi Lengkap: Fermentasi • Drying (Dehydration) • Minimal Processing • Applications of Food Extrusion Technology (Sule et al., 2024)
+    </div>
+
+    <!-- TAB 1: FERMENTASI -->
+    <div id="tab-fermentasi" class="tab-content active">
+        <div class="card">
+            <h2>🧫 1. Konsep Dasar Fermentasi</h2>
+            <div class="highlight-box">
+                <strong>Definisi Kunci:</strong> Proses penguraian secara <strong>enzimatik</strong> dari senyawa organik kompleks menjadi senyawa yang lebih sederhana dengan bantuan <strong>mikroba dalam kondisi anaerob</strong> (tanpa oksigen).
+            </div>
+            <ul>
+                <li><strong>Manfaat Utama:</strong> Mengawetkan produk pangan secara alami dan meningkatkan nilai gizi dari bahan asalnya.</li>
+                <li><strong>Peran BAL (Bakteri Asam Laktat):</strong> Banyak ditemukan pada makanan fermentasi tradisional Indonesia. Bermanfaat sebagai <strong>penurun kolesterol</strong>, <strong>stimulasi sistem kekebalan tubuh (imunomodulator)</strong>, dan <strong>pencegahan diare</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🥛 2. Fermentasi Berbasis Susu</h2>
+            <ul>
+                <li><strong>Karakteristik Susu:</strong> Memiliki nutrisi lengkap (protein, lemak, karbohidrat, vitamin, mineral) sehingga menjadi <strong>substrat ideal bagi pertumbuhan mikroba</strong> dan mudah rusak jika tidak diolah.</li>
+                <li><strong>Keunggulan Protein Susu Sapi:</strong> Komposisi asam amino seimbang dan daya cerna tinggi. Saat dicerna, protein susu menghasilkan <strong>senyawa bioaktif peptida</strong> yang berfungsi sebagai <strong>imunomodulator</strong> dan <strong>antimikroba</strong>.</li>
+                <li><strong>Contoh Produk Olahan Susu Fermentasi:</strong> Dangke, yoghurt, kefir, dadih, dan keju mozzarella.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>⚖️ 3. Fermentasi Alkohol vs Fermentasi Asam Laktat (Wajib Hafal!)</h2>
+            <p><strong>Persamaan Keduanya:</strong></p>
+            <ul>
+                <li>Sama-sama berlangsung dalam kondisi <strong>anaerob</strong> (tanpa oksigen).</li>
+                <li>Tahap awal sama-sama melalui <strong>glikolisis</strong> (memecah 1 molekul glukosa menjadi 2 molekul asam piruvat).</li>
+                <li>Energi yang dihasilkan sama-sama <strong>2 ATP</strong> per molekul glukosa.</li>
+            </ul>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fitur Pembeda</th>
+                            <th>Fermentasi Alkohol</th>
+                            <th>Fermentasi Asam Laktat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Organisme Pelaku</strong></td>
+                            <td>Ragi / khamir (<em>Saccharomyces cerevisiae</em>) & beberapa bakteri</td>
+                            <td>Bakteri Asam Laktat / BAL (<em>Lactobacillus</em>) & sel otot hewan/manusia</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Penerima Elektron Terakhir</strong></td>
+                            <td><strong>Asetaldehida</strong></td>
+                            <td><strong>Asam piruvat</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enzim Utama</strong></td>
+                            <td>Piruvat dehidrogenase & Alkohol dehidrogenase</td>
+                            <td>Laktat dehidrogenase</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Produk Akhir</strong></td>
+                            <td><strong>Etanol (alkohol) + CO<sub>2</sub> + 2 ATP</strong></td>
+                            <td><strong>Asam laktat (laktat) + 2 ATP</strong> (<em>tanpa CO<sub>2</sub></em>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kejadian pada Manusia</strong></td>
+                            <td>Tidak terjadi secara alami</td>
+                            <td>Terjadi pada sel otot saat bekerja keras & kekurangan oksigen (pegal otot)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Contoh Produk</strong></td>
+                            <td>Tapai, roti, bir, anggur (wine)</td>
+                            <td>Yogurt, kimchi, keju, dadih</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: DRYING & RUMUS GAB -->
+    <div id="tab-drying" class="tab-content">
+        <div class="card">
+            <h2>☀️ 1. Pengeringan (Drying / Dehydration) & Aktivitas Air (a<sub>w</sub>)</h2>
+            <ul>
+                <li><strong>Tujuan Pengeringan:</strong> Menurunkan kadar air untuk mencegah kerusakan mikroba, memperlambat reaksi kerusakan kimia/enzimatis, serta mengurangi massa dan volume agar transportasi & penyimpanan lebih efisien.</li>
+                <li><strong>Tantangan Buah & Sayur:</strong> Struktur jaringan harus dijaga agar produk kering dapat kembali mendekati kualitas aslinya setelah direhidrasi (<em>rehydration</em>).</li>
+            </ul>
+
+            <div class="highlight-box">
+                <strong>Bedanya a<sub>w</sub> dan Kadar Air (KA):</strong><br>
+                • <strong>a<sub>w</sub> ≠ Kadar Air</strong>, meskipun berbanding linier.<br>
+                • <strong>a<sub>w</sub> = Free water</strong> (air bebas yang tersedia untuk pertumbuhan mikroba), skala <strong>0 sampai 1</strong> (air murni = 1,0).<br>
+                • <strong>Contoh Klasik Ujian:</strong> Buah segar memiliki <em>free water</em> (a<sub>w</sub>) jauh lebih tinggi dibanding selai/jeli meskipun sama-sama punya KA tinggi. Alasannya: air pada selai terikat secara kimia dan struktural oleh <strong>gula</strong>.<br>
+                • <strong>Fakta Penting:</strong> <strong>Garam 6x lebih efektif mengikat air dibanding gula!</strong> Bahan pengikat air lainnya: pektin dan gliserol.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📐 2. Rumus-Rumus Penting & Kalkulator Interaktif</h2>
+            
+            <div class="formula-box">
+                <div><strong>1. Rumus Aktivitas Air (a<sub>w</sub>) & Kelembaban Relatif Kesetimbangan (ERH)</strong></div>
+                <div class="formula-math">a<sub>w</sub> = ERH / 100 &nbsp;&nbsp;|&nbsp;&nbsp; a<sub>w</sub> = p<sub>p</sub> / p<sub>w</sub></div>
+                <small>p<sub>p</sub> = tekanan uap air produk, p<sub>w</sub> = tekanan uap air murni pada suhu yang sama</small>
+            </div>
+
+            <div class="formula-box">
+                <div><strong>2. Persamaan GAB (Guggenheim–Anderson–DeBoer) — Kurva Isoterm Sorpsi Lembab (ISL)</strong></div>
+                <div class="formula-math">M / M<sub>0</sub> = (K · C · a<sub>w</sub>) / [ (1 - K · a<sub>w</sub>)(1 - K · a<sub>w</sub> + C · K · a<sub>w</sub>) ]</div>
+                <div style="font-size: 0.85rem; margin-top: 6px; text-align: left;">
+                    • <strong>M</strong> = Kadar air kesetimbangan (kg air / kg bahan kering)<br>
+                    • <strong>M<sub>0</sub></strong> = Kadar air monolayer (kg air / kg bahan kering) — batas paling stabil<br>
+                    • <strong>a<sub>w</sub></strong> = Aktivitas air (0 – 1)<br>
+                    • <strong>K & C</strong> = Konstanta persamaan GAB<br>
+                    • <em>Metode pembuatan kurva ISL:</em> <strong>Termogravimetri statis</strong> (sampel disimpan di toples berisi larutan garam jenuh dengan berbagai nilai a<sub>w</sub>).
+                </div>
+            </div>
+
+            <h3>🧮 Mini Kalkulator Persamaan GAB (Cek Hitungan)</h3>
+            <div class="calc-grid">
+                <div class="calc-input">
+                    <label>M<sub>0</sub> (Monolayer)</label>
+                    <input type="number" id="gab_m0" step="0.01" value="0.06">
+                </div>
+                <div class="calc-input">
+                    <label>a<sub>w</sub> (0 - 1)</label>
+                    <input type="number" id="gab_aw" step="0.05" value="0.50">
+                </div>
+                <div class="calc-input">
+                    <label>Konstanta K</label>
+                    <input type="number" id="gab_k" step="0.05" value="0.80">
+                </div>
+                <div class="calc-input">
+                    <label>Konstanta C</label>
+                    <input type="number" id="gab_c" step="0.5" value="10">
+                </div>
+            </div>
+            <button class="btn-action" onclick="hitungGAB()">Hitung Kadar Air (M)</button>
+            <div id="gab_result" style="margin-top: 10px; font-weight: 700; color: var(--primary-dark);"></div>
+        </div>
+
+        <div class="card">
+            <h2>📉 3. Kurva Isotherm, Laju Pengeringan, & Transfer Panas-Massa</h2>
+            <ul>
+                <li><strong>Histeresis (Figure 12.1):</strong> Perbedaan kurva <em>Desorption</em> (pelepasan air saat pengeringan) dan <em>Adsorption</em> (penyerapan air saat pembasahan kembali) pada nilai a<sub>w</sub> yang sama.</li>
+                <li><strong>3 Zona Air (Figure 12.2):</strong>
+                    1) <em>Ionic</em> (a<sub>w</sub> rendah, air terikat sangat kuat),
+                    2) <em>Covalent</em> (air terikat sedang; reaksi pencoklatan/<em>browning</em> memuncak di area a<sub>w</sub> 0,6–0,7),
+                    3) <em>Free water</em> (a<sub>w</sub> > 0,8, pertumbuhan mikroba dan aktivitas enzim melonjak tajam).
+                </li>
+                <li><strong>Tahapan Laju Pengeringan (Figure 12.3):</strong>
+                    <ul>
+                        <li><strong>A → B (Initial stage):</strong> Penyesuaian suhu awal bahan dan air.</li>
+                        <li><strong>B → C (Constant-rate drying period):</strong> Laju pengeringan konstan, suhu bahan konstan pada <strong>wet bulb temperature</strong> udara, berakhir saat mencapai <strong>Critical Moisture Content (w<sub>c</sub>)</strong>.</li>
+                        <li><strong>C → D → E (Falling-rate drying period):</strong> Setelah melewati w<sub>c</sub>, laju pengeringan terus menurun karena perpindahan air dikendalikan difusi dari dalam struktur bahan.</li>
+                    </ul>
+                </li>
+                <li><strong>Istilah Penting Transfer Panas & Massa:</strong>
+                    <ul>
+                        <li><strong>Difusi:</strong> Perpindahan molekul dari konsentrasi tinggi ke rendah secara alami.</li>
+                        <li><strong>Fluks massa:</strong> Laju aliran massa per satuan luas.</li>
+                        <li><strong>Wet bulb temperature:</strong> Suhu terendah yang dicapai melalui penguapan air ke udara pada tekanan konstan.</li>
+                        <li><strong>Konduktivitas termal:</strong> Kemampuan bahan menghantarkan panas (mengendalikan transfer panas di dalam struktur bahan).</li>
+                        <li><strong>Konveksi:</strong> Perpindahan panas/uap melalui zat perantara (mengendalikan transfer di permukaan bahan ke udara).</li>
+                        <li><strong>Rate-limiting process:</strong> Laju pengeringan berbanding lurus dengan proses yang <strong>paling lambat</strong> (umumnya transfer panas & massa di dalam struktur bahan).</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TAB 3: MINIMAL PROCESSING -->
+    <div id="tab-minimal" class="tab-content">
+        <div class="card">
+            <h2>🥗 1. Konsep & Tujuan Minimal Processing (MPFs)</h2>
+            <div class="highlight-box">
+                <strong>Definisi:</strong> Pangan yang mengalami modifikasi ringan/sederhana (pencucian, pengupasan, pemotongan, pendinginan, pembekuan, pengeringan ringan, atau pasteurisasi) sehingga sifatnya <strong>tetap sangat mendekati kondisi segar alaminya</strong> tanpa penambahan gula, garam, minyak, atau bahan sintetis dalam jumlah signifikan.
+            </div>
+            <ul>
+                <li><strong>5 Keuntungan Utama MPFs:</strong> (1) Praktis & cepat disiapkan (<em>convenience</em>), (2) Tingkat keparahan proses rendah (biasanya memakai <em>multi-hurdle technology</em>), (3) Mutu sensoris mirip segar, (4) Nilai gizi & senyawa bioaktif terjaga, (5) Masa simpan bervariasi tergantung kombinasi rintangan (<em>hurdles</em>).</li>
+                <li><strong>Klasifikasi NOVA (4 Kelompok Pangan):</strong>
+                    <ol>
+                        <li><strong>Group 1:</strong> Unprocessed / Minimally Processed Foods (buah segar/potong, sayur potong, susu pasteurisasi, telur, daging beku, kacang tanpa garam).</li>
+                        <li><strong>Group 2:</strong> Processed Culinary Ingredients (minyak, mentega, garam, gula, madu).</li>
+                        <li><strong>Group 3:</strong> Processed Foods (sayur/buah kaleng dengan garam/gula, roti, keju, daging asap/asin).</li>
+                        <li><strong>Group 4:</strong> Ultra-Processed Foods / UPF (keripik, minuman bersoda, permen, kue kemasan, nugget, sereal manis).</li>
+                    </ol>
+                </li>
+                <li><strong>Fakta Jurnal (Basile et al., 2024):</strong> Total Antioxidant Content (TAC) tertinggi ada pada <strong>MPF</strong> (11,31x lebih tinggi dari PRF dan 10,72x lebih tinggi dari UPF), terutama pada pangan nabati (<em>plant-based MPF</em>).</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🍎 2. Tantangan Kerusakan & Pengendalian MPFs</h2>
+            <h3>A. Buah & Sayur Potong Segar (Fresh-Cut)</h3>
+            <ul>
+                <li><strong>Masalah Utama:</strong> Pemotongan memicu peningkatan laju respirasi & transpirasi → kehilangan air (<em>water loss</em>) → tekstur melunak (<em>loss of firmness</em>), serta memaparkan permukaan ke udara sehingga memicu oksidasi & mikroba.</li>
+                <li><strong>3 Enzim Utama Pemicu Kerusakan:</strong>
+                    1) <strong>Polyphenoloxidase (PPO)</strong> → pencoklatan enzimatis (<em>enzymatic browning</em>),
+                    2) <strong>Polygalacturonase (PG)</strong> → pelunakan tekstur dinding sel,
+                    3) <strong>Lipoxygenase (LOX)</strong> → oksidasi lipid & bau menyimpang.
+                </li>
+                <li><strong>Mikroba Patogen Utama:</strong> <em>Staphylococcus aureus, Clostridium perfringens, E. coli, Campylobacter jejuni, Clostridium botulinum, Listeria monocytogenes, Salmonella spp.</em> (terutama jika pH > 6).</li>
+                <li><strong>Peran Kalsium (Ca):</strong> Bereaksi dengan <strong>pektin</strong> pada dinding sel membentuk garam <strong>kalsium pektat</strong> untuk mempertahankan kerenyahan/kekerasan tekstur.</li>
+                <li><strong>Bahaya Klorin:</strong> Penggunaan klorin berlebih dapat membentuk senyawa turunan bersifat <strong>karsinogenik</strong> di dalam air sehingga perlu alternatif disinfektan alami.</li>
+                <li><strong>Syarat Penyimpanan Wajib:</strong> Tidak boleh mengalami <em>heat abuse</em>; wajib disimpan dingin pada suhu <strong>4–7 °C</strong> dan pH proses dijaga <strong>≤ 5</strong>.</li>
+            </ul>
+
+            <h3>B. Pangan Hewani & Seafood</h3>
+            <ul>
+                <li><strong>Kerusakan Khas:</strong> Denaturasi protein (disosiasi struktur, agregasi, dan gelasi protein) yang dipengaruhi faktor eksternal (suhu) dan internal (pH, enzim).</li>
+                <li><strong>Teknologi Non-Termal Andalan:</strong> <strong>High Hydrostatic Pressure (HHP)</strong>, gelombang frekuensi tinggi, dan antimikroba alami. Efektif menjaga tekstur & sifat organoleptik daging/ikan (catatan: spora sulit mati hanya dengan HHP, perlu kombinasi panas ringan + refrigerasi).</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🛡️ 3. Metode Perpanjangan Umur Simpan (Table 1.3 — Hafalkan!)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metode</th>
+                            <th>Contoh Bahan / Teknik</th>
+                            <th>Target Utama</th>
+                            <th>Keunggulan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Acidulants</strong></td>
+                            <td>Asam sitrat (<em>Citric acid</em>)</td>
+                            <td>Enzymatic browning</td>
+                            <td>Murah & tersedia dari sumber alami</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Antioxidant</strong></td>
+                            <td>Asam askorbat (Vitamin C)</td>
+                            <td>Enzymatic browning</td>
+                            <td>Murah</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Preservatives</strong></td>
+                            <td>Sulfit (<em>Sulphite</em>)</td>
+                            <td>Enzymatic browning</td>
+                            <td>Murah & sangat efektif</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Antimicrobials</strong></td>
+                            <td>Hipoklorit (<em>Hypochlorite</em>)</td>
+                            <td>Kontaminasi mikroba</td>
+                            <td>Murah</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Modified Atmospheric Packaging (MAP)</strong></td>
+                            <td>Atmosfer rendah oksigen (O<sub>2</sub> rendah)</td>
+                            <td>Respons metabolik, browning enzimatis, kolonisasi mikroba</td>
+                            <td>Efektif mencegah kerusakan multi-faktor</td>
+                        </tr>
+                        <tr>
+                            <td><strong>UV-light</strong></td>
+                            <td>Sinar UV-C</td>
+                            <td>Kontaminasi mikroba</td>
+                            <td>Sterilisasi permukaan yang efektif</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Essential oils</strong></td>
+                            <td>Minyak atsiri alami</td>
+                            <td>Enzymatic browning & kolonisasi mikroba</td>
+                            <td>Sangat efektif & bahan alami</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Plant growth regulator</strong></td>
+                            <td>6-benzylaminopurine (6-BAP)</td>
+                            <td>Respons metabolik, browning enzimatis, <em>water loss</em></td>
+                            <td>Efektif mencegah kerusakan multi-faktor</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: FOOD EXTRUSION TECHNOLOGY -->
+    <div id="tab-extrusion" class="tab-content">
+        <div class="card">
+            <h2>⚙️ 1. Konsep, Alur Proses & Komponen Extruder (Sule et al., 2024)</h2>
+            <div class="highlight-box">
+                <strong>Definisi Kunci:</strong> Proses termal <strong>HTST (High-Temperature Short-Time)</strong> yang menerapkan <strong>panas tinggi, tekanan tinggi (10–20 bar), dan gaya geser (<em>shear force</em>)</strong> untuk mendorong campuran bahan melewati lubang cetakan (<em>die</em>) lalu dipotong sesuai ukuran.
+            </div>
+            <p><strong>Alur Proses Ekstrusi:</strong></p>
+            <div class="flow-steps">
+                <span class="step-pill">1. Milling (tepung kasar)</span>
+                <span class="step-arrow">→</span>
+                <span class="step-pill">2. Mixing & Preconditioning (uap/air)</span>
+                <span class="step-arrow">→</span>
+                <span class="step-pill">3. Extrusion (10–20 bar)</span>
+                <span class="step-arrow">→</span>
+                <span class="step-pill">4. Die & Cutting (ekspansi/puffing)</span>
+                <span class="step-arrow">→</span>
+                <span class="step-pill">5. Drying & Cooling</span>
+                <span class="step-arrow">→</span>
+                <span class="step-pill">6. Surface Treatment (bumbu/coating)</span>
+            </div>
+            <ul>
+                <li><strong>Komponen Utama Extruder:</strong> (1) <em>Pre-conditioning system</em> (hidrasi seragam & memperpanjang umur mesin), (2) <em>Feeding system</em>, (3) <em>Screw</em> (mengatur derajat pemasakan, gelatinisasi, denaturasi), (4) <em>Barrel</em> (pengatur suhu), (5) <em>Die</em> (membentuk produk & menaikkan tekanan internal), (6) <em>Cutting mechanism</em> (horizontal/vertikal, menentukan panjang produk).</li>
+                <li><strong>2 Faktor Penentu Utama Sifat Ekstrudat:</strong> (a) Sifat fisikokimia bahan (jenis, kadar air, komposisi pati/protein/lemak/gula, pH), dan (b) Parameter operasi (suhu barrel, tekanan, diameter lubang <em>die</em>, kecepatan putar <em>screw</em> / <em>shear rate</em>).</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🔥❄️ 2. Jenis Extruder: Cold vs Hot & Single-Screw vs Twin-Screw</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Karakteristik</th>
+                            <th>Cold Extrusion</th>
+                            <th>Hot Extrusion (Extrusion Cooking)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Suhu Operasi</strong></td>
+                            <td>Di bawah 100 °C (mendekati suhu ruang)</td>
+                            <td>Di atas 100 °C (panas gesekan + pemanas barrel)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Efek pada Gizi</strong></td>
+                            <td>Retensi vitamin tinggi, denaturasi protein rendah, risiko oksidasi lemak minimal</td>
+                            <td>Retensi vitamin menurun, perubahan struktur protein/pati/serat besar, risiko oksidasi lebih tinggi</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tekstur Produk</strong></td>
+                            <td>Padat dan kokoh (<em>denser & firmer</em>)</td>
+                            <td>Mengembang dan berpori (<em>expanded & porous</em>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Konsumsi Energi</strong></td>
+                            <td>Lebih rendah</td>
+                            <td>Lebih tinggi (butuh energi pemanasan)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Contoh Produk</strong></td>
+                            <td>Pasta, mie, adonan kue, sosis/olahan daging</td>
+                            <td>Snack mengembang (<em>puffed</em>), sereal sarapan RTE, <em>meat analogs</em>, TVP</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Single-Screw vs Twin-Screw Extruder</h3>
+            <ul>
+                <li><strong>Single-Screw Extruder:</strong> Satu ulir berputar di dalam barrel beralur (zona: <em>feed</em> → <em>transition</em> → <em>metering</em>). Lebih sederhana, cocok untuk bahan dengan rentang ukuran partikel terbatas.</li>
+                <li><strong>Twin-Screw Extruder:</strong> Dua ulir paralel di dalam barrel halus. <strong>Keunggulan:</strong> kontrol superior, cocok untuk kadar air tinggi, serat tinggi, bahan lengket/berminyak <strong>hingga 25% lemak</strong>, rentang partikel luas (bubuk halus sampai biji), serta bersifat <strong>self-wiping</strong> (mudah dibersihkan).</li>
+                <li><strong>4 Konfigurasi Twin-Screw:</strong> (1) Co-rotating intermeshing, (2) Co-rotating non-intermeshing, (3) Counter-rotating intermeshing, (4) Counter-rotating non-intermeshing. <em>(Intermeshing → waktu tinggal lebih lama; Non-intermeshing berlawanan arah → gaya geser lebih besar).</em></li>
+                <li><strong>Kelompok Bahan Baku (Fungsi):</strong> <em>Structure-forming</em> (pati/serealia), <em>Dispersed phase fillers</em> (protein & serat), <em>Plasticizers & lubricants</em> (air, minyak, emulsifier), <em>Nucleating agents</em> (baking powder, chalk talc → memperbanyak gelembung/pori), pewarna & perisa.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🧪 3. Perubahan Kimia, Gizi & Mikrobiologi Selama Ekstrusi</h2>
+            <ul>
+                <li><strong>Pati (50–80% padatan kering):</strong> Mengalami <strong>gelatinisasi pada kadar air rendah (12–22%)</strong> akibat panas & <em>shear</em>. Saat keluar <em>die</em>, uap air terperangkap → mengembang (<em>expansion</em>) → saat dingin menjadi <em>glassy state</em> (renyah/getas). <em>Catatan:</em> Lemak, sukrosa, serat, dan garam dapat memperlambat gelatinisasi.</li>
+                <li><strong>Serat (Fibre):</strong> Terjadi pergeseran dari <strong>serat tidak larut (insoluble) → serat larut (soluble)</strong> akibat pemutusan ikatan kovalen/non-kovalen → meningkatkan kelarutan & kapasitas mengembang.</li>
+                <li><strong>Protein:</strong> Mengalami denaturasi & pemutusan/pembentukan ulang ikatan disulfida → <strong>daya cerna protein meningkat</strong>, enzim rusak (inaktif), dan memungkinkan teksturisasi protein nabati (kedelai, gluten gandum) menjadi struktur berserat mirip daging. <em>(Hati-hati: suhu tinggi + KA rendah memicu reaksi Maillard yang menurunkan ketersediaan asam amino <strong>lisin</strong>).</em></li>
+                <li><strong>Lipid (Lemak):</strong> Mencair di atas 40 °C, berperan sebagai <strong>pelumas (lubricant)</strong>. <strong>Aturan Emas:</strong> Kadar lemak <strong>&lt; 3%</strong> tidak mengganggu ekspansi, tetapi <strong>&gt; 5% menurunkan rasio ekspansi secara drastis</strong>. Oksidasi lemak dapat ditekan karena inaktivasi enzim lipase, pembentukan kompleks <strong>lipid-amilosa</strong>, dan terbentuknya senyawa Maillard (melanoidin) bersifat antioksidan.</li>
+                <li><strong>Vitamin & Mineral:</strong> Vitamin C & <strong>Tiamin (B1)</strong> paling sensitif panas; <strong>Riboflavin (B2)</strong> retensinya tinggi (~94%); Vitamin larut lemak (<strong>A & E</strong>) stabil tinggi. <strong>Mineral</strong> tahan panas dan penyerapannya justru meningkat karena zat antigizi turun.</li>
+                <li><strong>Anti-Nutritional Factors (ANFs):</strong> Ekstrusi sangat efektif menghancurkan <strong>tanin, fitat, oksalat, saponin, lektin (haemagglutinin), serta inhibitor tripsin/protease</strong>.</li>
+                <li><strong>Mikroorganisme & Mikotoksin:</strong> Produk ekstrusi memiliki <strong>a<sub>w</sub> rendah (0,1–0,4)</strong> sehingga sangat awet. Kematian mikroba bukan hanya karena panas, melainkan juga <strong>kerusakan mekanis akibat shear stress</strong>. Spora <em>B. globigii</em> rusak ekstensif pada suhu <strong>120–180 °C</strong>. Ekstrusi juga efektif menurunkan kadar <strong>mikotoksin</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>🚀 4. Aplikasi Industri & Inovasi Terkini Ekstrusi</h2>
+            <ul>
+                <li><strong>Sereal Sarapan:</strong> <em>Direct-expanded</em> (KA rendah &lt; 20%, dominan pemasakan mekanis) vs <em>Pellet-to-flakes</em> (KA 22–26%, dominan pemasakan termal dengan twin-screw).</li>
+                <li><strong>3 Generasi Snack:</strong>
+                    <ul>
+                        <li><strong>Gen 1:</strong> Biji utuh dimasak & dikeringkan.</li>
+                        <li><strong>Gen 2:</strong> Ekstrusi langsung (<em>direct-expanded</em>, siap makan setelah dikeringkan & dibumbui).</li>
+                        <li><strong>Gen 3 ("Half products"):</strong> Keluar <em>die</em> dalam bentuk padat, KA rendah, awet lama, baru mengembang saat digoreng/dipanaskan belakangan.</li>
+                    </ul>
+                </li>
+                <li><strong>Meat Extenders vs Meat Analogues (Wajib Bedakan!):</strong>
+                    <ul>
+                        <li><strong>Meat Extenders:</strong> Kadar air rendah (<strong>20–35%</strong>), bahan utama <em>defatted soy flour</em> & SPC.</li>
+                        <li><strong>Meat Analogues:</strong> Kadar air tinggi (<strong>50–70%</strong>), bahan utama SPC & SPI (meniru struktur serat daging secara penuh).</li>
+                    </ul>
+                </li>
+                <li><strong>Produk Susu (Dairy):</strong> <em>Low-Temperature Extrusion (LTE)</em> dipakai untuk mentega (2–10 °C) dan es krim (-10 hingga -20 °C) untuk memperbaiki mikrostruktur. Twin-screw juga dipakai sebagai reaktor kimia mengubah <em>acid casein</em> → <em>sodium caseinate</em> (65–160 °C, 40 detik).</li>
+                <li><strong>Aplikasi Khusus Lainnya:</strong>
+                    <ul>
+                        <li><strong>Stabilisasi Bekatul (Rice Bran):</strong> Suhu <strong>120–130 °C selama ~20 detik (140 rpm)</strong> → menonaktifkan enzim lipase sehingga asam lemak bebas (FFA) tidak naik.</li>
+                        <li><strong>Oil Expelling:</strong> Suhu <strong>~135 °C selama &lt; 30 detik</strong> → memecah jaringan minyak & menghancurkan inhibitor tripsin tanpa merusak protein.</li>
+                        <li><strong>Pakan Hewan/Akuatik & Valorisasi Limbah Pangan:</strong> Memanfaatkan ampas buah, kulit biji, dll. yang kaya serat dan antioksidan.</li>
+                    </ul>
+                </li>
+                <li><strong>3 Inovasi Terkini Ekstrusi:</strong>
+                    <ol>
+                        <li><strong>Hot Melt Extrusion (HME):</strong> Membentuk dispersi padat bebas pelarut (zona <em>feed, compression, metering</em>) untuk enkapsulasi senyawa bioaktif, suplemen, dan pelet protein serangga.</li>
+                        <li><strong>Supercritical CO<sub>2</sub> (SC-CO<sub>2</sub>) Extrusion:</strong> Menggunakan CO<sub>2</sub> superkritis sebagai <em>blowing agent</em> pada suhu <strong>&lt; 100 °C</strong> (setelah zona pendinginan). Menghasilkan permukaan lebih halus, mencegah <em>browning</em>, dan menjaga vitamin/antioksidan sensitif panas.</li>
+                        <li><strong>Extrusion-based 3D Food Printing:</strong> Pencetakan lapis demi lapis (<em>layer-by-layer</em>) berbasis komputer (mirip <em>fused deposition</em>) menggunakan pasta viskositas tinggi (cokelat, keju, adonan, daging) — sangat potensial untuk pangan khusus pasien <strong>disfagia</strong> (kesulitan menelan).</li>
+                    </ol>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TAB 5: FLASHCARD -->
+    <div id="tab-flashcard" class="tab-content">
+        <div class="card">
+            <h2>🃏 Flashcard Hafalan Cepat (18 Kartu — Klik untuk Membalik)</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">Mencakup seluruh 4 modul: Fermentasi, Drying/GAB, Minimal Processing, dan Food Extrusion.</p>
+            
+            <div class="flashcard-container">
+                <div class="flashcard" onclick="flipCard()">
+                    <div class="fc-tag" id="fc-side-label">PERTANYAAN (1 / 18)</div>
+                    <div class="fc-text" id="fc-content">Memuat kartu...</div>
+                </div>
+            </div>
+
+            <div class="fc-controls">
+                <button class="tab-btn" onclick="prevCard()">⬅️ Sebelumnya</button>
+                <button class="btn-action" onclick="flipCard()">🔄 Balik Kartu</button>
+                <button class="tab-btn" onclick="nextCard()">Selanjutnya ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: QUIZ -->
+    <div id="tab-quiz" class="tab-content">
+        <div class="score-banner">
+            <span>🎯 Latihan Soal UAS Lengkap (22 Soal Pilihan Ganda)</span>
+            <span id="score-display">Skor: 0 / 22</span>
+        </div>
+        <div id="quiz-container"></div>
+        <div style="text-align: center; margin-top: 16px;">
+            <button class="btn-action" onclick="resetQuiz()">🔄 Ulangi Semua Soal</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function hitungGAB() {
+        const m0 = parseFloat(document.getElementById('gab_m0').value);
+        const aw = parseFloat(document.getElementById('gab_aw').value);
+        const k = parseFloat(document.getElementById('gab_k').value);
+        const c = parseFloat(document.getElementById('gab_c').value);
+
+        if (isNaN(m0) || isNaN(aw) || isNaN(k) || isNaN(c)) {
+            document.getElementById('gab_result').innerText = "Masukkan semua angka dengan benar ya!";
+            return;
+        }
+        if (aw < 0 || aw >= 1) {
+            document.getElementById('gab_result').innerText = "Nilai aw harus antara 0 dan < 1.";
+            return;
+        }
+        const pembilang = m0 * k * c * aw;
+        const penyebut = (1 - k * aw) * (1 - k * aw + c * k * aw);
+        const m = pembilang / penyebut;
+        document.getElementById('gab_result').innerHTML = 
+            `Hasil Kadar Air Kesetimbangan (M) = <span style="font-size:1.18rem; color:#059669;">${m.toFixed(4)} kg air / kg bahan kering</span>`;
+    }
+
+    const flashcards = [
+        { q: "Apa penerima elektron terakhir pada fermentasi alkohol vs fermentasi asam laktat?", a: "Fermentasi Alkohol: <strong>Asetaldehida</strong>.<br>Fermentasi Asam Laktat: <strong>Asam piruvat</strong>." },
+        { q: "Berapa ATP bersih yang dihasilkan per 1 molekul glukosa pada fermentasi alkohol & asam laktat?", a: "Sama-sama menghasilkan <strong>2 ATP</strong> (melalui tahap awal glikolisis secara anaerob)." },
+        { q: "Apa senyawa bioaktif yang dihasilkan dari pencernaan protein susu sapi & apa fungsinya?", a: "<strong>Bioaktif peptida</strong> — berfungsi sebagai imunomodulator dan antimikroba." },
+        { q: "Mengapa selai/jeli lebih awet dari buah segar meski sama-sama punya Kadar Air (KA) tinggi?", a: "Karena air pada selai terikat oleh gula sehingga nilai <strong>a<sub>w</sub> (free water)</strong> rendah." },
+        { q: "Berapa kali lebih efektif garam mengikat air dibandingkan gula?", a: "Garam <strong>6x lebih baik</strong> dalam mengikat air dibandingkan gula." },
+        { q: "Metode apa yang digunakan untuk membuat kurva Isoterm Sorpsi Lembab (ISL)?", a: "Metode <strong>termogravimetri statis</strong> (menempatkan sampel dalam toples berisi larutan garam jenuh dengan berbagai tingkat a<sub>w</sub>)." },
+        { q: "Apa yang dimaksud dengan Critical Moisture Content (w<sub>c</sub>) pada kurva pengeringan?", a: "Batas kadar air saat periode laju pengeringan konstan (<em>constant-rate</em>) berakhir dan mulai masuk ke periode laju menurun (<em>falling-rate</em>)." },
+        { q: "Sebutkan 3 enzim utama penyebab kerusakan pada buah/sayur potong segar (fresh-cut)!", a: "<strong>Polyphenoloxidase (PPO)</strong>, <strong>Polygalacturonase (PG)</strong>, dan <strong>Lipoxygenase (LOX)</strong>." },
+        { q: "Bagaimana mekanisme kalsium (Ca) mempertahankan kerenyahan buah potong?", a: "Kalsium bereaksi dengan pektin di dinding sel membentuk garam <strong>kalsium pektat</strong>." },
+        { q: "Berapa suhu penyimpanan dingin (chilled storage) dan batas pH yang disarankan untuk MPFs?", a: "Suhu penyimpanan: <strong>4–7 °C</strong>; pH pengolahan dijaga <strong>≤ 5</strong>." },
+        { q: "Sebutkan contoh bahan untuk Acidulant, Antioxidant, dan Plant Growth Regulator pada MPFs!", a: "Acidulant: Asam sitrat | Antioxidant: Asam askorbat | Plant growth regulator: <strong>6-benzylaminopurine</strong>." },
+        { q: "Teknologi non-termal apa yang efektif menjaga tekstur produk daging/ikan pada MPFs?", a: "<strong>High Hydrostatic Pressure (HHP)</strong>, gelombang frekuensi tinggi, dan antimikroba alami." },
+        { q: "Apa perbedaan suhu dan tekstur produk antara Cold Extrusion vs Hot Extrusion?", a: "Cold Extrusion: <strong>&lt; 100 °C</strong> (tekstur padat/kokoh, mis. pasta).<br>Hot Extrusion: <strong>&gt; 100 °C</strong> (tekstur mengembang/berpori, mis. snack & sereal)." },
+        { q: "Bagaimana pengaruh kadar lemak (&lt; 3% vs &gt; 5%) terhadap rasio ekspansi ekstrudat?", a: "Lemak <strong>&lt; 3%</strong> tidak mengganggu ekspansi; lemak <strong>&gt; 5%</strong> menurunkan rasio ekspansi secara signifikan karena efek pelumasan (<em>lubricant</em>)." },
+        { q: "Apa perbedaan kadar air dan bahan baku antara Meat Extenders vs Meat Analogues?", a: "Meat Extenders: KA rendah <strong>20–35%</strong> (defatted soy flour & SPC).<br>Meat Analogues: KA tinggi <strong>50–70%</strong> (SPC & SPI)." },
+        { q: "Bagaimana perubahan serat pangan (fibre) selama proses extrusion cooking?", a: "Terjadi pergeseran dari <strong>serat tidak larut (insoluble) menjadi serat larut (soluble)</strong> akibat pemutusan ikatan kovalen/non-kovalen." },
+        { q: "Berapa suhu, waktu, dan kecepatan screw untuk stabilisasi bekatul (rice bran) dengan ekstrusi?", a: "Suhu <strong>120–130 °C</strong> selama <strong>~20 detik</strong> pada <strong>140 rpm</strong> untuk menonaktifkan enzim lipase." },
+        { q: "Apa keunggulan utama Supercritical CO<sub>2</sub> (SC-CO<sub>2</sub>) Extrusion dibanding ekstrusi uap biasa?", a: "Beroperasi di bawah 100 °C dengan CO<sub>2</sub> sebagai <em>blowing agent</em> → permukaan produk lebih halus, ekspansi lebih seragam, mengurangi <em>browning</em>, serta menjaga vitamin & antioksidan." }
+    ];
+
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function renderCard() {
+        const card = flashcards[fcIndex];
+        document.getElementById('fc-side-label').innerText = fcFlipped 
+            ? `JAWABAN (${fcIndex + 1} / ${flashcards.length})` 
+            : `PERTANYAAN (${fcIndex + 1} / ${flashcards.length})`;
+        document.getElementById('fc-content').innerHTML = fcFlipped ? card.a : card.q;
+    }
+
+    function flipCard() {
+        fcFlipped = !fcFlipped;
+        renderCard();
+    }
+
+    function nextCard() {
+        fcIndex = (fcIndex + 1) % flashcards.length;
+        fcFlipped = false;
+        renderCard();
+    }
+
+    function prevCard() {
+        fcIndex = (fcIndex - 1 + flashcards.length) % flashcards.length;
+        fcFlipped = false;
+        renderCard();
+    }
+
+    const quizData = [
+        {
+            q: "1. Perbedaan mendasar antara fermentasi alkohol dan fermentasi asam laktat terletak pada penerima elektron terakhir dan produk sampingannya, yaitu...",
+            opts: [
+                "Fermentasi alkohol memakai asam piruvat dan menghasilkan CO2; asam laktat memakai asetaldehida",
+                "Fermentasi alkohol memakai asetaldehida dan menghasilkan etanol + CO2; asam laktat memakai asam piruvat tanpa menghasilkan CO2",
+                "Fermentasi alkohol menghasilkan 4 ATP; fermentasi asam laktat menghasilkan 2 ATP",
+                "Keduanya menggunakan enzim laktat dehidrogenase dalam kondisi aerob"
+            ],
+            ans: 1,
+            exp: "Fermentasi alkohol: penerima elektron terakhir asetaldehida, menghasilkan etanol + CO2 + 2 ATP. Fermentasi asam laktat: penerima elektron terakhir asam piruvat, menghasilkan asam laktat + 2 ATP tanpa CO2."
+        },
+        {
+            q: "2. Mengapa selai/jeli memiliki umur simpan jauh lebih lama dibandingkan buah segar meskipun keduanya memiliki kadar air total yang tinggi?",
+            opts: [
+                "Karena selai memiliki nilai pH di atas 7 sehingga mikroba mati",
+                "Karena kadar air di selai terikat oleh gula sehingga nilai aktivitas air (aw / free water) menjadi rendah",
+                "Karena gula 6 kali lebih kuat mengikat air dibandingkan garam",
+                "Karena selai tidak mengandung karbohidrat sederhana"
+            ],
+            ans: 1,
+            exp: "Pada selai, air terikat secara kimia dan struktural oleh gula sehingga jumlah air bebas (aw) untuk pertumbuhan mikroba sangat rendah."
+        },
+        {
+            q: "3. Dalam persamaan GAB: M / M0 = (K · C · aw) / [(1 - K·aw)(1 - K·aw + C·K·aw)], simbol M0 menunjukkan...",
+            opts: [
+                "Kadar air awal bahan sebelum dikeringkan",
+                "Kadar air kritis pada akhir laju konstan",
+                "Kadar air monolayer (kg air / kg bahan kering)",
+                "Konstanta laju pengeringan konvektif"
+            ],
+            ans: 2,
+            exp: "M0 adalah kadar air monolayer (kg air / kg bahan kering), sedangkan M adalah kadar air kesetimbangan pada nilai aw tertentu."
+        },
+        {
+            q: "4. Sebuah produk pangan memiliki nilai Equilibrium Relative Humidity (ERH) sebesar 65%. Berapakah nilai aktivitas air (aw) produk tersebut?",
+            opts: ["6,50", "0,65", "0,35", "65,0"],
+            ans: 1,
+            exp: "Rumus aw = ERH / 100 = 65 / 100 = 0,65."
+        },
+        {
+            q: "5. Pada kurva laju pengeringan (Figure 12.3), selama periode laju pengeringan konstan (Constant-rate drying period, B → C), suhu produk berada pada kondisi konstan sebesar...",
+            opts: [
+                "Suhu titik didih air murni (100 °C)",
+                "Suhu bola kering (dry bulb temperature) udara",
+                "Suhu bola basah (wet bulb temperature) udara",
+                "Suhu ruang penyimpanan (25 °C)"
+            ],
+            ans: 2,
+            exp: "Selama periode constant-rate (B ke C), penguapan air permukaan terjadi konstan pada wet bulb temperature udara hingga mencapai critical moisture content (wc)."
+        },
+        {
+            q: "6. Enzim utama pada buah dan sayur potong segar yang memicu reaksi pencoklatan enzimatis (enzymatic browning) adalah...",
+            opts: ["Laktat dehidrogenase", "Polyphenoloxidase (PPO)", "Polygalacturonase (PG)", "Alkohol dehidrogenase"],
+            ans: 1,
+            exp: "Polyphenoloxidase (PPO) mengkatalisis oksidasi senyawa fenolik penyebab pencoklatan. Polygalacturonase berperan dalam pelunakan jaringan pektin."
+        },
+        {
+            q: "7. Untuk mencegah pelunakan tekstur (loss of firmness) pada buah potong segar, perlakuan kalsium digunakan karena bereaksi dengan pektin dinding sel membentuk...",
+            opts: ["Asam askorbat", "Kalsium pektat", "Kalsium hipoklorit", "Asetaldehida"],
+            ans: 1,
+            exp: "Kalsium bereaksi dengan pektin pada dinding sel tanaman membentuk garam kalsium pektat yang memperkuat tekstur."
+        },
+        {
+            q: "8. Berdasarkan Table 1.3 (Metode Perpanjangan Umur Simpan MPFs), bahan yang tergolong sebagai Plant Growth Regulator adalah...",
+            opts: ["Asam sitrat (Citric acid)", "6-benzylaminopurine", "Hipoklorit (Hypochlorite)", "Sulfit (Sulphite)"],
+            ans: 1,
+            exp: "6-benzylaminopurine (6-BAP) adalah contoh plant growth regulator yang efektif mencegah respons metabolik, enzymatic browning, dan kehilangan air."
+        },
+        {
+            q: "9. Suhu penyimpanan dingin (chilled storage) yang diwajibkan untuk menjaga keamanan dan mutu buah/sayur minimally processed adalah...",
+            opts: ["-18 hingga -10 °C", "0 hingga 2 °C", "4 hingga 7 °C", "15 hingga 20 °C"],
+            ans: 2,
+            exp: "Minimally processed fruits and vegetables tidak boleh mengalami heat abuse dan wajib disimpan pada suhu dingin 4–7 °C."
+        },
+        {
+            q: "10. Dalam proses pengeringan simultan transfer panas dan massa, faktor penentu kecepatan pengeringan (rate-limiting process) adalah...",
+            opts: [
+                "Proses yang berlangsung paling cepat di permukaan",
+                "Proses yang berlangsung paling lambat di antara mekanisme transfer panas dan massa",
+                "Kapasitas volume ruang pengering saja",
+                "Berat jenis awal bahan"
+            ],
+            ans: 1,
+            exp: "Laju pengeringan berbanding lurus dengan proses yang paling lambat (rate-limiting step), umumnya transfer panas & massa di dalam struktur bahan."
+        },
+        {
+            q: "11. Berdasarkan studi Basile et al. (2024) mengenai klasifikasi NOVA dan Total Antioxidant Content (TAC), kelompok pangan dengan nilai TAC tertinggi adalah...",
+            opts: [
+                "Ultra-processed foods (UPF) hewani",
+                "Processed foods (PRF) campuran",
+                "Minimally processed foods (MPF) terutama berbasis nabati (plant-based)",
+                "Processed culinary ingredients"
+            ],
+            ans: 2,
+            exp: "MPF memiliki rata-rata TAC 11,31x lebih tinggi dibanding PRF dan 10,72x lebih tinggi dibanding UPF, dengan nilai tertinggi pada plant-based MPF."
+        },
+        {
+            q: "12. Produk fermentasi susu tradisional Indonesia yang disebutkan dalam materi kuliah Bu Galih antara lain...",
+            opts: ["Kefir dan Kimchi", "Dangke dan Dadih", "Keju Mozzarella dan Tapai", "Tempe dan Oncom"],
+            ans: 1,
+            exp: "Produk fermentasi berbasis susu dalam slide Bu Galih meliputi dangke, dadih, yoghurt, kefir, dan keju mozzarella."
+        },
+        {
+            q: "13. Mengapa penggunaan klorin dalam pencucian produk minimally processed perlu dibatasi atau dicarikan disinfektan alternatif?",
+            opts: [
+                "Karena klorin membuat rasa buah menjadi terlalu manis",
+                "Karena klorin cenderung membentuk senyawa turunan bersifat karsinogenik di dalam air",
+                "Karena klorin meningkatkan aktivitas enzim polyphenoloxidase",
+                "Karena klorin menaikkan nilai aw produk menjadi 1,0"
+            ],
+            ans: 1,
+            exp: "Penggunaan klorin dapat membentuk senyawa turunan karsinogenik di dalam air sehingga diperlukan alternatif disinfektan."
+        },
+        {
+            q: "14. Pada daging dan hasil laut (seafood), kerusakan khas yang terjadi akibat pengolahan maupun penyimpanan adalah...",
+            opts: [
+                "Karbonasi glukosa oleh khamir",
+                "Denaturasi protein (disosiasi struktur, agregasi, dan gelasi protein)",
+                "Pencoklatan oleh enzim poligalakturonase",
+                "Penguapan seluruh asam amino esensial"
+            ],
+            ans: 1,
+            exp: "Kerusakan khas pada seafood dan daging terjadi melalui denaturasi protein (disosiasi struktur, agregasi, dan gelasi)."
+        },
+        {
+            q: "15. Hitungan GAB: Diketahui M0 = 0,05 kg air/kg bahan kering, aw = 0,5, K = 0,8, dan C = 10. Berapakah nilai pembilang (K · C · aw) pada rumus GAB?",
+            opts: ["0,4", "4,0", "2,5", "0,2"],
+            ans: 1,
+            exp: "K × C × aw = 0,8 × 10 × 0,5 = 4,0."
+        },
+        {
+            q: "16. [Ekstrusi] Manakah pernyataan yang BENAR mengenai perbandingan Cold Extrusion dan Hot Extrusion?",
+            opts: [
+                "Cold extrusion menggunakan suhu > 100 °C sehingga produk mengembang dan berpori",
+                "Hot extrusion menggunakan suhu > 100 °C, menghasilkan produk mengembang & berpori, namun retensi vitamin lebih rendah",
+                "Cold extrusion mengonsumsi energi jauh lebih tinggi dibanding hot extrusion",
+                "Hot extrusion tidak melibatkan proses gelatinisasi pati maupun denaturasi protein"
+            ],
+            ans: 1,
+            exp: "Hot extrusion (extrusion cooking) beroperasi di atas 100 °C, menghasilkan produk expanded & porous (snack, sereal), namun menurunkan retensi vitamin sensitif panas."
+        },
+        {
+            q: "17. [Ekstrusi] Bagaimana pengaruh keberadaan lemak (lipid) terhadap rasio ekspansi (expansion rate) dalam proses ekstrusi?",
+            opts: [
+                "Kadar lemak > 10% membuat ekspansi semakin besar",
+                "Kadar lemak < 3% tidak memengaruhi ekspansi, tetapi kadar lemak > 5% menurunkan rasio ekspansi secara signifikan",
+                "Lemak tidak berperan sama sekali sebagai pelumas di dalam barrel",
+                "Lemak hanya mencair pada suhu di atas 150 °C"
+            ],
+            ans: 1,
+            exp: "Lemak mencair > 40 °C dan berperan sebagai pelumas (lubricant). Kadar < 3% tidak memengaruhi ekspansi, tetapi > 5% menurunkan ekspansi secara drastis."
+        },
+        {
+            q: "18. [Ekstrusi] Dalam pembuatan produk daging tiruan, perbedaan utama antara Meat Extenders dan Meat Analogues terletak pada kadar airnya, yaitu...",
+            opts: [
+                "Meat extenders pada kadar air rendah (20–35%); Meat analogues pada kadar air tinggi (50–70%)",
+                "Meat extenders pada kadar air tinggi (50–70%); Meat analogues pada kadar air rendah (20–35%)",
+                "Keduanya diproduksi pada kadar air di bawah 10%",
+                "Meat analogues hanya menggunakan tepung jagung tanpa protein nabati"
+            ],
+            ans: 0,
+            exp: "Meat extenders dibuat pada kadar air rendah (20–35%) memakai defatted soy flour/SPC, sedangkan meat analogues pada kadar air tinggi (50–70%) memakai SPC/SPI."
+        },
+        {
+            q: "19. [Ekstrusi] Keunggulan utama Twin-Screw Extruder dibandingkan Single-Screw Extruder antara lain...",
+            opts: [
+                "Hanya bisa memproses bahan kering dengan kadar lemak 0%",
+                "Mampu menangani bahan kental/berminyak hingga 25% lemak, rentang ukuran partikel luas, dan bersifat self-wiping (mudah dibersihkan)",
+                "Tidak dapat digunakan untuk kadar air tinggi maupun serat tinggi",
+                "Struktur mesinnya lebih sederhana dan tidak memiliki variasi konfigurasi ulir"
+            ],
+            ans: 1,
+            exp: "Twin-screw extruder sangat fleksibel: bisa menangani bahan lengket/berminyak hingga 25% lemak, kadar air & serat tinggi, partikel bubuk hingga biji, dan self-wiping."
+        },
+        {
+            q: "20. [Ekstrusi] Apa efek utama proses extrusion cooking terhadap zat antigizi (Anti-Nutritional Factors / ANFs) dan serat pangan?",
+            opts: [
+                "Meningkatkan kadar inhibitor tripsin dan mengubah serat larut menjadi tidak larut",
+                "Menurunkan ANFs (tanin, fitat, inhibitor tripsin) dan menggeser serat tidak larut (insoluble) menjadi serat larut (soluble)",
+                "Menghancurkan seluruh mineral karena mineral tidak tahan panas",
+                "Meningkatkan kadar mikotoksin secara signifikan"
+            ],
+            ans: 1,
+            exp: "Panas dan shear pada ekstrusi efektif menghancurkan ANFs (fitat, tanin, oksalat, inhibitor tripsin) serta memecah ikatan serat sehingga serat tidak larut berubah menjadi serat larut."
+        },
+        {
+            q: "21. [Ekstrusi] Produk snack yang keluar dari die dalam bentuk padat (half products), berkadar air rendah, tahan lama, lalu baru mengembang saat digoreng/dipanaskan belakangan disebut...",
+            opts: [
+                "First-generation snacks",
+                "Second-generation snacks",
+                "Third-generation snacks",
+                "Cold-formed pasta"
+            ],
+            ans: 2,
+            exp: "Third-generation snacks ('half products') keluar dalam bentuk padat/densitas tinggi, awet lama, dan baru mengembang (expanded) saat digoreng atau dipanaskan kemudian."
+        },
+        {
+            q: "22. [Ekstrusi] Inovasi ekstrusi yang menyuntikkan fluida superkritis sebagai blowing agent pada suhu di bawah 100 °C untuk menghasilkan permukaan halus dan menjaga vitamin/antioksidan adalah...",
+            opts: [
+                "Piston extrusion",
+                "Supercritical CO2 (SC-CO2) extrusion",
+                "Pellet-to-flakes extrusion",
+                "Oil expelling extrusion"
+            ],
+            ans: 1,
+            exp: "Supercritical CO2 (SC-CO2) extrusion bekerja di bawah 100 °C setelah cooling zone menggunakan CO2 sebagai blowing agent, menghasilkan tekstur halus, minim browning, dan retensi gizi/antioksidan lebih baik."
+        }
+    ];
+
+    let score = 0;
+    let answered = new Set();
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '';
+        quizData.forEach((item, qIdx) => {
+            const div = document.createElement('div');
+            div.className = 'quiz-item';
+            let optsHtml = item.opts.map((opt, oIdx) => 
+                `<button class="opt-btn" id="q${qIdx}_o${oIdx}" onclick="checkAnswer(${qIdx}, ${oIdx})">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`
+            ).join('');
+
+            div.innerHTML = `
+                <div class="quiz-q">${item.q}</div>
+                <div class="quiz-options">${optsHtml}</div>
+                <div class="explanation" id="exp_${qIdx}">💡 <strong>Pembahasan:</strong> ${item.exp}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function checkAnswer(qIdx, oIdx) {
+        if (answered.has(qIdx)) return;
+        answered.add(qIdx);
+
+        const correctIdx = quizData[qIdx].ans;
+        const buttons = document.querySelectorAll(`[id^="q${qIdx}_o"]`);
+        buttons.forEach(b => b.disabled = true);
+
+        if (oIdx === correctIdx) {
+            document.getElementById(`q${qIdx}_o${oIdx}`).classList.add('correct');
+            score++;
+        } else {
+            document.getElementById(`q${qIdx}_o${oIdx}`).classList.add('wrong');
+            document.getElementById(`q${qIdx}_o${correctIdx}`).classList.add('correct');
+        }
+
+        document.getElementById(`exp_${qIdx}`).style.display = 'block';
+        document.getElementById('score-display').innerText = `Skor: ${score} / ${quizData.length}`;
+    }
+
+    function resetQuiz() {
+        score = 0;
+        answered.clear();
+        document.getElementById('score-display').innerText = `Skor: 0 / ${quizData.length}`;
+        renderQuiz();
+    }
+
+    renderCard();
+    renderQuiz();
+</script>
+
+</body>
+</html>

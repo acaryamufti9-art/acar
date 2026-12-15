@@ -1000,6 +1000,28 @@
                         <span>Latihan Soal & Kuis UAS</span>
                     </h3>
                 </div>
+
+                <!-- Modul Lengkap Belajar UAS TPP 1 (Lazy-Load, Buka-Tutup) -->
+                <article id="tpp1-module-card" class="theme-card rounded-3xl p-4 sm:p-5 transition-all" style="border-color: var(--accent);">
+                    <div class="flex items-start justify-between gap-3">
+                        <div onclick="toggleTpp1Module()" class="min-w-0 flex-1 cursor-pointer select-none group">
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-btn-primary">📚 Modul Lengkap</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">TPP 1 • UNTIRTA</span>
+                                <span class="text-xs font-semibold text-muted">4 Bab • Kalkulator GAB • 18 Flashcard • 22 Soal</span>
+                            </div>
+                            <h4 class="text-base sm:text-lg font-black tracking-tight group-hover:underline">Paket Lengkap Belajar UAS — TPP 1</h4>
+                            <p id="tpp1-toggle-hint" class="text-[11px] font-bold text-muted mt-1 flex items-center gap-1">
+                                <span>Klik judul untuk buka materi, flashcard &amp; soal ▾</span>
+                            </p>
+                        </div>
+                        <a href="./belajar_uas_tpp1.html" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-extrabold shrink-0 hover:opacity-90" title="Buka di tab baru layar penuh">
+                            Layar Penuh ↗
+                        </a>
+                    </div>
+                    <div id="tpp1-module-body" class="hidden pt-3 mt-3 border-t" style="border-color: var(--border-color);"></div>
+                </article>
+
                 <div id="study-quizzes-list" class="space-y-4"></div>
             </div>
 
@@ -3402,6 +3424,23 @@
 
         const hiddenSummaryQuizIds = new Set();
         const expandedQuizIds = new Set();
+
+        window.toggleTpp1Module = function() {
+            const body = document.getElementById('tpp1-module-body');
+            const hint = document.getElementById('tpp1-toggle-hint');
+            if (!body) return;
+            const willOpen = body.classList.contains('hidden');
+            if (willOpen) {
+                if (!body.querySelector('iframe')) {
+                    body.innerHTML = `<iframe src="./belajar_uas_tpp1.html" title="Paket Lengkap Belajar UAS TPP 1" loading="lazy" class="w-full rounded-2xl border" style="height: 78vh; min-height: 540px; border-color: var(--border-color); background-color: #fff5f7;"></iframe>`;
+                }
+                body.classList.remove('hidden');
+                if (hint) hint.innerHTML = '<span>Klik judul untuk tutup ▴</span>';
+            } else {
+                body.classList.add('hidden');
+                if (hint) hint.innerHTML = '<span>Klik judul untuk buka materi, flashcard &amp; soal ▾</span>';
+            }
+        };
 
         window.toggleQuizExpand = function(quizId) {
             if (expandedQuizIds.has(quizId)) expandedQuizIds.delete(quizId);
