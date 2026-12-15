@@ -401,6 +401,11 @@
 
             <!-- Controls -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="btn-owner-notifs" onclick="openOwnerNotifModal()" class="owner-only relative p-2.5 rounded-xl theme-btn-secondary flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Notifikasi komentar & respon Bunga (khusus pemilik)">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="owner-notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm">0</span>
+                </button>
+
                 <button id="btn-owner-auth" onclick="handleOwnerAuthClick()" class="owner-only p-2.5 rounded-xl theme-btn-secondary flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Login Google Pemilik (acaryamufti9@gmail.com) agar bisa menyimpan cerita, video & pengaturan">
                     <i id="owner-auth-icon" data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
                     <span id="owner-auth-label" class="hidden sm:inline">Login Pemilik</span>
@@ -1149,6 +1154,45 @@
         </div>
     </div>
 
+    <!-- =========================================
+         MODAL NOTIFIKASI PEMILIK (KHUSUS PEMILIK)
+    ========================================= -->
+    <div id="owner-notif-modal" class="owner-only hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this)closeOwnerNotifModal()">
+        <div class="theme-card rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-black flex items-center gap-2">
+                        <span>🔔 Notifikasi dari Bunga</span>
+                    </h3>
+                    <p class="text-[11px] text-muted mt-0.5">Khusus Mode Pemilik — komentar, reaksi &amp; respon baru</p>
+                </div>
+                <button type="button" onclick="closeOwnerNotifModal()" class="w-8 h-8 rounded-xl theme-btn-secondary flex items-center justify-center text-sm font-black cursor-pointer shrink-0">×</button>
+            </div>
+
+            <div class="theme-subtle rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                    <p class="font-extrabold">Notifikasi Browser / Desktop</p>
+                    <p id="owner-browser-notif-status" class="text-[11px] text-muted">Belum aktif</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-owner-notif-sound" type="button" onclick="toggleOwnerNotifSound()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold cursor-pointer" title="Nyalakan/matikan suara lonceng notifikasi">🔊 Suara</button>
+                    <button id="btn-owner-browser-notif" type="button" onclick="requestOwnerBrowserNotifPermission()" class="px-3 py-1.5 rounded-xl theme-btn-primary text-[11px] font-extrabold cursor-pointer">Aktifkan</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span id="owner-notif-summary" class="font-bold text-muted">0 belum dibaca</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="markAllOwnerNotifsRead()" class="font-bold hover:underline cursor-pointer" style="color: var(--accent);">Tandai semua dibaca</button>
+                    <span class="text-muted">•</span>
+                    <button type="button" onclick="clearOwnerNotifs()" class="font-bold text-muted hover:text-rose-500 cursor-pointer">Hapus riwayat</button>
+                </div>
+            </div>
+
+            <div id="owner-notif-list" class="overflow-y-auto space-y-2 pr-1 flex-1 min-h-[120px]"></div>
+        </div>
+    </div>
+
     <!-- TOAST NOTIFICATION -->
     <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
 
@@ -1392,7 +1436,10 @@
             studyQuizzes: 'jurnal_bunga_study_quizzes_v1',
             studyResults: 'jurnal_bunga_study_results_v1',
             wishlistItems: 'jurnal_bunga_wishlist_v1',
-            pomodoro: 'jurnal_bunga_pomodoro_v1'
+            pomodoro: 'jurnal_bunga_pomodoro_v1',
+            ownerNotifs: 'jurnal_bunga_owner_notifs_v1',
+            ownerNotifSnapshot: 'jurnal_bunga_owner_notif_snap_v1',
+            ownerNotifSound: 'jurnal_bunga_owner_notif_sound_v1'
         };
 
         function loadLocal(key, fallback) {
@@ -1412,6 +1459,362 @@
         const urlParams = new URLSearchParams(window.location.search);
         let isBungaMode = urlParams.get('mode') === 'bunga' || urlParams.get('mode') === 'view';
         const openedInBungaMode = isBungaMode;
+
+        // =========================================
+        // 2B. NOTIFIKASI KHUSUS PEMILIK (KOMENTAR, REAKSI & SAPAAN BUNGA)
+        // =========================================
+        const BASE_DOC_TITLE = 'Jurnal Harian untuk Bunga 🌸';
+        let ownerNotifs = loadLocal(STORAGE_KEYS.ownerNotifs, []);
+        if (!Array.isArray(ownerNotifs)) ownerNotifs = [];
+        let ownerNotifSnapshot = loadLocal(STORAGE_KEYS.ownerNotifSnapshot, null);
+        let ownerNotifSoundEnabled = loadLocal(STORAGE_KEYS.ownerNotifSound, true) !== false;
+
+        function shouldAllowOwnerBgPoll() {
+            return !isBungaMode && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+        }
+
+        function playOwnerNotifChime() {
+            if (!ownerNotifSoundEnabled || isBungaMode) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [587.33, 880].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.12 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.26);
+                });
+                setTimeout(() => ctx.close().catch(() => {}), 700);
+            } catch {}
+        }
+
+        function buildOwnerNotifSnapshot(stList, vidList, rxList) {
+            const commentIds = [];
+            const reactionIds = [];
+            const itemReactions = [];
+            (Array.isArray(stList) ? stList : []).forEach((s) => {
+                if (!s || !s.id) return;
+                (Array.isArray(s.comments) ? s.comments : []).forEach((c) => {
+                    if (c && c.id) commentIds.push(`${s.id}::${c.id}`);
+                });
+                if (s.reactions && typeof s.reactions === 'object') {
+                    Object.entries(s.reactions).forEach(([em, users]) => {
+                        if (Array.isArray(users) && users.includes('Bunga 🌸')) {
+                            itemReactions.push(`story::${s.id}::${em}`);
+                        }
+                    });
+                }
+                (Array.isArray(s.media) ? s.media : []).forEach((m, mIdx) => {
+                    if (m && m.reactions && typeof m.reactions === 'object') {
+                        Object.entries(m.reactions).forEach(([em, users]) => {
+                            if (Array.isArray(users) && users.includes('Bunga 🌸')) {
+                                itemReactions.push(`media::${s.id}::${mIdx}::${em}`);
+                            }
+                        });
+                    }
+                });
+            });
+            (Array.isArray(vidList) ? vidList : []).forEach((v) => {
+                if (!v || !v.id || !v.reactions || typeof v.reactions !== 'object') return;
+                Object.entries(v.reactions).forEach(([em, users]) => {
+                    if (Array.isArray(users) && users.includes('Bunga 🌸')) {
+                        itemReactions.push(`video::${v.id}::${em}`);
+                    }
+                });
+            });
+            (Array.isArray(rxList) ? rxList : []).forEach((r) => {
+                if (!r) return;
+                const key = r.id || (r.ts ? String(r.ts) : '');
+                if (key) reactionIds.push(key);
+            });
+            return { commentIds, reactionIds, itemReactions };
+        }
+
+        function detectOwnerNotifications(remoteStories, remoteVideos, remoteReactions) {
+            if (isBungaMode) return;
+            const nextSnap = buildOwnerNotifSnapshot(remoteStories, remoteVideos, remoteReactions);
+            if (!ownerNotifSnapshot || typeof ownerNotifSnapshot !== 'object') {
+                ownerNotifSnapshot = nextSnap;
+                saveLocal(STORAGE_KEYS.ownerNotifSnapshot, ownerNotifSnapshot);
+                updateOwnerNotifUI();
+                return;
+            }
+
+            const prevComments = new Set(Array.isArray(ownerNotifSnapshot.commentIds) ? ownerNotifSnapshot.commentIds : []);
+            const prevReactions = new Set(Array.isArray(ownerNotifSnapshot.reactionIds) ? ownerNotifSnapshot.reactionIds : []);
+            const prevItemRx = new Set(Array.isArray(ownerNotifSnapshot.itemReactions) ? ownerNotifSnapshot.itemReactions : []);
+            const newNotifs = [];
+            const nowTs = Date.now();
+
+            // 1. Komentar & reaksi baru di cerita / foto
+            (Array.isArray(remoteStories) ? remoteStories : []).forEach((s) => {
+                if (!s || !s.id) return;
+                const title = s.title || 'Cerita';
+                (Array.isArray(s.comments) ? s.comments : []).forEach((c) => {
+                    if (!c || !c.id) return;
+                    const key = `${s.id}::${c.id}`;
+                    if (!prevComments.has(key) && (c.author || '').trim().toLowerCase() !== 'aku') {
+                        newNotifs.push({
+                            id: 'n-c-' + key + '-' + nowTs,
+                            type: 'comment',
+                            icon: '💬',
+                            title: `${c.author || 'Bunga 🌸'} berkomentar`,
+                            body: `Di "${title}": ${c.text || ''}`,
+                            targetTab: 'stories',
+                            ts: nowTs,
+                            read: false
+                        });
+                    }
+                });
+                if (s.reactions && typeof s.reactions === 'object') {
+                    Object.entries(s.reactions).forEach(([em, users]) => {
+                        const key = `story::${s.id}::${em}`;
+                        if (Array.isArray(users) && users.includes('Bunga 🌸') && !prevItemRx.has(key)) {
+                            newNotifs.push({
+                                id: 'n-sr-' + key + '-' + nowTs,
+                                type: 'reaction',
+                                icon: em,
+                                title: `Bunga 🌸 bereaksi ${em}`,
+                                body: `Pada cerita "${title}"`,
+                                targetTab: 'stories',
+                                ts: nowTs,
+                                read: false
+                            });
+                        }
+                    });
+                }
+                (Array.isArray(s.media) ? s.media : []).forEach((m, mIdx) => {
+                    if (m && m.reactions && typeof m.reactions === 'object') {
+                        Object.entries(m.reactions).forEach(([em, users]) => {
+                            const key = `media::${s.id}::${mIdx}::${em}`;
+                            if (Array.isArray(users) && users.includes('Bunga 🌸') && !prevItemRx.has(key)) {
+                                newNotifs.push({
+                                    id: 'n-mr-' + key + '-' + nowTs,
+                                    type: 'reaction',
+                                    icon: em,
+                                    title: `Bunga 🌸 bereaksi ${em} di foto`,
+                                    body: `Pada cerita "${title}"`,
+                                    targetTab: 'stories',
+                                    ts: nowTs,
+                                    read: false
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // 2. Reaksi baru di video
+            (Array.isArray(remoteVideos) ? remoteVideos : []).forEach((v) => {
+                if (!v || !v.id || !v.reactions || typeof v.reactions !== 'object') return;
+                const title = v.title || 'Video';
+                Object.entries(v.reactions).forEach(([em, users]) => {
+                    const key = `video::${v.id}::${em}`;
+                    if (Array.isArray(users) && users.includes('Bunga 🌸') && !prevItemRx.has(key)) {
+                        newNotifs.push({
+                            id: 'n-vr-' + key + '-' + nowTs,
+                            type: 'reaction',
+                            icon: em,
+                            title: `Bunga 🌸 bereaksi ${em} di video`,
+                            body: `"${title}"`,
+                            targetTab: 'videos',
+                            ts: nowTs,
+                            read: false
+                        });
+                    }
+                });
+            });
+
+            // 3. Sapaan / respon baru dari Bunga
+            (Array.isArray(remoteReactions) ? remoteReactions : []).forEach((r) => {
+                if (!r) return;
+                const key = r.id || (r.ts ? String(r.ts) : '');
+                if (!key || prevReactions.has(key)) return;
+                if ((r.sender || '').trim().toLowerCase() !== 'aku') {
+                    newNotifs.push({
+                        id: 'n-rx-' + key + '-' + nowTs,
+                        type: 'response',
+                        icon: r.emoji || '💌',
+                        title: `${r.sender || 'Bunga 🌸'} mengirim respon`,
+                        body: r.text || '',
+                        targetTab: 'sapaan',
+                        ts: r.ts || nowTs,
+                        read: false
+                    });
+                }
+            });
+
+            ownerNotifSnapshot = nextSnap;
+            saveLocal(STORAGE_KEYS.ownerNotifSnapshot, ownerNotifSnapshot);
+
+            if (newNotifs.length > 0) {
+                ownerNotifs = [...newNotifs, ...ownerNotifs].slice(0, 50);
+                saveLocal(STORAGE_KEYS.ownerNotifs, ownerNotifs);
+                updateOwnerNotifUI();
+                playOwnerNotifChime();
+                const first = newNotifs[0];
+                const extra = newNotifs.length > 1 ? ` (+${newNotifs.length - 1} lainnya)` : '';
+                showToast(`🔔 ${first.title}: ${first.body.slice(0, 60)}${extra}`);
+                if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                    try {
+                        const n = new Notification(`${first.icon} ${first.title}`, {
+                            body: `${first.body}${extra}`,
+                            tag: 'jurnal-bunga-owner-notif'
+                        });
+                        n.onclick = () => {
+                            window.focus();
+                            openOwnerNotifModal();
+                        };
+                    } catch {}
+                }
+            }
+        }
+
+        function updateOwnerNotifUI() {
+            const badge = document.getElementById('owner-notif-badge');
+            const summary = document.getElementById('owner-notif-summary');
+            const listEl = document.getElementById('owner-notif-list');
+            const statusEl = document.getElementById('owner-browser-notif-status');
+            const btnBrowser = document.getElementById('btn-owner-browser-notif');
+            const btnSound = document.getElementById('btn-owner-notif-sound');
+
+            const unreadCount = isBungaMode ? 0 : ownerNotifs.filter(n => !n.read).length;
+            document.title = unreadCount > 0 ? `(${unreadCount}) ${BASE_DOC_TITLE}` : BASE_DOC_TITLE;
+
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            if (summary) {
+                summary.textContent = unreadCount > 0 ? `${unreadCount} belum dibaca` : 'Semua sudah dibaca ✓';
+            }
+            if (btnSound) {
+                btnSound.textContent = ownerNotifSoundEnabled ? '🔊 Suara' : '🔇 Bisu';
+            }
+            if (statusEl && btnBrowser) {
+                if (typeof Notification === 'undefined') {
+                    statusEl.textContent = 'Browser ini belum mendukung notifikasi desktop';
+                    btnBrowser.classList.add('hidden');
+                } else if (Notification.permission === 'granted') {
+                    statusEl.textContent = 'Aktif ✓ (muncul walau tab di background)';
+                    btnBrowser.textContent = 'Tes Notif';
+                } else if (Notification.permission === 'denied') {
+                    statusEl.textContent = 'Diblokir — aktifkan izin notifikasi di pengaturan browser';
+                    btnBrowser.textContent = 'Diblokir';
+                } else {
+                    statusEl.textContent = 'Belum aktif — klik untuk dapat notif di Mac/HP';
+                    btnBrowser.textContent = 'Aktifkan';
+                }
+            }
+            if (listEl) {
+                if (!ownerNotifs.length) {
+                    listEl.innerHTML = '<div class="text-center py-8 text-xs text-muted">Belum ada notifikasi baru dari Bunga 🌸</div>';
+                } else {
+                    listEl.innerHTML = ownerNotifs.map((item) => `
+                        <button type="button" onclick="handleOwnerNotifClick('${escapeHtml(item.id)}')" class="w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-2.5 ${item.read ? 'theme-subtle opacity-75' : 'theme-card shadow-sm'}" style="border-color: ${item.read ? 'var(--border-color)' : 'var(--accent)'};">
+                            <span class="text-lg leading-none mt-0.5 shrink-0">${escapeHtml(item.icon || '🔔')}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-extrabold truncate">${escapeHtml(item.title)}</p>
+                                    ${item.read ? '' : '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>'}
+                                </div>
+                                ${item.body ? `<p class="text-[11px] text-muted break-words mt-0.5">${escapeHtml(item.body)}</p>` : ''}
+                                <p class="text-[10px] text-muted mt-1">${escapeHtml(formatVisitTimestamp(item.ts))}</p>
+                            </div>
+                        </button>
+                    `).join('');
+                }
+            }
+        }
+
+        window.openOwnerNotifModal = function() {
+            if (isBungaMode) return;
+            updateOwnerNotifUI();
+            document.getElementById('owner-notif-modal')?.classList.remove('hidden');
+        };
+
+        window.closeOwnerNotifModal = function() {
+            document.getElementById('owner-notif-modal')?.classList.add('hidden');
+        };
+
+        window.handleOwnerNotifClick = function(notifId) {
+            const target = ownerNotifs.find(n => n.id === notifId);
+            if (target) {
+                target.read = true;
+                saveLocal(STORAGE_KEYS.ownerNotifs, ownerNotifs);
+                updateOwnerNotifUI();
+                closeOwnerNotifModal();
+                if (target.targetTab === 'videos' && typeof switchTab === 'function') {
+                    switchTab('videos');
+                } else if (target.targetTab === 'stories' && typeof switchTab === 'function') {
+                    switchTab('stories');
+                } else if (target.targetTab === 'sapaan') {
+                    document.getElementById('bunga-reaction-history')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        };
+
+        window.markAllOwnerNotifsRead = function() {
+            ownerNotifs = ownerNotifs.map(n => ({ ...n, read: true }));
+            saveLocal(STORAGE_KEYS.ownerNotifs, ownerNotifs);
+            updateOwnerNotifUI();
+            showToast('Semua notifikasi ditandai sudah dibaca ✓');
+        };
+
+        window.clearOwnerNotifs = function() {
+            ownerNotifs = [];
+            saveLocal(STORAGE_KEYS.ownerNotifs, ownerNotifs);
+            updateOwnerNotifUI();
+            showToast('Riwayat notifikasi dibersihkan.');
+        };
+
+        window.toggleOwnerNotifSound = function() {
+            ownerNotifSoundEnabled = !ownerNotifSoundEnabled;
+            saveLocal(STORAGE_KEYS.ownerNotifSound, ownerNotifSoundEnabled);
+            updateOwnerNotifUI();
+            if (ownerNotifSoundEnabled) playOwnerNotifChime();
+        };
+
+        window.requestOwnerBrowserNotifPermission = async function() {
+            if (typeof Notification === 'undefined') {
+                showToast('Browser ini tidak mendukung notifikasi desktop.');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                try {
+                    new Notification('🌸 Tes Notifikasi Berhasil!', {
+                        body: 'Kalau Bunga komen atau kasih respon, notifnya bakal muncul kayak gini.'
+                    });
+                    playOwnerNotifChime();
+                } catch {}
+                return;
+            }
+            if (Notification.permission === 'denied') {
+                showToast('Izin notifikasi diblokir. Aktifkan di ikon gembok/pengaturan browser ya.');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            updateOwnerNotifUI();
+            if (perm === 'granted') {
+                showToast('Notifikasi browser aktif! 🔔');
+                playOwnerNotifChime();
+            } else {
+                showToast('Izin notifikasi belum diaktifkan.');
+            }
+        };
 
         let stories = loadLocal(STORAGE_KEYS.stories, []);
         let videos = loadLocal(STORAGE_KEYS.videos, []);
@@ -1523,7 +1926,7 @@
 
         async function syncFromFirebase(isInitial = false) {
             if (pendingCloudSaves > 0) return false;
-            if (!isInitial && document.hidden) return false;
+            if (!isInitial && document.hidden && !shouldAllowOwnerBgPoll()) return false;
             try {
                 if (!isInitial && lastRemoteUpdatedAt !== null) {
                     const tsRes = await firebaseFetch(`${RTDB_BASE_URL}/updatedAt.json`, { cache: 'no-store' });
@@ -1701,6 +2104,11 @@
                             saveLocal(STORAGE_KEYS.wishlistItems, wishlistItems);
                             renderWishlist();
                         }
+                    }
+
+                    // 9. Deteksi Notifikasi Baru untuk Pemilik (komentar, reaksi & sapaan Bunga)
+                    if (!isBungaMode) {
+                        detectOwnerNotifications(remoteStories, remoteVideos, remoteReactions);
                     }
                 } else if (isInitial && isOwnerAuthenticated()) {
                     await saveToFirebase({
@@ -2025,11 +2433,13 @@
                 document.body.classList.add('mode-bunga');
                 label.textContent = 'Mode Bunga 🌸';
                 icon.setAttribute('data-lucide', 'lock');
+                closeOwnerNotifModal();
             } else {
                 document.body.classList.remove('mode-bunga');
                 label.textContent = 'Mode Pemilik';
                 icon.setAttribute('data-lucide', 'unlock');
             }
+            updateOwnerNotifUI();
             lucide.createIcons();
             renderStories();
             renderVideos();
@@ -4319,6 +4729,7 @@
             renderWishlist();
             updatePetCounterBadge();
             updateOwnerAuthUI();
+            updateOwnerNotifUI();
             lucide.createIcons();
 
             // Autentikasi Firebase (Anonim untuk Bunga / Google untuk Pemilik) lalu sinkronisasi awal
@@ -4341,7 +4752,7 @@
                 }
             });
             setInterval(() => {
-                if (document.hidden) return;
+                if (document.hidden && !shouldAllowOwnerBgPoll()) return;
                 syncFromFirebase(false).then((syncedOk) => {
                     if (openedInBungaMode && syncedOk && !hasRecordedCurrentVisit) {
                         recordBungaVisit();
