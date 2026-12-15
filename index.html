@@ -2066,6 +2066,46 @@
             label.textContent = text;
         }
 
+        function getLocalDateKey(ts = Date.now()) {
+            const d = new Date(ts);
+            if (isNaN(d)) return '';
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function normalizeDailyBungaVisits(raw) {
+            const todayKey = getLocalDateKey();
+            const empty = { count: 0, lastSeen: null, lastActiveAt: null, history: [] };
+            if (!raw || typeof raw !== 'object') return empty;
+            const rawHist = normalizeRemoteList(raw.history);
+            const todayHist = rawHist.filter(item => item && item.ts && getLocalDateKey(item.ts) === todayKey).slice(0, 15);
+            const lastSeenToday = raw.lastSeen && getLocalDateKey(raw.lastSeen) === todayKey ? raw.lastSeen : null;
+            const lastActiveToday = raw.lastActiveAt && getLocalDateKey(raw.lastActiveAt) === todayKey ? raw.lastActiveAt : null;
+            if (!lastSeenToday && todayHist.length === 0) return empty;
+            const rawCount = Number(raw.count) || 0;
+            return {
+                count: Math.max(rawCount, todayHist.length),
+                lastSeen: lastSeenToday || (todayHist[0] ? todayHist[0].ts : null),
+                lastActiveAt: lastActiveToday || lastSeenToday || (todayHist[0] ? todayHist[0].ts : null),
+                history: todayHist
+            };
+        }
+
+        function normalizeDailyOwnerVisits(raw) {
+            const todayKey = getLocalDateKey();
+            const empty = { count: 0, lastSeen: null, history: [] };
+            if (!raw || typeof raw !== 'object') return empty;
+            const rawHist = normalizeRemoteList(raw.history);
+            const todayHist = rawHist.filter(item => item && item.ts && getLocalDateKey(item.ts) === todayKey).slice(0, 15);
+            const lastSeenToday = raw.lastSeen && getLocalDateKey(raw.lastSeen) === todayKey ? raw.lastSeen : null;
+            if (!lastSeenToday && todayHist.length === 0) return empty;
+            const rawCount = Number(raw.count) || 0;
+            return {
+                count: Math.max(rawCount, todayHist.length),
+                lastSeen: lastSeenToday || (todayHist[0] ? todayHist[0].ts : null),
+                history: todayHist
+            };
+        }
+
         async function syncBungaVisitsOnly(force = false) {
             if (pendingCloudSaves > 0 || (!force && document.hidden)) return;
             try {
@@ -2073,12 +2113,7 @@
                 if (!res.ok) return;
                 const remoteVisits = await res.json();
                 if (remoteVisits && typeof remoteVisits === 'object') {
-                    bungaVisits = {
-                        count: Number(remoteVisits.count) || 0,
-                        lastSeen: remoteVisits.lastSeen || null,
-                        lastActiveAt: remoteVisits.lastActiveAt || null,
-                        history: normalizeRemoteList(remoteVisits.history).slice(0, 15)
-                    };
+                    bungaVisits = normalizeDailyBungaVisits(remoteVisits);
                     saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
                     renderBungaVisitPanel();
                 }
@@ -2092,11 +2127,7 @@
                 if (!res.ok) return;
                 const remoteOwnerVisits = await res.json();
                 if (remoteOwnerVisits && typeof remoteOwnerVisits === 'object') {
-                    ownerVisits = {
-                        count: Number(remoteOwnerVisits.count) || 0,
-                        lastSeen: remoteOwnerVisits.lastSeen || null,
-                        history: normalizeRemoteList(remoteOwnerVisits.history).slice(0, 15)
-                    };
+                    ownerVisits = normalizeDailyOwnerVisits(remoteOwnerVisits);
                     saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
                     renderOwnerVisitPanel();
                 }
@@ -2280,23 +2311,19 @@
                                 mergedHist.unshift(localEntry);
                             }
                         }
-                        bungaVisits = {
+                        bungaVisits = normalizeDailyBungaVisits({
                             count: Number(data.bungaVisits.count) || 0,
                             lastSeen: data.bungaVisits.lastSeen || null,
                             lastActiveAt: Math.max(Number(data.bungaVisits.lastActiveAt) || 0, openedInBungaMode && currentVisitTs ? (visitLastTickMs || 0) : 0) || null,
                             history: mergedHist.slice(0, 15)
-                        };
+                        });
                         saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
                         renderBungaVisitPanel();
                     }
 
                     // 5B. Riwayat Kunjungan Pemilik
                     if (data.ownerVisits && typeof data.ownerVisits === 'object') {
-                        ownerVisits = {
-                            count: Number(data.ownerVisits.count) || 0,
-                            lastSeen: data.ownerVisits.lastSeen || null,
-                            history: normalizeRemoteList(data.ownerVisits.history).slice(0, 15)
-                        };
+                        ownerVisits = normalizeDailyOwnerVisits(data.ownerVisits);
                         saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
                         renderOwnerVisitPanel();
                     }
@@ -2474,6 +2501,7 @@
             const historyBox = document.getElementById('visit-history-box');
             if (!dot || !headline || !sub || !historyBox) return;
 
+            bungaVisits = normalizeDailyBungaVisits(bungaVisits);
             const count = Number(bungaVisits?.count) || 0;
             const lastSeen = bungaVisits?.lastSeen || null;
             const lastActiveAt = bungaVisits?.lastActiveAt || lastSeen;
@@ -2482,9 +2510,9 @@
             if (count === 0) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
                 dot.style.backgroundColor = '';
-                headline.textContent = 'Belum pernah dibuka lewat link Bunga';
-                sub.textContent = 'Otomatis tercatat setiap kali link Mode Bunga (?mode=bunga) dibuka';
-                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan.</p>';
+                headline.textContent = 'Hari ini belum dibuka lewat link Bunga';
+                sub.textContent = 'Otomatis tercatat & reset tiap ganti hari (link ?mode=bunga)';
+                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan hari ini.</p>';
                 return;
             }
 
@@ -2494,13 +2522,13 @@
             if (isActiveNow) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
                 dot.style.backgroundColor = '';
-                headline.textContent = `🟢 Sedang dibuka Bunga sekarang • Total ${count}× dibuka`;
+                headline.textContent = `🟢 Sedang dibuka Bunga sekarang • Hari ini ${count}× dibuka`;
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
                 dot.style.backgroundColor = 'var(--accent)';
-                headline.textContent = `🌸 Sudah dibuka ${count}× oleh Bunga`;
+                headline.textContent = `🌸 Hari ini dibuka ${count}× oleh Bunga`;
             }
-            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}${latestDur}`;
+            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}${latestDur} • Reset tiap ganti hari`;
 
             historyBox.innerHTML = list.length ? list.map((item, idx) => `
                 <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
@@ -2532,24 +2560,25 @@
             const historyBox = document.getElementById('owner-visit-history-box');
             if (!headline || !sub || !historyBox) return;
 
+            ownerVisits = normalizeDailyOwnerVisits(ownerVisits);
             const count = Number(ownerVisits?.count) || 0;
             const lastSeen = ownerVisits?.lastSeen || null;
             if (count === 0) {
-                headline.textContent = '👤 Kamu belum tercatat membuka link ini';
-                sub.textContent = 'Otomatis tercatat setiap kali link utama (Mode Pemilik) dibuka';
-                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik.</p>';
+                headline.textContent = '👤 Hari ini kamu belum tercatat membuka link ini';
+                sub.textContent = 'Otomatis tercatat & reset tiap ganti hari (Mode Pemilik)';
+                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik hari ini.</p>';
                 return;
             }
 
-            headline.textContent = `👤 Kamu sudah buka link ini ${count}×`;
-            sub.textContent = `Terakhir kamu buka: ${formatVisitTimestamp(lastSeen)}`;
+            headline.textContent = `👤 Hari ini kamu buka link ini ${count}×`;
+            sub.textContent = `Terakhir kamu buka: ${formatVisitTimestamp(lastSeen)} • Reset tiap ganti hari`;
             const list = Array.isArray(ownerVisits.history) ? ownerVisits.history.slice(0, 10) : [];
             historyBox.innerHTML = list.length ? list.map((item, idx) => `
                 <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
                     <span class="font-bold">${idx + 1}. ${formatVisitTimestamp(item.ts)}</span>
                     <span class="text-muted font-semibold">Mode Pemilik 🔓</span>
                 </div>
-            `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik.</p>';
+            `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik hari ini.</p>';
         }
 
         window.toggleOwnerVisitHistory = function() {
@@ -2569,6 +2598,7 @@
             if (openedInBungaMode || hasRecordedOwnerVisit) return;
             hasRecordedOwnerVisit = true;
             const now = Date.now();
+            ownerVisits = normalizeDailyOwnerVisits(ownerVisits);
             const prevHistory = Array.isArray(ownerVisits.history) ? ownerVisits.history : [];
             ownerVisits = {
                 count: (Number(ownerVisits.count) || 0) + 1,
@@ -2583,11 +2613,25 @@
         function tickActiveVisitDuration() {
             if (!openedInBungaMode || !currentVisitTs) return;
             const now = Date.now();
+            if (getLocalDateKey(currentVisitTs) !== getLocalDateKey(now)) {
+                currentVisitTs = now;
+                visitActiveSeconds = 0;
+                visitLastTickMs = now;
+                bungaVisits = {
+                    count: 1,
+                    lastSeen: now,
+                    lastActiveAt: now,
+                    history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }]
+                };
+                saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+                return;
+            }
             if (!document.hidden && visitLastTickMs) {
                 const delta = Math.max(0, Math.min(60, (now - visitLastTickMs) / 1000));
                 visitActiveSeconds += delta;
             }
             visitLastTickMs = now;
+            bungaVisits = normalizeDailyBungaVisits(bungaVisits);
             const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
             const idx = hist.findIndex(item => item && item.ts === currentVisitTs);
             if (idx >= 0) {
@@ -2610,6 +2654,7 @@
             currentVisitTs = now;
             visitActiveSeconds = 0;
             visitLastTickMs = now;
+            bungaVisits = normalizeDailyBungaVisits(bungaVisits);
             const prevHistory = Array.isArray(bungaVisits.history) ? bungaVisits.history : [];
             bungaVisits = {
                 count: (Number(bungaVisits.count) || 0) + 1,
