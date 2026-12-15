@@ -16,6 +16,10 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- Firebase Compat SDK (App & Auth) -->
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+
     <style>
         /* =========================================
            1. 6 PALET AUTO-TEMA DINAMIS
@@ -397,6 +401,11 @@
 
             <!-- Controls -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="btn-owner-auth" onclick="handleOwnerAuthClick()" class="owner-only p-2.5 rounded-xl theme-btn-secondary flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Login Google Pemilik (acaryamufti9@gmail.com) agar bisa menyimpan cerita, video & pengaturan">
+                    <i id="owner-auth-icon" data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+                    <span id="owner-auth-label" class="hidden sm:inline">Login Pemilik</span>
+                </button>
+
                 <button onclick="openSettingsModal()" class="owner-only p-2.5 rounded-xl theme-btn-secondary flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="Pengaturan Playlist, GIF Kucing, Tema & PIN">
                     <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Pengaturan</span>
@@ -1121,12 +1130,21 @@
             <div class="text-3xl">🔐</div>
             <div>
                 <h3 class="text-base font-black">Masuk Mode Pemilik</h3>
-                <p class="text-xs text-muted mt-1">Masukkan PIN untuk mengedit jurnal</p>
+                <p class="text-xs text-muted mt-1">Login Google pemilik untuk menyimpan perubahan ke Firebase</p>
+            </div>
+            <button type="button" onclick="signInOwnerWithGoogle()" class="w-full py-2.5 px-4 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>Login Google Pemilik</span>
+            </button>
+            <div class="flex items-center gap-2 text-[10px] text-muted font-bold">
+                <span class="flex-1 h-px" style="background-color: var(--border-color);"></span>
+                <span>atau buka tampilan dengan PIN</span>
+                <span class="flex-1 h-px" style="background-color: var(--border-color);"></span>
             </div>
             <input type="password" id="pin-verify-input" maxlength="8" placeholder="PIN (default: 1234)" class="w-full px-4 py-2.5 rounded-2xl text-center text-sm font-bold tracking-widest theme-input" onkeydown="if(event.key==='Enter')verifyOwnerPin()">
             <div class="flex gap-2">
                 <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl theme-btn-secondary text-xs font-bold cursor-pointer">Batal</button>
-                <button onclick="verifyOwnerPin()" class="flex-1 py-2.5 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Masuk</button>
+                <button onclick="verifyOwnerPin()" class="flex-1 py-2.5 rounded-xl theme-btn-secondary text-xs font-extrabold cursor-pointer">Masuk PIN</button>
             </div>
         </div>
     </div>
@@ -1143,6 +1161,183 @@
         // =========================================
         const RTDB_BASE_URL = "https://bungaa-97d33-default-rtdb.asia-southeast1.firebasedatabase.app/jurnalBunga";
         const RTDB_URL = `${RTDB_BASE_URL}.json`;
+        const FIREBASE_PROJECT_ID = "bungaa-97d33";
+        const FIREBASE_CONFIG = {
+            projectId: FIREBASE_PROJECT_ID,
+            appId: "1:366257729908:web:c9ab61777312d39cb4fc21",
+            databaseURL: RTDB_BASE_URL.replace(/\/jurnalBunga$/, ""),
+            storageBucket: `${FIREBASE_PROJECT_ID}.firebasestorage.app`,
+            apiKey: "AIzaSyAQkkmNmFVc4VloABiW8Cfcb0YvsLg6NAc",
+            authDomain: `${FIREBASE_PROJECT_ID}.firebaseapp.com`,
+            messagingSenderId: "366257729908",
+            measurementId: "G-NGMYK83TSQ"
+        };
+        const OWNER_EMAIL = "acaryamufti9@gmail.com";
+
+        let firebaseAuth = null;
+        let currentFirebaseUser = null;
+        let cachedFirebaseIdToken = null;
+        let firebaseAuthInitPromise = null;
+
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(FIREBASE_CONFIG);
+                }
+                firebaseAuth = firebase.auth();
+                firebaseAuth.onIdTokenChanged(async (user) => {
+                    currentFirebaseUser = user || null;
+                    if (user) {
+                        try {
+                            cachedFirebaseIdToken = await user.getIdToken();
+                        } catch {
+                            cachedFirebaseIdToken = null;
+                        }
+                    } else {
+                        cachedFirebaseIdToken = null;
+                    }
+                    updateOwnerAuthUI();
+                });
+            }
+        } catch (err) {
+            console.warn('Firebase SDK init warning:', err);
+        }
+
+        function isOwnerAuthenticated() {
+            return Boolean(
+                currentFirebaseUser &&
+                !currentFirebaseUser.isAnonymous &&
+                currentFirebaseUser.email &&
+                currentFirebaseUser.email.toLowerCase() === OWNER_EMAIL &&
+                currentFirebaseUser.emailVerified
+            );
+        }
+
+        function updateOwnerAuthUI() {
+            const btn = document.getElementById('btn-owner-auth');
+            const icon = document.getElementById('owner-auth-icon');
+            const label = document.getElementById('owner-auth-label');
+            if (!btn || !icon || !label) return;
+            if (isOwnerAuthenticated()) {
+                label.textContent = 'Pemilik ✓';
+                icon.setAttribute('data-lucide', 'shield-check');
+                icon.classList.remove('text-amber-500');
+                icon.classList.add('text-emerald-500');
+                btn.title = `Login Google aktif: ${currentFirebaseUser.email}`;
+            } else {
+                label.textContent = 'Login Pemilik';
+                icon.setAttribute('data-lucide', 'shield-alert');
+                icon.classList.remove('text-emerald-500');
+                icon.classList.add('text-amber-500');
+                btn.title = `Login Google Pemilik (${OWNER_EMAIL}) agar bisa menyimpan cerita, video & pengaturan`;
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function ensureFirebaseAuth() {
+            if (!firebaseAuth) return Promise.resolve(null);
+            if (currentFirebaseUser && cachedFirebaseIdToken) return Promise.resolve(currentFirebaseUser);
+            if (firebaseAuthInitPromise) return firebaseAuthInitPromise;
+            firebaseAuthInitPromise = new Promise((resolve) => {
+                const unsubscribe = firebaseAuth.onAuthStateChanged(async (user) => {
+                    unsubscribe();
+                    try {
+                        if (!user) {
+                            const cred = await firebaseAuth.signInAnonymously();
+                            user = cred.user;
+                        }
+                        currentFirebaseUser = user;
+                        cachedFirebaseIdToken = user ? await user.getIdToken() : null;
+                        updateOwnerAuthUI();
+                        resolve(user);
+                    } catch (err) {
+                        console.warn('Firebase Auth warning:', err);
+                        resolve(null);
+                    } finally {
+                        firebaseAuthInitPromise = null;
+                    }
+                });
+            });
+            return firebaseAuthInitPromise;
+        }
+
+        async function getAuthIdToken(forceRefresh = false) {
+            if (!firebaseAuth) return null;
+            const user = await ensureFirebaseAuth();
+            if (!user) return null;
+            try {
+                cachedFirebaseIdToken = await user.getIdToken(forceRefresh);
+                return cachedFirebaseIdToken;
+            } catch (err) {
+                console.warn('Firebase getIdToken warning:', err);
+                return cachedFirebaseIdToken;
+            }
+        }
+
+        function withAuthUrl(url, token) {
+            if (!token) return url;
+            const sep = url.includes('?') ? '&' : '?';
+            return `${url}${sep}auth=${encodeURIComponent(token)}`;
+        }
+
+        async function firebaseFetch(url, options = {}) {
+            let token = await getAuthIdToken(false);
+            let res = await fetch(withAuthUrl(url, token), options);
+            if (res.status === 401 && firebaseAuth) {
+                token = await getAuthIdToken(true);
+                if (token) {
+                    res = await fetch(withAuthUrl(url, token), options);
+                }
+            }
+            return res;
+        }
+
+        window.signInOwnerWithGoogle = async function() {
+            if (!firebaseAuth) {
+                showToast('Firebase Auth belum siap. Coba muat ulang halaman.');
+                return;
+            }
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const cred = await firebaseAuth.signInWithPopup(provider);
+                const user = cred.user;
+                if (!user || !user.email || user.email.toLowerCase() !== OWNER_EMAIL || !user.emailVerified) {
+                    await firebaseAuth.signOut();
+                    await firebaseAuth.signInAnonymously().catch(() => {});
+                    showToast('Akun Google tersebut bukan pemilik jurnal ini.');
+                    return;
+                }
+                currentFirebaseUser = user;
+                cachedFirebaseIdToken = await user.getIdToken(true);
+                isBungaMode = false;
+                closePinModal();
+                applyModeUI();
+                updateOwnerAuthUI();
+                showToast('Login Google Pemilik berhasil! 🔓');
+                const syncedOk = await syncFromFirebase(false);
+                if (syncedOk && !hasRecordedOwnerVisit) {
+                    recordOwnerVisit();
+                }
+            } catch (err) {
+                console.warn('Google sign-in error:', err);
+                if (err && err.code === 'auth/popup-closed-by-user') {
+                    showToast('Login Google dibatalkan.');
+                } else if (err && err.code === 'auth/unauthorized-domain') {
+                    showToast('Domain ini belum terdaftar di Firebase Authorized Domains.');
+                } else {
+                    showToast('Gagal login Google. Pastikan provider Google aktif di Firebase Console.');
+                }
+            }
+        };
+
+        window.handleOwnerAuthClick = function() {
+            if (isOwnerAuthenticated()) {
+                showToast(`Sudah login sebagai pemilik (${currentFirebaseUser.email}) ✅`);
+            } else {
+                signInOwnerWithGoogle();
+            }
+        };
 
         const THEME_NAMES = {
             senja: "Senja Akustik",
@@ -1287,7 +1482,7 @@
         async function syncBungaVisitsOnly() {
             if (pendingCloudSaves > 0 || document.hidden) return;
             try {
-                const res = await fetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
+                const res = await firebaseFetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const remoteVisits = await res.json();
                 if (remoteVisits && typeof remoteVisits === 'object') {
@@ -1306,7 +1501,7 @@
         async function syncStudyQuizzesIfChanged() {
             if (pendingCloudSaves > 0 || document.hidden) return;
             try {
-                const shallowRes = await fetch(`${RTDB_BASE_URL}/studyQuizzes.json?shallow=true`, { cache: 'no-store' });
+                const shallowRes = await firebaseFetch(`${RTDB_BASE_URL}/studyQuizzes.json?shallow=true`, { cache: 'no-store' });
                 if (!shallowRes.ok) return;
                 const shallowData = await shallowRes.json();
                 const keys = shallowData && typeof shallowData === 'object' ? Object.keys(shallowData).sort() : [];
@@ -1314,7 +1509,7 @@
                 if (shallowHash === lastRemoteQuizShallowHash) return;
 
                 lastRemoteQuizShallowHash = shallowHash;
-                const qRes = await fetch(`${RTDB_BASE_URL}/studyQuizzes.json`, { cache: 'no-store' });
+                const qRes = await firebaseFetch(`${RTDB_BASE_URL}/studyQuizzes.json`, { cache: 'no-store' });
                 if (!qRes.ok) return;
                 const qData = await qRes.json();
                 const remoteQuizzes = normalizeRemoteList(qData);
@@ -1331,7 +1526,7 @@
             if (!isInitial && document.hidden) return false;
             try {
                 if (!isInitial && lastRemoteUpdatedAt !== null) {
-                    const tsRes = await fetch(`${RTDB_BASE_URL}/updatedAt.json`, { cache: 'no-store' });
+                    const tsRes = await firebaseFetch(`${RTDB_BASE_URL}/updatedAt.json`, { cache: 'no-store' });
                     if (!tsRes.ok) throw new Error('HTTP ' + tsRes.status);
                     const remoteUpdatedAt = await tsRes.json();
                     if (remoteUpdatedAt === lastRemoteUpdatedAt) {
@@ -1347,7 +1542,7 @@
                     }
                 }
 
-                const res = await fetch(RTDB_URL, { cache: 'no-store' });
+                const res = await firebaseFetch(RTDB_URL, { cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 if (data && typeof data === 'object') {
@@ -1507,7 +1702,7 @@
                             renderWishlist();
                         }
                     }
-                } else if (isInitial) {
+                } else if (isInitial && isOwnerAuthenticated()) {
                     await saveToFirebase({
                         stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, ownerVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, wishlistItems
                     }, true);
@@ -1527,12 +1722,17 @@
             if (!silent) setSyncStatus('saving', 'Menyimpan...');
             try {
                 const nowTs = Date.now();
-                const res = await fetch(RTDB_URL, {
+                const res = await firebaseFetch(RTDB_URL, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ ...patchObj, updatedAt: nowTs })
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) {
+                    if ((res.status === 401 || res.status === 403) && !isBungaMode && !isOwnerAuthenticated() && !silent) {
+                        showToast('Klik "Login Pemilik" dulu di pojok kanan atas untuk menyimpan ke Firebase 🔐');
+                    }
+                    throw new Error('HTTP ' + res.status);
+                }
                 lastRemoteUpdatedAt = nowTs;
                 if (patchObj.stories) lastRemoteStoriesHash = JSON.stringify(patchObj.stories);
                 if (patchObj.videos) lastRemoteVideosHash = JSON.stringify(patchObj.videos);
@@ -1540,9 +1740,11 @@
                     lastRemoteQuizShallowHash = JSON.stringify(Object.keys(patchObj.studyQuizzes).sort());
                 }
                 setSyncStatus('synced', 'Tersinkronisasi');
+                return true;
             } catch (err) {
                 console.warn('Firebase PATCH warning:', err);
                 setSyncStatus('offline', 'Mode Lokal');
+                return false;
             } finally {
                 pendingCloudSaves = Math.max(0, pendingCloudSaves - 1);
             }
@@ -1551,16 +1753,25 @@
         async function saveSubpathToFirebase(subpath, value) {
             pendingCloudSaves += 1;
             try {
-                await fetch(`${RTDB_BASE_URL}/${subpath}.json`, {
+                const res = await firebaseFetch(`${RTDB_BASE_URL}/${subpath}.json`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(value)
                 });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return true;
             } catch (err) {
                 console.warn('Firebase subpath PUT warning:', err);
+                return false;
             } finally {
                 pendingCloudSaves = Math.max(0, pendingCloudSaves - 1);
             }
+        }
+
+        async function touchFirebaseUpdatedAt() {
+            const nowTs = Date.now();
+            const ok = await saveSubpathToFirebase('updatedAt', nowTs);
+            if (ok) lastRemoteUpdatedAt = nowTs;
         }
 
         async function persistSettings() {
@@ -1789,7 +2000,7 @@
             if (!openedInBungaMode || !currentVisitTs) return;
             tickActiveVisitDuration();
             try {
-                fetch(`${RTDB_BASE_URL}/bungaVisits.json`, {
+                fetch(withAuthUrl(`${RTDB_BASE_URL}/bungaVisits.json`, cachedFirebaseIdToken), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(bungaVisits),
@@ -3067,6 +3278,7 @@
                 time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
             };
 
+            let storyIdx = -1;
             if (storyId === 'sample-1' && stories.length === 0) {
                 stories.unshift({
                     id: 'story-welcome',
@@ -3079,25 +3291,45 @@
                     createdAt: Date.now()
                 });
             } else {
-                const target = stories.find(s => s.id === storyId);
-                if (!target) return;
-                target.comments = [...(target.comments || []), comment];
+                storyIdx = stories.findIndex(s => s.id === storyId);
+                if (storyIdx === -1) return;
+                stories[storyIdx].comments = [...(stories[storyIdx].comments || []), comment];
             }
 
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
             textInput.value = '';
-            await saveToFirebase({ stories });
+            if (storyIdx >= 0) {
+                setSyncStatus('saving', 'Menyimpan...');
+                const ok = await saveSubpathToFirebase(`stories/${storyIdx}/comments`, stories[storyIdx].comments);
+                if (ok) {
+                    lastRemoteStoriesHash = JSON.stringify(stories);
+                    await touchFirebaseUpdatedAt();
+                    setSyncStatus('synced', 'Tersinkronisasi');
+                } else {
+                    setSyncStatus('offline', 'Mode Lokal');
+                }
+            } else {
+                await saveToFirebase({ stories });
+            }
             showToast('Komentar terkirim! 💬');
         };
 
         window.handleDeleteComment = async function(storyId, commentId) {
-            const target = stories.find(s => s.id === storyId);
-            if (!target) return;
-            target.comments = (target.comments || []).filter(c => c.id !== commentId);
+            const storyIdx = stories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1) return;
+            stories[storyIdx].comments = (stories[storyIdx].comments || []).filter(c => c.id !== commentId);
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
-            await saveToFirebase({ stories });
+            setSyncStatus('saving', 'Menyimpan...');
+            const ok = await saveSubpathToFirebase(`stories/${storyIdx}/comments`, stories[storyIdx].comments);
+            if (ok) {
+                lastRemoteStoriesHash = JSON.stringify(stories);
+                await touchFirebaseUpdatedAt();
+                setSyncStatus('synced', 'Tersinkronisasi');
+            } else {
+                setSyncStatus('offline', 'Mode Lokal');
+            }
             showToast('Komentar dihapus.');
         };
 
@@ -3148,27 +3380,36 @@
 
         window.toggleStoryReaction = async function(storyId, emoji) {
             if (storyId.startsWith('sample-')) return showToast('Buat cerita pertama dulu untuk memberi reaksi ya 🌸');
-            const target = stories.find(s => s.id === storyId);
-            if (!target) return;
-            target.reactions = toggleReactionOnMap(target.reactions, emoji);
+            const storyIdx = stories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1) return;
+            stories[storyIdx].reactions = toggleReactionOnMap(stories[storyIdx].reactions, emoji);
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
-            await saveToFirebase({ stories });
+            const ok = await saveSubpathToFirebase(`stories/${storyIdx}/reactions`, stories[storyIdx].reactions);
+            if (ok) {
+                lastRemoteStoriesHash = JSON.stringify(stories);
+                await touchFirebaseUpdatedAt();
+            }
         };
 
         window.toggleStoryMediaReaction = async function(storyId, mediaIdx, emoji) {
-            const target = stories.find(s => s.id === storyId);
-            if (!target || !Array.isArray(target.media) || !target.media[mediaIdx]) return;
-            target.media[mediaIdx].reactions = toggleReactionOnMap(target.media[mediaIdx].reactions, emoji);
+            const storyIdx = stories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1 || !Array.isArray(stories[storyIdx].media) || !stories[storyIdx].media[mediaIdx]) return;
+            stories[storyIdx].media[mediaIdx].reactions = toggleReactionOnMap(stories[storyIdx].media[mediaIdx].reactions, emoji);
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
-            await saveToFirebase({ stories });
+            const ok = await saveSubpathToFirebase(`stories/${storyIdx}/media/${mediaIdx}/reactions`, stories[storyIdx].media[mediaIdx].reactions);
+            if (ok) {
+                lastRemoteStoriesHash = JSON.stringify(stories);
+                await touchFirebaseUpdatedAt();
+            }
         };
 
         window.toggleVideoReaction = async function(videoId, emoji) {
             if (videoId === 'vid-sample') return showToast('Tambahkan video pertama dulu untuk memberi reaksi ya 🎬');
-            const target = videos.find(v => v.id === videoId);
-            if (!target) return;
+            const videoIdx = videos.findIndex(v => v.id === videoId);
+            if (videoIdx === -1) return;
+            const target = videos[videoIdx];
             target.reactions = toggleReactionOnMap(target.reactions, emoji);
             saveLocal(STORAGE_KEYS.videos, videos);
             const reactionWrap = document.getElementById(`video-reactions-${videoId}`);
@@ -3177,7 +3418,11 @@
             } else {
                 renderVideos();
             }
-            await saveToFirebase({ videos });
+            const ok = await saveSubpathToFirebase(`videos/${videoIdx}/reactions`, target.reactions);
+            if (ok) {
+                lastRemoteVideosHash = JSON.stringify(videos);
+                await touchFirebaseUpdatedAt();
+            }
         };
 
         const expandedStoryIds = new Set();
@@ -4073,10 +4318,11 @@
             renderPomodoroUI();
             renderWishlist();
             updatePetCounterBadge();
+            updateOwnerAuthUI();
             lucide.createIcons();
 
-            // Sinkronisasi awal, catat kunjungan & durasi jika Mode Bunga, & polling diam-diam tiap 5 detik
-            syncFromFirebase(true).then((syncedOk) => {
+            // Autentikasi Firebase (Anonim untuk Bunga / Google untuk Pemilik) lalu sinkronisasi awal
+            ensureFirebaseAuth().then(() => syncFromFirebase(true)).then((syncedOk) => {
                 if (openedInBungaMode) {
                     if (syncedOk) recordBungaVisit();
                     setInterval(() => heartbeatBungaPresence(), 15000);
@@ -4085,7 +4331,7 @@
                         else visitLastTickMs = Date.now();
                     });
                     window.addEventListener('pagehide', flushBungaVisitOnLeave);
-                } else if (syncedOk) {
+                } else if (syncedOk && isOwnerAuthenticated()) {
                     recordOwnerVisit();
                 }
             });
@@ -4099,7 +4345,7 @@
                 syncFromFirebase(false).then((syncedOk) => {
                     if (openedInBungaMode && syncedOk && !hasRecordedCurrentVisit) {
                         recordBungaVisit();
-                    } else if (!openedInBungaMode && syncedOk && !hasRecordedOwnerVisit) {
+                    } else if (!openedInBungaMode && syncedOk && !hasRecordedOwnerVisit && isOwnerAuthenticated()) {
                         recordOwnerVisit();
                     }
                     if (!isBungaMode) {
