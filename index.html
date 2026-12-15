@@ -3401,6 +3401,13 @@
         }
 
         const hiddenSummaryQuizIds = new Set();
+        const expandedQuizIds = new Set();
+
+        window.toggleQuizExpand = function(quizId) {
+            if (expandedQuizIds.has(quizId)) expandedQuizIds.delete(quizId);
+            else expandedQuizIds.add(quizId);
+            renderStudyQuizzes();
+        };
 
         window.toggleQuizSummary = function(quizId) {
             if (hiddenSummaryQuizIds.has(quizId)) hiddenSummaryQuizIds.delete(quizId);
@@ -3429,75 +3436,87 @@
                 const keyPoints = Array.isArray(quiz.keyPoints) ? quiz.keyPoints.filter(Boolean) : [];
                 const hasNotes = Boolean((quiz.summary && String(quiz.summary).trim()) || keyPoints.length);
                 const isSummaryHidden = hiddenSummaryQuizIds.has(quiz.id);
+                const isExpanded = expandedQuizIds.has(quiz.id);
+                const answeredCount = Object.keys(ansMap).length;
                 return `
-                    <article class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(quiz.subject || 'Latihan UAS')}</span>
-                                <h4 class="text-base font-black mt-1">${escapeHtml(quiz.title)}</h4>
-                                <p class="text-[11px] text-muted">${quiz.questions.length} soal latihan${hasNotes ? ' • Ada rangkuman materi' : ''}</p>
+                    <article class="theme-card rounded-3xl ${isExpanded ? 'p-4 sm:p-6 space-y-4' : 'p-4 sm:p-5'} transition-all">
+                        <div class="flex items-start justify-between gap-3">
+                            <div onclick="toggleQuizExpand('${escapeHtml(quiz.id)}')" class="min-w-0 flex-1 cursor-pointer select-none group">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(quiz.subject || 'Latihan UAS')}</span>
+                                    <span class="text-xs font-semibold text-muted">${quiz.questions.length} soal${hasNotes ? ' • Ada rangkuman materi' : ''}</span>
+                                    ${checked ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Skor ${checked.score}/100 🎉</span>` : (answeredCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold theme-subtle text-muted">${answeredCount}/${quiz.questions.length} terjawab</span>` : '')}
+                                </div>
+                                <h4 class="text-base sm:text-lg font-black tracking-tight group-hover:underline">${escapeHtml(quiz.title)}</h4>
+                                <p class="text-[11px] font-bold text-muted mt-1 flex items-center gap-1">
+                                    <span>${isExpanded ? 'Klik judul untuk tutup ▴' : 'Klik judul untuk buka materi & soal ▾'}</span>
+                                </p>
                             </div>
-                            <button type="button" onclick="deleteStudyQuiz('${quiz.id}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Paket Soal">
+                            <button type="button" onclick="event.stopPropagation(); deleteStudyQuiz('${escapeHtml(quiz.id)}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer shrink-0" title="Hapus Paket Soal">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
 
-                        ${hasNotes ? `
-                            <div class="rounded-2xl theme-subtle p-3.5 sm:p-4 space-y-2.5 border" style="border-color: var(--border-color);">
-                                <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs sm:text-sm font-black flex items-center gap-1.5">
-                                        <span>📖</span>
-                                        <span>Rangkuman & Key Points Materi</span>
-                                    </p>
-                                    <button type="button" onclick="toggleQuizSummary('${quiz.id}')" class="px-2.5 py-1 rounded-xl theme-btn-secondary text-[11px] font-extrabold cursor-pointer shrink-0">
-                                        ${isSummaryHidden ? 'Buka Rangkuman ▾' : 'Sembunyikan ▴'}
-                                    </button>
-                                </div>
-                                ${!isSummaryHidden ? `
-                                    <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-color);">
-                                        ${quiz.summary ? `<p class="text-xs leading-relaxed whitespace-pre-line">${escapeHtml(quiz.summary)}</p>` : ''}
-                                        ${keyPoints.length ? `
-                                            <ul class="space-y-1.5 text-xs leading-relaxed">
-                                                ${keyPoints.map(pt => `<li class="flex items-start gap-2"><span class="font-black shrink-0" style="color: var(--accent);">•</span><span>${escapeHtml(pt)}</span></li>`).join('')}
-                                            </ul>
+                        ${isExpanded ? `
+                            <div class="pt-3 border-t space-y-4" style="border-color: var(--border-color);">
+                                ${hasNotes ? `
+                                    <div class="rounded-2xl theme-subtle p-3.5 sm:p-4 space-y-2.5 border" style="border-color: var(--border-color);">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="text-xs sm:text-sm font-black flex items-center gap-1.5">
+                                                <span>📖</span>
+                                                <span>Rangkuman & Key Points Materi</span>
+                                            </p>
+                                            <button type="button" onclick="toggleQuizSummary('${escapeHtml(quiz.id)}')" class="px-2.5 py-1 rounded-xl theme-btn-secondary text-[11px] font-extrabold cursor-pointer shrink-0">
+                                                ${isSummaryHidden ? 'Buka Rangkuman ▾' : 'Sembunyikan ▴'}
+                                            </button>
+                                        </div>
+                                        ${!isSummaryHidden ? `
+                                            <div class="space-y-2.5 pt-2 border-t" style="border-color: var(--border-color);">
+                                                ${quiz.summary ? `<p class="text-xs leading-relaxed whitespace-pre-line">${escapeHtml(quiz.summary)}</p>` : ''}
+                                                ${keyPoints.length ? `
+                                                    <ul class="space-y-1.5 text-xs leading-relaxed">
+                                                        ${keyPoints.map(pt => `<li class="flex items-start gap-2"><span class="font-black shrink-0" style="color: var(--accent);">•</span><span>${escapeHtml(pt)}</span></li>`).join('')}
+                                                    </ul>
+                                                ` : ''}
+                                            </div>
                                         ` : ''}
                                     </div>
                                 ` : ''}
+
+                                <div class="space-y-4">
+                                    ${quiz.questions.map((item, qIdx) => {
+                                        const picked = ansMap[qIdx];
+                                        return `
+                                            <div class="p-3.5 rounded-2xl theme-subtle space-y-2.5">
+                                                <p class="text-xs sm:text-sm font-extrabold leading-relaxed">${qIdx + 1}. ${escapeHtml(item.q)}</p>
+                                                <div class="space-y-1.5">
+                                                    ${item.options.map((opt, optIdx) => {
+                                                        let cls = 'theme-card text-left';
+                                                        if (checked) {
+                                                            if (optIdx === item.answer) cls = 'bg-emerald-500/15 border border-emerald-500 text-emerald-700 dark:text-emerald-300';
+                                                            else if (picked === optIdx) cls = 'bg-rose-500/15 border border-rose-400 text-rose-700';
+                                                        } else if (picked === optIdx) {
+                                                            cls = 'theme-btn-primary';
+                                                        }
+                                                        return `<button type="button" onclick="selectQuizOption('${escapeHtml(quiz.id)}', ${qIdx}, ${optIdx})" class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-start gap-2 cursor-pointer transition-all ${cls}"><span class="font-black shrink-0">${letters[optIdx] || (optIdx + 1)}.</span><span>${escapeHtml(opt)}</span></button>`;
+                                                    }).join('')}
+                                                </div>
+                                                ${checked && item.explain ? `<p class="text-[11px] text-muted pt-1 leading-relaxed">💡 <strong>Pembahasan:</strong> ${escapeHtml(item.explain)}</p>` : ''}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                <div class="flex items-center justify-between flex-wrap gap-2 pt-2">
+                                    ${checked ? `
+                                        <span class="text-xs sm:text-sm font-black" style="color: var(--accent);">Skor: ${checked.score}/100 (${checked.correct} dari ${checked.total} benar) 🎉</span>
+                                        <button type="button" onclick="retryStudyQuiz('${escapeHtml(quiz.id)}')" class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-extrabold cursor-pointer">Coba Lagi 🔄</button>
+                                    ` : `
+                                        <span class="text-[11px] text-muted">Terjawab: ${answeredCount}/${quiz.questions.length} soal</span>
+                                        <button type="button" onclick="submitStudyQuiz('${escapeHtml(quiz.id)}')" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-xs sm:text-sm font-extrabold cursor-pointer">Periksa Jawaban ✅</button>
+                                    `}
+                                </div>
                             </div>
                         ` : ''}
-
-                        <div class="space-y-4">
-                            ${quiz.questions.map((item, qIdx) => {
-                                const picked = ansMap[qIdx];
-                                return `
-                                    <div class="p-3.5 rounded-2xl theme-subtle space-y-2.5">
-                                        <p class="text-xs sm:text-sm font-extrabold leading-relaxed">${qIdx + 1}. ${escapeHtml(item.q)}</p>
-                                        <div class="space-y-1.5">
-                                            ${item.options.map((opt, optIdx) => {
-                                                let cls = 'theme-card text-left';
-                                                if (checked) {
-                                                    if (optIdx === item.answer) cls = 'bg-emerald-500/15 border border-emerald-500 text-emerald-700 dark:text-emerald-300';
-                                                    else if (picked === optIdx) cls = 'bg-rose-500/15 border border-rose-400 text-rose-700';
-                                                } else if (picked === optIdx) {
-                                                    cls = 'theme-btn-primary';
-                                                }
-                                                return `<button type="button" onclick="selectQuizOption('${quiz.id}', ${qIdx}, ${optIdx})" class="w-full px-3 py-2 rounded-xl text-xs font-bold flex items-start gap-2 cursor-pointer transition-all ${cls}"><span class="font-black shrink-0">${letters[optIdx] || (optIdx + 1)}.</span><span>${escapeHtml(opt)}</span></button>`;
-                                            }).join('')}
-                                        </div>
-                                        ${checked && item.explain ? `<p class="text-[11px] text-muted pt-1 leading-relaxed">💡 <strong>Pembahasan:</strong> ${escapeHtml(item.explain)}</p>` : ''}
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2">
-                            ${checked ? `
-                                <span class="text-xs sm:text-sm font-black" style="color: var(--accent);">Skor: ${checked.score}/100 (${checked.correct} dari ${checked.total} benar) 🎉</span>
-                                <button type="button" onclick="retryStudyQuiz('${quiz.id}')" class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-extrabold cursor-pointer">Coba Lagi 🔄</button>
-                            ` : `
-                                <span class="text-[11px] text-muted">Terjawab: ${Object.keys(ansMap).length}/${quiz.questions.length} soal</span>
-                                <button type="button" onclick="submitStudyQuiz('${quiz.id}')" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-xs sm:text-sm font-extrabold cursor-pointer">Periksa Jawaban ✅</button>
-                            `}
-                        </div>
                     </article>
                 `;
             }).join('');
