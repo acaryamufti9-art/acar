@@ -1550,7 +1550,8 @@
             pomodoro: 'jurnal_bunga_pomodoro_v1',
             ownerNotifs: 'jurnal_bunga_owner_notifs_v1',
             ownerNotifSnapshot: 'jurnal_bunga_owner_notif_snap_v1',
-            ownerNotifSound: 'jurnal_bunga_owner_notif_sound_v1'
+            ownerNotifSound: 'jurnal_bunga_owner_notif_sound_v1',
+            lastUpdatedAt: 'jurnal_bunga_last_updated_at_v1'
         };
 
         function loadLocal(key, fallback) {
@@ -2039,7 +2040,7 @@
         let lastRemoteStoriesHash = "";
         let lastRemoteVideosHash = "";
         let lastRemoteSettingsHash = "";
-        let lastRemoteUpdatedAt = null;
+        let lastRemoteUpdatedAt = loadLocal(STORAGE_KEYS.lastUpdatedAt, null);
         let lastRemoteQuizShallowHash = "";
         let syncPollTick = 0;
         let pendingCloudSaves = 0;
@@ -2111,17 +2112,36 @@
             if (pendingCloudSaves > 0) return false;
             if (!isInitial && document.hidden && !shouldAllowOwnerBgPoll()) return false;
             try {
-                if (!isInitial && lastRemoteUpdatedAt !== null) {
+                const hasLocalCache = lastRemoteUpdatedAt !== null && (
+                    (Array.isArray(stories) && stories.length > 0) ||
+                    (Array.isArray(bungaStories) && bungaStories.length > 0) ||
+                    (Array.isArray(videos) && videos.length > 0) ||
+                    (Array.isArray(wishlistItems) && wishlistItems.length > 0) ||
+                    (Array.isArray(bungaReactions) && bungaReactions.length > 0)
+                );
+                if (lastRemoteUpdatedAt !== null && (!isInitial || hasLocalCache)) {
                     const tsRes = await firebaseFetch(`${RTDB_BASE_URL}/updatedAt.json`, { cache: 'no-store' });
                     if (!tsRes.ok) throw new Error('HTTP ' + tsRes.status);
                     const remoteUpdatedAt = await tsRes.json();
-                    if (remoteUpdatedAt === lastRemoteUpdatedAt) {
-                        syncPollTick += 1;
-                        if (!isBungaMode && syncPollTick % 2 === 0) {
-                            await syncBungaVisitsOnly();
-                        }
-                        if (syncPollTick % 4 === 0) {
-                            await syncStudyQuizzesIfChanged();
+                    if (remoteUpdatedAt !== null && remoteUpdatedAt === lastRemoteUpdatedAt) {
+                        if (isInitial) {
+                            lastRemoteStoriesHash = JSON.stringify(stories);
+                            lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
+                            lastRemoteVideosHash = JSON.stringify(videos);
+                            lastRemoteSettingsHash = JSON.stringify({
+                                playlist: Array.isArray(playlist) && playlist.length > 0 ? playlist : null,
+                                customCatGifs: customCatGifs || {},
+                                ownerPin: ownerPin || null
+                            });
+                            if (!isBungaMode) { await syncBungaVisitsOnly(); }
+                        } else {
+                            syncPollTick += 1;
+                            if (!isBungaMode && syncPollTick % 2 === 0) {
+                                await syncBungaVisitsOnly();
+                            }
+                            if (syncPollTick % 4 === 0) {
+                                await syncStudyQuizzesIfChanged();
+                            }
                         }
                         setSyncStatus('synced', 'Tersinkronisasi');
                         return true;
@@ -2133,6 +2153,7 @@
                 const data = await res.json();
                 if (data && typeof data === 'object') {
                     lastRemoteUpdatedAt = data.updatedAt ?? Date.now();
+                    saveLocal(STORAGE_KEYS.lastUpdatedAt, lastRemoteUpdatedAt);
                     if (data.studyQuizzes && typeof data.studyQuizzes === 'object') {
                         lastRemoteQuizShallowHash = JSON.stringify(Object.keys(data.studyQuizzes).sort());
                     } else {
@@ -2339,6 +2360,7 @@
                     throw new Error('HTTP ' + res.status);
                 }
                 lastRemoteUpdatedAt = nowTs;
+                saveLocal(STORAGE_KEYS.lastUpdatedAt, lastRemoteUpdatedAt);
                 if (patchObj.stories) lastRemoteStoriesHash = JSON.stringify(patchObj.stories);
                 if (patchObj.bungaStories) lastRemoteBungaStoriesHash = JSON.stringify(patchObj.bungaStories);
                 if (patchObj.videos) lastRemoteVideosHash = JSON.stringify(patchObj.videos);
@@ -2377,7 +2399,10 @@
         async function touchFirebaseUpdatedAt() {
             const nowTs = Date.now();
             const ok = await saveSubpathToFirebase('updatedAt', nowTs);
-            if (ok) lastRemoteUpdatedAt = nowTs;
+            if (ok) {
+                lastRemoteUpdatedAt = nowTs;
+                saveLocal(STORAGE_KEYS.lastUpdatedAt, lastRemoteUpdatedAt);
+            }
         }
 
         async function persistSettings() {
