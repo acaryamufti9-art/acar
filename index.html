@@ -183,8 +183,11 @@
             border-color: var(--accent);
         }
 
-        /* Mode Bunga menyembunyikan elemen khusus pemilik */
+        /* Mode Bunga menyembunyikan elemen khusus pemilik, dan sebaliknya */
         body.mode-bunga .owner-only {
+            display: none !important;
+        }
+        body:not(.mode-bunga) .bunga-only {
             display: none !important;
         }
 
@@ -533,6 +536,10 @@
                             <span>🐾</span>
                             <span class="whitespace-nowrap">Cerita Harian</span>
                         </button>
+                        <button id="tab-btn-bunga-stories" onclick="switchMainTab('bunga-stories')" class="shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all text-muted hover:opacity-90 text-left">
+                            <span>🌸</span>
+                            <span class="whitespace-nowrap">Cerita Bunga</span>
+                        </button>
                         <button id="tab-btn-videos" onclick="switchMainTab('videos')" class="shrink-0 md:w-full py-2.5 px-3.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer transition-all text-muted hover:opacity-90 text-left">
                             <span>🎬</span>
                             <span class="whitespace-nowrap">Galeri Video & Film</span>
@@ -759,6 +766,109 @@
 
             <!-- Daftar Kartu Cerita -->
             <div id="stories-list" class="space-y-5"></div>
+        </section>
+
+        <!-- TAB 1B: CERITA HARIAN KHUSUS BUNGA 🌸 -->
+        <section id="tab-panel-bunga-stories" class="hidden space-y-6">
+            <!-- Banner Info di Mode Pemilik -->
+            <div class="owner-only theme-card rounded-3xl p-4 sm:p-5 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl theme-subtle flex items-center justify-center text-xl shrink-0">🌸</div>
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-black">Ruang Cerita Harian Bunga</h3>
+                    <p class="text-xs text-muted">Di sini Bunga bisa nulis cerita hariannya sendiri. Kamu bisa baca, kasih reaksi, dan tinggalin komentar di bawah ceritanya!</p>
+                </div>
+            </div>
+
+            <!-- Form Cerita Khusus Mode Bunga -->
+            <div class="bunga-only relative pt-6">
+                <!-- Kucing Mengintip di Atas Editor -->
+                <div class="absolute top-0 right-8 w-20 h-10 pointer-events-none select-none z-10">
+                    <svg viewBox="0 0 100 50" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 48 L16 14 L40 28 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M78 48 L84 14 L60 28 Z" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5" stroke-linejoin="round"/>
+                        <path d="M20 50 C20 22 80 22 80 50" fill="#FFFDF9" stroke="var(--text-primary)" stroke-width="3.5"/>
+                        <circle cx="38" cy="39" r="3.5" fill="var(--text-primary)" class="cat-eye-blink"/>
+                        <circle cx="62" cy="39" r="3.5" fill="var(--text-primary)" class="cat-eye-blink"/>
+                        <path d="M47 45 L53 45 L50 48 Z" fill="#FF7597"/>
+                    </svg>
+                </div>
+
+                <form id="bunga-story-form" onsubmit="handleSaveBungaStory(event)" class="theme-card rounded-3xl p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="text-base font-black flex items-center gap-2">
+                            <span id="bunga-story-form-heading">🌸 Tulis Cerita Bunga Hari Ini</span>
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="bunga-story-date" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-input">
+                            <select id="bunga-story-mood" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-input">
+                                <option value="🌸 Bahagia">🌸 Bahagia</option>
+                                <option value="🐱 Gemas">🐱 Gemas</option>
+                                <option value="☕ Santai">☕ Santai</option>
+                                <option value="🌧️ Syahdu">🌧️ Syahdu</option>
+                                <option value="💭 Curhat">💭 Curhat</option>
+                                <option value="💖 Kangen Kamu">💖 Kangen Kamu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <input type="text" id="bunga-story-title" placeholder="Judul cerita hari ini (opsional)..." class="w-full px-4 py-2.5 rounded-2xl text-sm font-bold theme-input">
+
+                    <!-- Kotak Editor Terpadu -->
+                    <div id="bunga-story-dropzone" class="rounded-2xl p-3 theme-input space-y-3 transition-all">
+                        <textarea id="bunga-story-content" rows="4" required placeholder="Ceritain harimu di sini ya Bunga... Bisa langsung drag & drop atau Ctrl+V foto, GIF, atau link Google Drive ke kotak ini!" class="w-full bg-transparent text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+
+                        <!-- Preview Media Visual Terpadu -->
+                        <div id="draft-bunga-story-media-wrap" class="hidden pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
+                            <div class="flex items-center justify-between">
+                                <span id="draft-bunga-story-media-count" class="text-[11px] font-extrabold" style="color: var(--accent);">📸 Preview Lampiran (0)</span>
+                                <button type="button" onclick="clearDraftBungaMedia()" class="text-[11px] font-bold text-muted hover:underline cursor-pointer">Hapus semua</button>
+                            </div>
+                            <div id="draft-bunga-story-media-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                        </div>
+
+                        <input type="file" id="bunga-story-file-input" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.heic,.heif" multiple class="hidden" onchange="handleBungaStoryFileSelect(event)">
+
+                        <!-- Toolbar Ringkas -->
+                        <div class="flex items-center justify-between flex-wrap gap-2 pt-2.5 border-t" style="border-color: var(--border-color);">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" onclick="document.getElementById('bunga-story-file-input').click()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="image-plus" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                                    <span>Foto / GIF</span>
+                                </button>
+                                <button type="button" onclick="toggleBungaInlineVideoDriveInput()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="film" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                                    <span>Video / Drive</span>
+                                </button>
+                            </div>
+                            <span class="text-[11px] text-muted">Drag &amp; drop atau Ctrl+V media langsung di sini</span>
+                        </div>
+
+                        <!-- Popover Ringkas Video / Drive -->
+                        <div id="bunga-inline-drive-bar" class="hidden flex items-center gap-2 pt-2">
+                            <input type="url" id="bunga-inline-drive-url" placeholder="Tempel link Google Drive / YouTube / MP4 lalu klik Tambah..." class="flex-1 px-3 py-1.5 rounded-xl text-xs theme-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addBungaInlineDriveMedia();}">
+                            <button type="button" onclick="addBungaInlineDriveMedia()" class="px-3 py-1.5 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer">Tambah</button>
+                            <button type="button" onclick="toggleBungaInlineVideoDriveInput(false)" class="p-1.5 rounded-xl theme-btn-secondary cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-muted cursor-pointer select-none">
+                            <input type="checkbox" id="bunga-story-hidden-toggle" class="w-4 h-4 rounded accent-current cursor-pointer">
+                            <span>🙈 Simpan sebagai draft pribadi dulu</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="bunga-story-cancel-edit-btn" onclick="cancelEditBungaStory()" class="hidden px-4 py-2.5 rounded-2xl theme-btn-secondary text-xs sm:text-sm font-extrabold cursor-pointer">Batal Edit</button>
+                            <button type="submit" class="px-5 py-2.5 rounded-2xl theme-btn-primary text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span id="bunga-story-submit-label">Simpan Cerita Bunga</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Kartu Cerita Bunga -->
+            <div id="bunga-stories-list" class="space-y-5"></div>
         </section>
 
         <!-- TAB 2: GALERI VIDEO & FILM 🎬 -->
@@ -1435,6 +1545,7 @@
             studyMaterials: 'jurnal_bunga_study_materials_v1',
             studyQuizzes: 'jurnal_bunga_study_quizzes_v1',
             studyResults: 'jurnal_bunga_study_results_v1',
+            bungaStories: 'jurnal_bunga_bunga_stories_v1',
             wishlistItems: 'jurnal_bunga_wishlist_v1',
             pomodoro: 'jurnal_bunga_pomodoro_v1',
             ownerNotifs: 'jurnal_bunga_owner_notifs_v1',
@@ -1497,10 +1608,11 @@
             } catch {}
         }
 
-        function buildOwnerNotifSnapshot(stList, vidList, rxList) {
+        function buildOwnerNotifSnapshot(stList, vidList, rxList, bungaStList = []) {
             const commentIds = [];
             const reactionIds = [];
             const itemReactions = [];
+            const bungaStoryIds = [];
             (Array.isArray(stList) ? stList : []).forEach((s) => {
                 if (!s || !s.id) return;
                 (Array.isArray(s.comments) ? s.comments : []).forEach((c) => {
@@ -1523,6 +1635,20 @@
                     }
                 });
             });
+            (Array.isArray(bungaStList) ? bungaStList : []).forEach((bs) => {
+                if (!bs || !bs.id || bs.hidden) return;
+                bungaStoryIds.push(bs.id);
+                (Array.isArray(bs.comments) ? bs.comments : []).forEach((c) => {
+                    if (c && c.id) commentIds.push(`bstory::${bs.id}::${c.id}`);
+                });
+                if (bs.reactions && typeof bs.reactions === 'object') {
+                    Object.entries(bs.reactions).forEach(([em, users]) => {
+                        if (Array.isArray(users) && users.includes('Bunga 🌸')) {
+                            itemReactions.push(`bstory::${bs.id}::${em}`);
+                        }
+                    });
+                }
+            });
             (Array.isArray(vidList) ? vidList : []).forEach((v) => {
                 if (!v || !v.id || !v.reactions || typeof v.reactions !== 'object') return;
                 Object.entries(v.reactions).forEach(([em, users]) => {
@@ -1536,12 +1662,12 @@
                 const key = r.id || (r.ts ? String(r.ts) : '');
                 if (key) reactionIds.push(key);
             });
-            return { commentIds, reactionIds, itemReactions };
+            return { commentIds, reactionIds, itemReactions, bungaStoryIds };
         }
 
-        function detectOwnerNotifications(remoteStories, remoteVideos, remoteReactions) {
+        function detectOwnerNotifications(remoteStories, remoteVideos, remoteReactions, remoteBungaStories = []) {
             if (isBungaMode) return;
-            const nextSnap = buildOwnerNotifSnapshot(remoteStories, remoteVideos, remoteReactions);
+            const nextSnap = buildOwnerNotifSnapshot(remoteStories, remoteVideos, remoteReactions, remoteBungaStories);
             if (!ownerNotifSnapshot || typeof ownerNotifSnapshot !== 'object') {
                 ownerNotifSnapshot = nextSnap;
                 saveLocal(STORAGE_KEYS.ownerNotifSnapshot, ownerNotifSnapshot);
@@ -1552,6 +1678,8 @@
             const prevComments = new Set(Array.isArray(ownerNotifSnapshot.commentIds) ? ownerNotifSnapshot.commentIds : []);
             const prevReactions = new Set(Array.isArray(ownerNotifSnapshot.reactionIds) ? ownerNotifSnapshot.reactionIds : []);
             const prevItemRx = new Set(Array.isArray(ownerNotifSnapshot.itemReactions) ? ownerNotifSnapshot.itemReactions : []);
+            const hasPrevBungaStories = Array.isArray(ownerNotifSnapshot.bungaStoryIds);
+            const prevBungaStories = new Set(hasPrevBungaStories ? ownerNotifSnapshot.bungaStoryIds : nextSnap.bungaStoryIds);
             const newNotifs = [];
             const nowTs = Date.now();
 
@@ -1611,6 +1739,57 @@
                         });
                     }
                 });
+            });
+
+            // 1B. Cerita baru & komentar/reaksi di Cerita Bunga
+            (Array.isArray(remoteBungaStories) ? remoteBungaStories : []).forEach((bs) => {
+                if (!bs || !bs.id || bs.hidden) return;
+                const title = bs.title || 'Cerita Bunga';
+                if (!prevBungaStories.has(bs.id)) {
+                    newNotifs.push({
+                        id: 'n-bs-' + bs.id + '-' + nowTs,
+                        type: 'bunga-story',
+                        icon: '🌸',
+                        title: 'Bunga 🌸 menulis cerita baru',
+                        body: `"${title}"`,
+                        targetTab: 'bunga-stories',
+                        ts: bs.createdAt || nowTs,
+                        read: false
+                    });
+                }
+                (Array.isArray(bs.comments) ? bs.comments : []).forEach((c) => {
+                    if (!c || !c.id) return;
+                    const key = `bstory::${bs.id}::${c.id}`;
+                    if (!prevComments.has(key) && (c.author || '').trim().toLowerCase() !== 'aku') {
+                        newNotifs.push({
+                            id: 'n-bc-' + key + '-' + nowTs,
+                            type: 'comment',
+                            icon: '💬',
+                            title: `${c.author || 'Bunga 🌸'} berkomentar di Cerita Bunga`,
+                            body: `Di "${title}": ${c.text || ''}`,
+                            targetTab: 'bunga-stories',
+                            ts: nowTs,
+                            read: false
+                        });
+                    }
+                });
+                if (bs.reactions && typeof bs.reactions === 'object') {
+                    Object.entries(bs.reactions).forEach(([em, users]) => {
+                        const key = `bstory::${bs.id}::${em}`;
+                        if (Array.isArray(users) && users.includes('Bunga 🌸') && !prevItemRx.has(key)) {
+                            newNotifs.push({
+                                id: 'n-bsr-' + key + '-' + nowTs,
+                                type: 'reaction',
+                                icon: em,
+                                title: `Bunga 🌸 bereaksi ${em} di Cerita Bunga`,
+                                body: `"${title}"`,
+                                targetTab: 'bunga-stories',
+                                ts: nowTs,
+                                read: false
+                            });
+                        }
+                    });
+                }
             });
 
             // 2. Reaksi baru di video
@@ -1757,10 +1936,12 @@
                 saveLocal(STORAGE_KEYS.ownerNotifs, ownerNotifs);
                 updateOwnerNotifUI();
                 closeOwnerNotifModal();
-                if (target.targetTab === 'videos' && typeof switchTab === 'function') {
-                    switchTab('videos');
-                } else if (target.targetTab === 'stories' && typeof switchTab === 'function') {
-                    switchTab('stories');
+                if (target.targetTab === 'videos' && typeof switchMainTab === 'function') {
+                    switchMainTab('videos');
+                } else if (target.targetTab === 'bunga-stories' && typeof switchMainTab === 'function') {
+                    switchMainTab('bunga-stories');
+                } else if (target.targetTab === 'stories' && typeof switchMainTab === 'function') {
+                    switchMainTab('stories');
                 } else if (target.targetTab === 'sapaan') {
                     document.getElementById('bunga-reaction-history')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
@@ -1817,6 +1998,8 @@
         };
 
         let stories = loadLocal(STORAGE_KEYS.stories, []);
+        let bungaStories = loadLocal(STORAGE_KEYS.bungaStories, []);
+        let lastRemoteBungaStoriesHash = '';
         let videos = loadLocal(STORAGE_KEYS.videos, []);
         let playlist = loadLocal(STORAGE_KEYS.playlist, [...DEFAULT_PLAYLIST]);
         if (isLegacy20Playlist(playlist)) {
@@ -1972,6 +2155,20 @@
                         }
                     }
 
+                    // 1B. Cerita Harian Khusus Bunga
+                    const remoteBungaStories = Array.isArray(data.bungaStories) ? data.bungaStories : [];
+                    const bungaStoriesHash = JSON.stringify(remoteBungaStories);
+                    if (bungaStoriesHash !== lastRemoteBungaStoriesHash) {
+                        const activeEl = document.activeElement;
+                        const isTypingBungaComment = activeEl && activeEl.id && (activeEl.id.startsWith('bctext-') || activeEl.id.startsWith('bcname-'));
+                        if (!isTypingBungaComment) {
+                            lastRemoteBungaStoriesHash = bungaStoriesHash;
+                            bungaStories = remoteBungaStories;
+                            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+                            renderBungaStories();
+                        }
+                    }
+
                     // 2. Galeri Video
                     const remoteVideos = Array.isArray(data.videos) ? data.videos : [];
                     const videosHash = JSON.stringify(remoteVideos);
@@ -2106,13 +2303,13 @@
                         }
                     }
 
-                    // 9. Deteksi Notifikasi Baru untuk Pemilik (komentar, reaksi & sapaan Bunga)
+                    // 9. Deteksi Notifikasi Baru untuk Pemilik (komentar, reaksi, cerita Bunga & sapaan Bunga)
                     if (!isBungaMode) {
-                        detectOwnerNotifications(remoteStories, remoteVideos, remoteReactions);
+                        detectOwnerNotifications(remoteStories, remoteVideos, remoteReactions, remoteBungaStories);
                     }
                 } else if (isInitial && isOwnerAuthenticated()) {
                     await saveToFirebase({
-                        stories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, ownerVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, wishlistItems
+                        stories, bungaStories, videos, playlist, customCatGifs, ownerPin, catPetCount, bungaVisits, ownerVisits, bungaReactions, studyMaterials, studyQuizzes, studyResults, wishlistItems
                     }, true);
                 }
 
@@ -2143,6 +2340,7 @@
                 }
                 lastRemoteUpdatedAt = nowTs;
                 if (patchObj.stories) lastRemoteStoriesHash = JSON.stringify(patchObj.stories);
+                if (patchObj.bungaStories) lastRemoteBungaStoriesHash = JSON.stringify(patchObj.bungaStories);
                 if (patchObj.videos) lastRemoteVideosHash = JSON.stringify(patchObj.videos);
                 if (patchObj.studyQuizzes) {
                     lastRemoteQuizShallowHash = JSON.stringify(Object.keys(patchObj.studyQuizzes).sort());
@@ -2442,6 +2640,7 @@
             updateOwnerNotifUI();
             lucide.createIcons();
             renderStories();
+            renderBungaStories();
             renderVideos();
         }
 
@@ -2931,7 +3130,7 @@
         // 7. TAB 1: CERITA HARIAN TERPADU 🐾
         // =========================================
         window.switchMainTab = function(tab) {
-            const tabs = ['stories', 'videos', 'study', 'wishlist'];
+            const tabs = ['stories', 'bunga-stories', 'videos', 'study', 'wishlist'];
             const activeTab = tabs.includes(tab) ? tab : 'stories';
             tabs.forEach(t => {
                 document.getElementById(`tab-panel-${t}`)?.classList.toggle('hidden', t !== activeTab);
@@ -3955,6 +4154,537 @@
         }
 
         // =========================================
+        // 7C. TAB 1B: CERITA HARIAN KHUSUS BUNGA 🌸
+        // =========================================
+        let draftBungaStoryMedia = [];
+        let editingBungaStoryId = null;
+        const expandedBungaStoryIds = new Set();
+
+        function setupBungaStoryDropzone() {
+            const dz = document.getElementById('bunga-story-dropzone');
+            if (!dz) return;
+
+            ['dragenter', 'dragover'].forEach(ev => {
+                dz.addEventListener(ev, e => {
+                    e.preventDefault();
+                    dz.classList.add('dropzone-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(ev => {
+                dz.addEventListener(ev, e => {
+                    e.preventDefault();
+                    dz.classList.remove('dropzone-active');
+                });
+            });
+            dz.addEventListener('drop', e => {
+                const files = Array.from(e.dataTransfer?.files || []).filter(isImageOrHeicFile);
+                if (files.length) {
+                    processBungaStoryImageFiles(files);
+                    return;
+                }
+                const droppedText = (e.dataTransfer?.getData('text/plain') || '').trim();
+                if (droppedText && /^https?:\/\//i.test(droppedText)) {
+                    draftBungaStoryMedia.push({ url: droppedText });
+                    renderDraftBungaStoryMedia();
+                    showToast('Link media ditambahkan ke preview! ✨');
+                }
+            });
+            dz.addEventListener('paste', e => {
+                const items = Array.from(e.clipboardData?.items || []);
+                const imageFiles = items
+                    .filter(it => it.kind === 'file' && (it.type.startsWith('image/') || it.type === ''))
+                    .map(it => it.getAsFile())
+                    .filter(f => f && isImageOrHeicFile(f));
+                if (imageFiles.length) {
+                    e.preventDefault();
+                    processBungaStoryImageFiles(imageFiles);
+                    return;
+                }
+                const pastedText = (e.clipboardData?.getData('text/plain') || '').trim();
+                if (pastedText && isRecognizedMediaUrl(pastedText)) {
+                    e.preventDefault();
+                    draftBungaStoryMedia.push({ url: pastedText });
+                    renderDraftBungaStoryMedia();
+                    showToast('Link media otomatis masuk preview! 🎬');
+                }
+            });
+        }
+
+        window.handleBungaStoryFileSelect = function(e) {
+            const files = Array.from(e.target.files || []).filter(isImageOrHeicFile);
+            if (!files.length) {
+                showToast('Pilih file gambar (JPG, PNG, GIF, WEBP, atau HEIC) ya!');
+                return;
+            }
+            processBungaStoryImageFiles(files);
+            e.target.value = '';
+        };
+
+        function compressAndPushBungaImageBlob(blob, successToast, allowHeicFallback = true) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const rawDataUrl = ev.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 960;
+                    let w = img.width || maxDim;
+                    let h = img.height || maxDim;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                    draftBungaStoryMedia.push({ url: compressed.startsWith('data:image/') ? compressed : rawDataUrl });
+                    renderDraftBungaStoryMedia();
+                    showToast(successToast || 'Preview foto berhasil ditambahkan! 📸');
+                };
+                img.onerror = async () => {
+                    if (!allowHeicFallback) {
+                        showToast('Format foto tidak bisa dibaca browser. Coba simpan ke JPG/PNG dulu ya!');
+                        return;
+                    }
+                    try {
+                        showToast('Mencoba konversi format foto otomatis... 🔄');
+                        const converted = await convertHeicToJpegBlob(blob);
+                        compressAndPushBungaImageBlob(converted, 'Foto berhasil dikonversi & masuk preview! 📸', false);
+                    } catch {
+                        showToast('Format foto tidak bisa dibaca browser. Coba simpan ke JPG/PNG dulu ya!');
+                    }
+                };
+                img.src = rawDataUrl;
+            };
+            reader.onerror = () => showToast('Gagal memuat file gambar dari perangkat.');
+            reader.readAsDataURL(blob);
+        }
+
+        function processBungaStoryImageFiles(files) {
+            files.forEach(async file => {
+                const isHeic = /\.(heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
+                const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
+
+                if (isGif) {
+                    if (file.size > 750 * 1024) {
+                        showToast('Ukuran GIF >750KB, gunakan GIF lebih ringan ya biar cepat tersimpan.');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        draftBungaStoryMedia.push({ url: ev.target.result });
+                        renderDraftBungaStoryMedia();
+                        showToast('Preview GIF berhasil ditambahkan! ✨');
+                    };
+                    reader.readAsDataURL(file);
+                    return;
+                }
+
+                if (isHeic) {
+                    showToast('Mengonversi foto HEIC otomatis, tunggu sebentar ya... 🔄');
+                    try {
+                        const jpegBlob = await convertHeicToJpegBlob(file);
+                        compressAndPushBungaImageBlob(jpegBlob, 'Foto HEIC berhasil dikonversi & masuk preview! 📸');
+                    } catch (err) {
+                        console.warn('HEIC convert error:', err);
+                        showToast('Gagal mengonversi foto HEIC. Pastikan koneksi internet aktif atau ubah ke JPG dulu ya!');
+                    }
+                    return;
+                }
+
+                compressAndPushBungaImageBlob(file, 'Preview foto berhasil ditambahkan! 📸');
+            });
+        }
+
+        window.toggleBungaInlineVideoDriveInput = function(force) {
+            const bar = document.getElementById('bunga-inline-drive-bar');
+            const show = typeof force === 'boolean' ? force : bar.classList.contains('hidden');
+            bar.classList.toggle('hidden', !show);
+            if (show) document.getElementById('bunga-inline-drive-url').focus();
+        };
+
+        window.addBungaInlineDriveMedia = function() {
+            const input = document.getElementById('bunga-inline-drive-url');
+            const url = input.value.trim();
+            if (!url) return;
+            draftBungaStoryMedia.push({ url });
+            input.value = '';
+            toggleBungaInlineVideoDriveInput(false);
+            renderDraftBungaStoryMedia();
+            showToast('Lampiran ditambahkan ke preview! ✨');
+        };
+
+        window.removeDraftBungaMedia = function(idx) {
+            draftBungaStoryMedia.splice(idx, 1);
+            renderDraftBungaStoryMedia();
+        };
+
+        window.clearDraftBungaMedia = function() {
+            draftBungaStoryMedia = [];
+            renderDraftBungaStoryMedia();
+        };
+
+        function renderDraftBungaStoryMedia() {
+            const outerWrap = document.getElementById('draft-bunga-story-media-wrap');
+            const grid = document.getElementById('draft-bunga-story-media-preview');
+            const countEl = document.getElementById('draft-bunga-story-media-count');
+            if (!outerWrap || !grid) return;
+
+            if (!draftBungaStoryMedia.length) {
+                outerWrap.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+            outerWrap.classList.remove('hidden');
+            if (countEl) countEl.textContent = `📸 Preview Lampiran (${draftBungaStoryMedia.length})`;
+            grid.innerHTML = draftBungaStoryMedia.map((m, i) => `
+                <div class="relative rounded-xl overflow-hidden border theme-subtle h-28 sm:h-32" style="border-color: var(--border-color);">
+                    ${renderMediaEmbedHTML(m.url, true)}
+                    <button type="button" onclick="removeDraftBungaMedia(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs font-bold flex items-center justify-center cursor-pointer shadow" title="Hapus lampiran">×</button>
+                </div>
+            `).join('');
+        }
+
+        function resetBungaStoryFormUI() {
+            editingBungaStoryId = null;
+            const titleEl = document.getElementById('bunga-story-title');
+            const contentEl = document.getElementById('bunga-story-content');
+            const dateEl = document.getElementById('bunga-story-date');
+            const hiddenCb = document.getElementById('bunga-story-hidden-toggle');
+            if (titleEl) titleEl.value = '';
+            if (contentEl) contentEl.value = '';
+            if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+            if (hiddenCb) hiddenCb.checked = false;
+            draftBungaStoryMedia = [];
+            renderDraftBungaStoryMedia();
+            const heading = document.getElementById('bunga-story-form-heading');
+            const submitLabel = document.getElementById('bunga-story-submit-label');
+            const cancelBtn = document.getElementById('bunga-story-cancel-edit-btn');
+            if (heading) heading.textContent = '🌸 Tulis Cerita Bunga Hari Ini';
+            if (submitLabel) submitLabel.textContent = 'Simpan Cerita Bunga';
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+        }
+
+        window.startEditBungaStory = function(id) {
+            if (!isBungaMode) return;
+            const target = bungaStories.find(s => s.id === id);
+            if (!target) return;
+
+            editingBungaStoryId = id;
+            document.getElementById('bunga-story-title').value = target.title || '';
+            document.getElementById('bunga-story-content').value = target.content || '';
+            document.getElementById('bunga-story-date').value = target.date || new Date().toISOString().slice(0, 10);
+            const moodSel = document.getElementById('bunga-story-mood');
+            if (moodSel && target.mood) moodSel.value = target.mood;
+            const hiddenCb = document.getElementById('bunga-story-hidden-toggle');
+            if (hiddenCb) hiddenCb.checked = !!target.hidden;
+
+            draftBungaStoryMedia = Array.isArray(target.media) ? target.media.map(m => ({ ...m })) : [];
+            renderDraftBungaStoryMedia();
+
+            const heading = document.getElementById('bunga-story-form-heading');
+            const submitLabel = document.getElementById('bunga-story-submit-label');
+            const cancelBtn = document.getElementById('bunga-story-cancel-edit-btn');
+            if (heading) heading.textContent = '✏️ Edit Cerita Bunga';
+            if (submitLabel) submitLabel.textContent = 'Simpan Perubahan';
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+            const formEl = document.getElementById('bunga-story-form');
+            if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('bunga-story-content')?.focus(), 250);
+            showToast('Mode edit aktif — ubah teks/foto lalu klik Simpan Perubahan ✏️');
+        };
+
+        window.cancelEditBungaStory = function() {
+            resetBungaStoryFormUI();
+            showToast('Edit cerita dibatalkan.');
+        };
+
+        window.toggleHideBungaStory = async function(id) {
+            if (!isBungaMode) return;
+            const target = bungaStories.find(s => s.id === id);
+            if (!target) return;
+            target.hidden = !target.hidden;
+            if (editingBungaStoryId === id) {
+                const hiddenCb = document.getElementById('bunga-story-hidden-toggle');
+                if (hiddenCb) hiddenCb.checked = target.hidden;
+            }
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            await saveToFirebase({ bungaStories });
+            showToast(target.hidden ? 'Cerita disimpan sebagai draft pribadi 🙈' : 'Cerita ditampilkan kembali 🌸');
+        };
+
+        window.togglePinBungaStory = async function(id) {
+            if (!isBungaMode) return;
+            const target = bungaStories.find(s => s.id === id);
+            if (!target) return;
+            target.pinned = !target.pinned;
+            target.pinnedAt = target.pinned ? Date.now() : null;
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            await saveToFirebase({ bungaStories });
+            showToast(target.pinned ? '📌 Cerita disematkan di paling atas!' : 'Sematkan cerita dilepas.');
+        };
+
+        window.handleSaveBungaStory = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('bunga-story-title').value.trim() || 'Cerita Bunga Hari Ini';
+            const content = document.getElementById('bunga-story-content').value.trim();
+            const date = document.getElementById('bunga-story-date').value || new Date().toISOString().slice(0, 10);
+            const mood = document.getElementById('bunga-story-mood').value;
+            const isHidden = !!document.getElementById('bunga-story-hidden-toggle')?.checked;
+            if (!content) return showToast('Tulis isi ceritanya dulu ya 🌸');
+
+            if (editingBungaStoryId) {
+                const target = bungaStories.find(s => s.id === editingBungaStoryId);
+                if (target) {
+                    target.title = title;
+                    target.content = content;
+                    target.date = date;
+                    target.mood = mood;
+                    target.hidden = isHidden;
+                    target.media = [...draftBungaStoryMedia];
+                    target.editedAt = Date.now();
+                }
+                resetBungaStoryFormUI();
+                saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+                renderBungaStories();
+                await saveToFirebase({ bungaStories });
+                showToast('Perubahan cerita Bunga tersimpan! ✨');
+                return;
+            }
+
+            const newStory = {
+                id: 'bstory-' + Date.now(),
+                title,
+                date,
+                mood,
+                content,
+                hidden: isHidden,
+                media: [...draftBungaStoryMedia],
+                comments: [],
+                createdAt: Date.now()
+            };
+
+            bungaStories.unshift(newStory);
+            expandedBungaStoryIds.add(newStory.id);
+            resetBungaStoryFormUI();
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            await saveToFirebase({ bungaStories });
+            showToast(isHidden ? 'Draft cerita Bunga tersimpan 🙈' : 'Cerita Bunga berhasil disimpan! 🌸');
+        };
+
+        window.handleDeleteBungaStory = async function(id) {
+            if (!isBungaMode) return;
+            if (!confirm('Hapus cerita ini?')) return;
+            bungaStories = bungaStories.filter(s => s.id !== id);
+            if (editingBungaStoryId === id) resetBungaStoryFormUI();
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            await saveToFirebase({ bungaStories });
+            showToast('Cerita Bunga dihapus.');
+        };
+
+        window.handleAddBungaComment = async function(e, storyId) {
+            e.preventDefault();
+            const nameInput = document.getElementById(`bcname-${storyId}`);
+            const textInput = document.getElementById(`bctext-${storyId}`);
+            const author = (nameInput?.value.trim()) || (isBungaMode ? 'Bunga 🌸' : 'Aku');
+            const text = textInput?.value.trim();
+            if (!text) return;
+
+            const storyIdx = bungaStories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1) return;
+
+            const comment = {
+                id: 'bc-' + Date.now(),
+                author,
+                text,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+            bungaStories[storyIdx].comments = [...(bungaStories[storyIdx].comments || []), comment];
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            textInput.value = '';
+            setSyncStatus('saving', 'Menyimpan...');
+            const ok = await saveSubpathToFirebase(`bungaStories/${storyIdx}/comments`, bungaStories[storyIdx].comments);
+            if (ok) {
+                lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
+                await touchFirebaseUpdatedAt();
+                setSyncStatus('synced', 'Tersinkronisasi');
+            } else {
+                setSyncStatus('offline', 'Mode Lokal');
+            }
+            showToast('Komentar terkirim! 💬');
+        };
+
+        window.handleDeleteBungaComment = async function(storyId, commentId) {
+            const storyIdx = bungaStories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1) return;
+            bungaStories[storyIdx].comments = (bungaStories[storyIdx].comments || []).filter(c => c.id !== commentId);
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            setSyncStatus('saving', 'Menyimpan...');
+            const ok = await saveSubpathToFirebase(`bungaStories/${storyIdx}/comments`, bungaStories[storyIdx].comments);
+            if (ok) {
+                lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
+                await touchFirebaseUpdatedAt();
+                setSyncStatus('synced', 'Tersinkronisasi');
+            } else {
+                setSyncStatus('offline', 'Mode Lokal');
+            }
+            showToast('Komentar dihapus.');
+        };
+
+        window.toggleBungaStoryReaction = async function(storyId, emoji) {
+            const storyIdx = bungaStories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1) return;
+            bungaStories[storyIdx].reactions = toggleReactionOnMap(bungaStories[storyIdx].reactions, emoji);
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            const ok = await saveSubpathToFirebase(`bungaStories/${storyIdx}/reactions`, bungaStories[storyIdx].reactions);
+            if (ok) {
+                lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
+                await touchFirebaseUpdatedAt();
+            }
+        };
+
+        window.toggleBungaStoryMediaReaction = async function(storyId, mediaIdx, emoji) {
+            const storyIdx = bungaStories.findIndex(s => s.id === storyId);
+            if (storyIdx === -1 || !Array.isArray(bungaStories[storyIdx].media) || !bungaStories[storyIdx].media[mediaIdx]) return;
+            bungaStories[storyIdx].media[mediaIdx].reactions = toggleReactionOnMap(bungaStories[storyIdx].media[mediaIdx].reactions, emoji);
+            saveLocal(STORAGE_KEYS.bungaStories, bungaStories);
+            renderBungaStories();
+            const ok = await saveSubpathToFirebase(`bungaStories/${storyIdx}/media/${mediaIdx}/reactions`, bungaStories[storyIdx].media[mediaIdx].reactions);
+            if (ok) {
+                lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
+                await touchFirebaseUpdatedAt();
+            }
+        };
+
+        window.toggleBungaStoryExpand = function(storyId) {
+            if (expandedBungaStoryIds.has(storyId)) expandedBungaStoryIds.delete(storyId);
+            else expandedBungaStoryIds.add(storyId);
+            renderBungaStories();
+        };
+
+        function renderBungaStories() {
+            const container = document.getElementById('bunga-stories-list');
+            if (!container) return;
+            const visibleStories = isBungaMode ? bungaStories : bungaStories.filter(s => !s.hidden);
+            const sortedVisible = [...visibleStories].sort((a, b) => {
+                if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+                if (a.pinned && b.pinned) return (b.pinnedAt || 0) - (a.pinnedAt || 0);
+                return 0;
+            });
+
+            if (!sortedVisible.length) {
+                container.innerHTML = `
+                    <div class="theme-card rounded-3xl p-8 text-center space-y-2">
+                        <div class="text-3xl">🌸</div>
+                        <p class="text-sm font-black">${isBungaMode ? 'Belum ada cerita dari kamu hari ini' : 'Bunga belum menulis cerita di sini'}</p>
+                        <p class="text-xs text-muted">${isBungaMode ? 'Yuk tulis cerita harianmu, curhatan, atau tempel foto/GIF di kotak atas!' : 'Kalau Bunga udah nulis cerita barunya, bakal langsung muncul di sini & masuk notifikasi kamu 🔔'}</p>
+                    </div>`;
+                return;
+            }
+
+            const defaultCommentName = isBungaMode ? 'Bunga 🌸' : 'Aku';
+
+            container.innerHTML = sortedVisible.map(s => {
+                const isExpanded = expandedBungaStoryIds.has(s.id);
+                return `
+                <article class="theme-card rounded-3xl ${isExpanded ? 'p-5 sm:p-6 space-y-4' : 'p-4 sm:p-5'} ${s.hidden ? 'opacity-80 border-dashed' : ''} transition-all" ${s.pinned ? 'style="border-color: var(--accent);"' : ''}>
+                    <div class="flex items-start justify-between gap-3">
+                        <div onclick="toggleBungaStoryExpand('${escapeHtml(s.id)}')" class="min-w-0 flex-1 cursor-pointer select-none group">
+                            <div class="flex items-center gap-2 flex-wrap mb-1">
+                                ${s.pinned ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-btn-primary">📌 Disematkan</span>` : ''}
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(s.mood || '🌸 Cerita Bunga')}</span>
+                                <span class="text-xs font-semibold text-muted">${formatDateIndo(s.date)}${s.createdAt ? ` • 🕒 ${formatStoryUploadTime(s.createdAt)}` : ''}${s.editedAt ? ` (diedit ${formatStoryUploadTime(s.editedAt)})` : ''}</span>
+                                ${s.hidden ? `<span class="bunga-only px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600">🙈 Draft Pribadi</span>` : ''}
+                            </div>
+                            <h3 class="text-base sm:text-lg font-black tracking-tight group-hover:underline">${escapeHtml(s.title)}</h3>
+                            <p class="text-[11px] font-bold text-muted mt-1 flex items-center gap-1">
+                                <span>${isExpanded ? 'Klik judul untuk tutup ▴' : 'Klik judul untuk baca selengkapnya ▾'}</span>
+                            </p>
+                        </div>
+                        <div class="bunga-only flex items-center gap-1.5 shrink-0">
+                            <button onclick="event.stopPropagation(); togglePinBungaStory('${escapeHtml(s.id)}')" class="p-2 rounded-xl cursor-pointer transition-all ${s.pinned ? 'theme-btn-primary shadow-sm' : 'theme-btn-secondary text-muted hover:opacity-100'}" title="${s.pinned ? 'Lepas sematan (Unpin)' : 'Sematkan di paling atas (Pin)'}">
+                                <i data-lucide="pin" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); startEditBungaStory('${escapeHtml(s.id)}')" class="p-2 rounded-xl theme-btn-secondary text-muted hover:opacity-100 cursor-pointer" title="Edit Cerita">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); toggleHideBungaStory('${escapeHtml(s.id)}')" class="p-2 rounded-xl theme-btn-secondary cursor-pointer ${s.hidden ? 'text-amber-600' : 'text-muted'}" title="${s.hidden ? 'Tampilkan cerita' : 'Simpan sebagai draft sementara'}">
+                                <i data-lucide="${s.hidden ? 'eye' : 'eye-off'}" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="event.stopPropagation(); handleDeleteBungaStory('${escapeHtml(s.id)}')" class="p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Cerita">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    ${isExpanded ? `
+                        <div class="pt-3 border-t space-y-4" style="border-color: var(--border-color);">
+                            <p class="text-sm leading-relaxed whitespace-pre-line">${escapeHtml(s.content)}</p>
+
+                            ${renderReactionBarHTML(s.reactions, em => `toggleBungaStoryReaction('${escapeHtml(s.id)}', '${em}')`, 'Reaksi tulisan:')}
+
+                            ${Array.isArray(s.media) && s.media.length ? `
+                                <div class="grid grid-cols-1 ${s.media.length > 1 ? 'sm:grid-cols-2' : ''} gap-3">
+                                    ${s.media.map((m, mIdx) => `
+                                        <div class="rounded-2xl overflow-hidden border flex flex-col" style="border-color: var(--border-color);">
+                                            <div class="flex-1">${renderMediaEmbedHTML(m.url, false)}</div>
+                                            ${renderReactionBarHTML(m.reactions, em => `toggleBungaStoryMediaReaction('${escapeHtml(s.id)}', ${mIdx}, '${em}')`, 'Reaksi media:', true)}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+
+                            <div class="pt-3.5 border-t space-y-3" style="border-color: var(--border-color);">
+                                <p class="text-xs font-extrabold text-muted flex items-center gap-1.5">
+                                    <i data-lucide="message-circle-heart" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                                    <span>Komentar (${(s.comments || []).length})</span>
+                                </p>
+                                <div class="space-y-2">
+                                    ${(s.comments || []).map(c => `
+                                        <div class="p-2.5 rounded-2xl theme-subtle text-xs flex items-start justify-between gap-2">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex items-center gap-2 mb-0.5">
+                                                    <span class="font-extrabold">${escapeHtml(c.author)}</span>
+                                                    <span class="text-[10px] text-muted">${escapeHtml(c.time || '')}</span>
+                                                </div>
+                                                <p class="leading-relaxed">${escapeHtml(c.text)}</p>
+                                            </div>
+                                            <button onclick="handleDeleteBungaComment('${escapeHtml(s.id)}', '${escapeHtml(c.id)}')" class="p-1 text-muted hover:text-red-500 cursor-pointer shrink-0" title="Hapus Komentar">
+                                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <form onsubmit="handleAddBungaComment(event, '${escapeHtml(s.id)}')" class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="bcname-${escapeHtml(s.id)}" value="${defaultCommentName}" placeholder="Nama..." class="sm:w-32 px-3 py-2 rounded-xl text-xs font-bold theme-input">
+                                    <div class="flex-1 flex gap-2">
+                                        <input type="text" id="bctext-${escapeHtml(s.id)}" required placeholder="Tulis balasan atau komentar..." class="flex-1 px-3 py-2 rounded-xl text-xs theme-input">
+                                        <button type="submit" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-extrabold cursor-pointer shrink-0">Kirim</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    ` : ''}
+                </article>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // =========================================
         // 8. TAB 2: GALERI VIDEO & FILM 🎬
         // =========================================
         const MAX_DIRECT_VIDEO_BYTES = 8 * 1024 * 1024; // 8 MB batas aman upload langsung ke Firebase RTDB
@@ -4708,10 +5438,13 @@
             const now = new Date();
             document.getElementById('header-date-short').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
             document.getElementById('story-date').value = now.toISOString().slice(0, 10);
+            const bungaDateEl = document.getElementById('bunga-story-date');
+            if (bungaDateEl) bungaDateEl.value = now.toISOString().slice(0, 10);
 
             audioEl.volume = 0.8;
             renderWelcomeQuote();
             setupStoryDropzone();
+            setupBungaStoryDropzone();
             setupVideoDropzone();
             applyModeUI();
             renderDailyCat();
@@ -4720,6 +5453,7 @@
             loadTrackAtIndex(initialTrackIdx, false);
             updateShuffleUI();
             renderStories();
+            renderBungaStories();
             renderVideos();
             renderBungaVisitPanel();
             renderOwnerVisitPanel();

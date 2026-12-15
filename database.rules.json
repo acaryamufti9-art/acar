@@ -206,6 +206,93 @@
           }
         }
       },
+      "bungaStories": {
+        ".write": "auth != null",
+        "$idx": {
+          ".validate": "newData.hasChildren(['id', 'title', 'content'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "content": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 50000"
+          },
+          "date": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "mood": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "hidden": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pinned": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pinnedAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "editedAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "media": {
+            "$mIdx": {
+              ".validate": "newData.hasChildren(['url'])",
+              "url": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1500000"
+              },
+              "reactions": {
+                ".write": "auth != null",
+                "$emoji": {
+                  "$uIdx": {
+                    ".validate": "newData.isString() && newData.val().length <= 40"
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "comments": {
+            ".write": "auth != null",
+            "$cIdx": {
+              ".validate": "newData.hasChildren(['author', 'text'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 64"
+              },
+              "author": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 50"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 2000"
+              },
+              "time": {
+                ".validate": "newData.isString() && newData.val().length <= 30"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "reactions": {
+            ".write": "auth != null",
+            "$emoji": {
+              "$uIdx": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
       "videos": {
         ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
         "$idx": {
