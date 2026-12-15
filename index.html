@@ -1022,6 +1022,9 @@
                     <div id="tpp1-module-body" class="hidden pt-3 mt-3 border-t" style="border-color: var(--border-color);"></div>
                 </article>
 
+                <!-- Modul HTML Lengkap Otomatis dari Google Drive -->
+                <div id="study-modules-list" class="space-y-4"></div>
+
                 <div id="study-quizzes-list" class="space-y-4"></div>
             </div>
 
@@ -1567,6 +1570,7 @@
             studyMaterials: 'jurnal_bunga_study_materials_v1',
             studyQuizzes: 'jurnal_bunga_study_quizzes_v1',
             studyResults: 'jurnal_bunga_study_results_v1',
+            studyModules: 'jurnal_bunga_study_modules_v1',
             bungaStories: 'jurnal_bunga_bunga_stories_v1',
             wishlistItems: 'jurnal_bunga_wishlist_v1',
             pomodoro: 'jurnal_bunga_pomodoro_v1',
@@ -2038,6 +2042,7 @@
         let studyMaterials = loadLocal(STORAGE_KEYS.studyMaterials, []);
         let studyQuizzes = loadLocal(STORAGE_KEYS.studyQuizzes, []);
         let studyResults = loadLocal(STORAGE_KEYS.studyResults, []);
+        let studyModules = loadLocal(STORAGE_KEYS.studyModules, []);
         let wishlistItems = loadLocal(STORAGE_KEYS.wishlistItems, []);
         let activeWishlistFilter = 'all';
         let activeQuizAnswers = {};
@@ -2394,6 +2399,12 @@
                     if (JSON.stringify(remoteQuizzes) !== JSON.stringify(studyQuizzes)) {
                         studyQuizzes = remoteQuizzes;
                         saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
+                        studyChanged = true;
+                    }
+                    const remoteModules = normalizeRemoteList(data.studyModules);
+                    if (JSON.stringify(remoteModules) !== JSON.stringify(studyModules)) {
+                        studyModules = remoteModules;
+                        saveLocal(STORAGE_KEYS.studyModules, studyModules);
                         studyChanged = true;
                     }
                     const remoteResults = normalizeRemoteList(data.studyResults);
@@ -3581,8 +3592,74 @@
             `).join('');
         }
 
+        const expandedModuleIds = new Set();
+
+        window.toggleStudyModule = function(modId) {
+            if (expandedModuleIds.has(modId)) expandedModuleIds.delete(modId);
+            else expandedModuleIds.add(modId);
+            renderStudyModules();
+        };
+
+        window.deleteStudyModule = async function(modId) {
+            if (isBungaMode) return;
+            studyModules = (studyModules || []).filter(m => m.id !== modId);
+            expandedModuleIds.delete(modId);
+            saveLocal(STORAGE_KEYS.studyModules, studyModules);
+            renderStudyModules();
+            await saveToFirebase({ studyModules });
+            showToast('Modul belajar dihapus dari daftar.');
+        };
+
+        function renderStudyModules() {
+            const box = document.getElementById('study-modules-list');
+            if (!box) return;
+            const list = Array.isArray(studyModules) ? studyModules : [];
+            if (!list.length) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = list.map(mod => {
+                const isExpanded = expandedModuleIds.has(mod.id);
+                const safeUrl = escapeHtml(mod.url || '');
+                const filesNote = Array.isArray(mod.files) && mod.files.length ? `${mod.files.length} file materi` : '';
+                const metaText = mod.meta || filesNote || 'Modul Interaktif';
+                return `
+                    <article class="theme-card rounded-3xl ${isExpanded ? 'p-4 sm:p-6 space-y-3' : 'p-4 sm:p-5'} transition-all" style="border-color: var(--accent);">
+                        <div class="flex items-start justify-between gap-3">
+                            <div onclick="toggleStudyModule('${escapeHtml(mod.id)}')" class="min-w-0 flex-1 cursor-pointer select-none group">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-btn-primary">📚 Modul Lengkap</span>
+                                    ${mod.subject ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(mod.subject)}</span>` : ''}
+                                    <span class="text-xs font-semibold text-muted">${escapeHtml(metaText)}</span>
+                                </div>
+                                <h4 class="text-base sm:text-lg font-black tracking-tight group-hover:underline">${escapeHtml(mod.title || 'Modul Belajar UAS')}</h4>
+                                <p class="text-[11px] font-bold text-muted mt-1 flex items-center gap-1">
+                                    <span>${isExpanded ? 'Klik judul untuk tutup ▴' : 'Klik judul untuk buka materi, flashcard & soal ▾'}</span>
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-extrabold hover:opacity-90" title="Buka di tab baru layar penuh">
+                                    Layar Penuh ↗
+                                </a>
+                                <button type="button" onclick="event.stopPropagation(); deleteStudyModule('${escapeHtml(mod.id)}')" class="owner-only p-2 rounded-xl theme-btn-secondary text-muted hover:text-red-500 cursor-pointer" title="Hapus Modul">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${isExpanded ? `
+                            <div class="pt-3 border-t" style="border-color: var(--border-color);">
+                                <iframe src="${safeUrl}" title="${escapeHtml(mod.title || 'Modul Belajar UAS')}" loading="lazy" class="w-full rounded-2xl border" style="height: 78vh; min-height: 540px; border-color: var(--border-color); background-color: #fff5f7;"></iframe>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
         function renderStudySection() {
             renderStudyMaterials();
+            renderStudyModules();
             renderStudyQuizzes();
             renderStudyResults();
         }

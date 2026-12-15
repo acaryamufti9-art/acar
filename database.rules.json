@@ -439,6 +439,38 @@
           }
         }
       },
+      "studyModules": {
+        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        "$idx": {
+          ".validate": "newData.hasChildren(['id', 'title', 'url', 'createdAt'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+          },
+          "subject": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "meta": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "url": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "files": {
+            "$fIdx": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            }
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
       "wishlistItems": {
         ".write": "auth != null",
         "$idx": {
