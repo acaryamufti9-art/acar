@@ -393,10 +393,10 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="text-sm sm:text-base font-black tracking-tight truncate">Untuk Bunga 🌸</h1>
-                        <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold theme-subtle text-muted shrink-0" title="Status sinkronisasi Firebase Realtime Database">
+                        <button type="button" id="sync-status-badge" onclick="forceRefreshFromFirebase()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold theme-subtle text-muted shrink-0 cursor-pointer hover:opacity-80" title="Status sinkronisasi Firebase (klik untuk muat ulang paksa)">
                             <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                             <span id="sync-status-text" class="hidden sm:inline">Menyambungkan...</span>
-                        </span>
+                        </button>
                     </div>
                     <p id="header-date-short" class="text-[11px] font-semibold text-muted truncate">Jurnal Harian & Kucing</p>
                 </div>
@@ -2157,9 +2157,20 @@
             } catch {}
         }
 
-        async function syncFromFirebase(isInitial = false) {
+        window.forceRefreshFromFirebase = async function() {
+            setSyncStatus('saving', 'Memuat ulang...');
+            lastRemoteUpdatedAt = null;
+            lastRemoteStoriesHash = '';
+            lastRemoteBungaStoriesHash = '';
+            lastRemoteVideosHash = '';
+            saveLocal(STORAGE_KEYS.lastUpdatedAt, null);
+            const ok = await syncFromFirebase(true, true);
+            showToast(ok ? 'Data terbaru berhasil dimuat dari Firebase! ✅' : 'Gagal memuat ulang. Cek koneksi internet ya.');
+        };
+
+        async function syncFromFirebase(isInitial = false, forceFull = false) {
             if (pendingCloudSaves > 0) return false;
-            if (!isInitial && document.hidden && !shouldAllowOwnerBgPoll()) return false;
+            if (!isInitial && !forceFull && document.hidden && !shouldAllowOwnerBgPoll()) return false;
             try {
                 const hasLocalCache = lastRemoteUpdatedAt !== null && (
                     (Array.isArray(stories) && stories.length > 0) ||
@@ -2168,33 +2179,46 @@
                     (Array.isArray(wishlistItems) && wishlistItems.length > 0) ||
                     (Array.isArray(bungaReactions) && bungaReactions.length > 0)
                 );
-                if (lastRemoteUpdatedAt !== null && (!isInitial || hasLocalCache)) {
+                if (!forceFull && lastRemoteUpdatedAt !== null && (!isInitial || hasLocalCache)) {
                     const tsRes = await firebaseFetch(`${RTDB_BASE_URL}/updatedAt.json`, { cache: 'no-store' });
                     if (!tsRes.ok) throw new Error('HTTP ' + tsRes.status);
                     const remoteUpdatedAt = await tsRes.json();
                     if (remoteUpdatedAt !== null && remoteUpdatedAt === lastRemoteUpdatedAt) {
+                        let cacheValid = true;
                         if (isInitial) {
-                            lastRemoteStoriesHash = JSON.stringify(stories);
-                            lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
-                            lastRemoteVideosHash = JSON.stringify(videos);
-                            lastRemoteSettingsHash = JSON.stringify({
-                                playlist: Array.isArray(playlist) && playlist.length > 0 ? playlist : null,
-                                customCatGifs: customCatGifs || {},
-                                ownerPin: ownerPin || null
-                            });
-                            await syncBungaVisitsOnly(true);
-                            if (!isBungaMode) { await syncOwnerVisitsOnly(true); }
-                        } else {
-                            syncPollTick += 1;
-                            if (!isBungaMode && syncPollTick % 2 === 0) {
-                                await syncBungaVisitsOnly();
-                            }
-                            if (syncPollTick % 4 === 0) {
-                                await syncStudyQuizzesIfChanged();
-                            }
+                            try {
+                                const stShallowRes = await firebaseFetch(`${RTDB_BASE_URL}/stories.json?shallow=true`, { cache: 'no-store' });
+                                if (stShallowRes.ok) {
+                                    const stShallow = await stShallowRes.json();
+                                    const remoteCount = stShallow && typeof stShallow === 'object' ? Object.keys(stShallow).length : 0;
+                                    if (remoteCount !== stories.length) cacheValid = false;
+                                }
+                            } catch {}
                         }
-                        setSyncStatus('synced', 'Tersinkronisasi');
-                        return true;
+                        if (cacheValid) {
+                            if (isInitial) {
+                                lastRemoteStoriesHash = JSON.stringify(stories);
+                                lastRemoteBungaStoriesHash = JSON.stringify(bungaStories);
+                                lastRemoteVideosHash = JSON.stringify(videos);
+                                lastRemoteSettingsHash = JSON.stringify({
+                                    playlist: Array.isArray(playlist) && playlist.length > 0 ? playlist : null,
+                                    customCatGifs: customCatGifs || {},
+                                    ownerPin: ownerPin || null
+                                });
+                                await syncBungaVisitsOnly(true);
+                                if (!isBungaMode) { await syncOwnerVisitsOnly(true); }
+                            } else {
+                                syncPollTick += 1;
+                                if (!isBungaMode && syncPollTick % 2 === 0) {
+                                    await syncBungaVisitsOnly();
+                                }
+                                if (syncPollTick % 4 === 0) {
+                                    await syncStudyQuizzesIfChanged();
+                                }
+                            }
+                            setSyncStatus('synced', 'Tersinkronisasi');
+                            return true;
+                        }
                     }
                 }
 
@@ -2213,7 +2237,7 @@
 
                 if (data && typeof data === 'object') {
                     // 1. Cerita & Komentar (pertahankan input komentar yang sedang diketik)
-                    const remoteStories = Array.isArray(data.stories) ? data.stories : [];
+                    const remoteStories = normalizeRemoteList(data.stories);
                     const storiesHash = JSON.stringify(remoteStories);
                     if (storiesHash !== lastRemoteStoriesHash) {
                         const activeEl = document.activeElement;
@@ -2227,7 +2251,7 @@
                     }
 
                     // 1B. Cerita Harian Khusus Bunga
-                    const remoteBungaStories = Array.isArray(data.bungaStories) ? data.bungaStories : [];
+                    const remoteBungaStories = normalizeRemoteList(data.bungaStories);
                     const bungaStoriesHash = JSON.stringify(remoteBungaStories);
                     if (bungaStoriesHash !== lastRemoteBungaStoriesHash) {
                         const activeEl = document.activeElement;
@@ -2241,7 +2265,7 @@
                     }
 
                     // 2. Galeri Video
-                    const remoteVideos = Array.isArray(data.videos) ? data.videos : [];
+                    const remoteVideos = normalizeRemoteList(data.videos);
                     const videosHash = JSON.stringify(remoteVideos);
                     if (videosHash !== lastRemoteVideosHash) {
                         lastRemoteVideosHash = videosHash;
