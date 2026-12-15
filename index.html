@@ -992,6 +992,37 @@
                 </div>
             </div>
 
+            <!-- PANDUAN UPLOAD MATERI UNTUK BUNGA 📂 -->
+            <div id="study-upload-guide-card" class="theme-card rounded-3xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-start justify-between gap-3 flex-wrap">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm sm:text-base font-black flex items-center gap-1.5">
+                            <span>📂</span>
+                            <span>Mau Bikin Modul Belajar &amp; Soal Otomatis?</span>
+                        </h3>
+                        <p class="text-[11px] text-muted mt-0.5">Upload file materimu ke folder Google Drive — nanti otomatis dirangkum jadi bab, flashcard, &amp; kuis di bawah ✨</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a href="https://drive.google.com/drive/folders/1JjJw88QPTEbYZkuXM6RcvGGrdv5PMPlK" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-2xl theme-btn-primary text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm">
+                            <span>📂 Upload ke Drive</span>
+                            <span>↗</span>
+                        </a>
+                        <button type="button" id="study-guide-toggle-btn" onclick="toggleStudyGuide()" class="px-3 py-2 rounded-2xl theme-btn-secondary text-[11px] font-extrabold cursor-pointer">
+                            Cara Upload ▾
+                        </button>
+                    </div>
+                </div>
+
+                <div id="study-upload-guide-steps" class="hidden pt-3 border-t space-y-2.5 text-xs leading-relaxed" style="border-color: var(--border-color);">
+                    <ol class="space-y-2 list-decimal list-inside">
+                        <li>Klik tombol <strong>📂 Upload ke Drive ↗</strong> di atas untuk langsung masuk ke folder <strong>Buat Kamu Bunga</strong>.</li>
+                        <li>Upload file materi kamu (mendukung <strong>PDF, PPTX, DOCX, Google Docs/Slides, atau foto catatan</strong>). Kalau ada beberapa file dalam 1 mata kuliah, <strong>upload sekaligus berdekatan</strong> supaya otomatis digabung jadi 1 modul lengkap!</li>
+                        <li>Tunggu otomatis diproses — setelah selesai upload (jeda ±5 menit), sistem otomatis bikin rangkuman per bab, flashcard, dan latihan soal tiap <strong>30 menit</strong>.</li>
+                        <li>Kalau sudah diproses, <strong>refresh halaman</strong> (atau klik badge hijau <strong>Tersinkronisasi</strong> di bagian atas) — modul barumu bakal langsung muncul di daftar <strong>📝 Latihan Soal &amp; Kuis UAS</strong> di bawah 🌸</li>
+                    </ol>
+                </div>
+            </div>
+
             <!-- Daftar Paket Latihan Soal Interaktif -->
             <div class="space-y-4">
                 <div class="flex items-center justify-between">
@@ -3435,6 +3466,15 @@
 
         const hiddenSummaryQuizIds = new Set();
         const expandedQuizIds = new Set();
+
+        window.toggleStudyGuide = function() {
+            const steps = document.getElementById('study-upload-guide-steps');
+            const btn = document.getElementById('study-guide-toggle-btn');
+            if (!steps) return;
+            const willOpen = steps.classList.contains('hidden');
+            steps.classList.toggle('hidden', !willOpen);
+            if (btn) btn.textContent = willOpen ? 'Tutup Panduan ▴' : 'Cara Upload ▾';
+        };
 
         window.toggleTpp1Module = function() {
             const body = document.getElementById('tpp1-module-body');
