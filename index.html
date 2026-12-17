@@ -1559,16 +1559,13 @@
         };
 
         const DEFAULT_PLAYLIST = [
-            { title: "Akad", url: "musik/01_akad.m4a", theme: "sakura" },
-            { title: "Untuk Perempuan Yang Sedang Di Pelukan", url: "musik/02_untuk_perempuan_yang_sedang_di_pelukan.m4a", theme: "sakura" },
-            { title: "Menuju Senja", url: "musik/03_menuju_senja.m4a", theme: "senja" },
-            { title: "Resah", url: "musik/04_resah.m4a", theme: "hujan" },
-            { title: "Berjalanlah (feat. Natlia)", url: "musik/05_berjalanlah.m4a", theme: "pagi" },
-            { title: "Di Ujung Malam", url: "musik/06_di_ujung_malam.m4a", theme: "malam" },
-            { title: "Mari Bercerita (feat. Ichamalia)", url: "musik/07_mari_bercerita.m4a", theme: "pagi" },
-            { title: "Menunggu Untuk Bertemu", url: "musik/08_menunggu_untuk_bertemu.m4a", theme: "sakura" },
-            { title: "Puan Bermain Hujan", url: "musik/09_puan_bermain_hujan.m4a", theme: "hujan" },
-            { title: "Rahasia", url: "musik/10_rahasia.m4a", theme: "malam" },
+            { title: "Betapa Ku Cinta Padamu", url: "musik/01_betapa_ku_cinta_padamu.mp3", theme: "sakura" },
+            { title: "Bunga", url: "musik/02_bunga.mp3", theme: "pagi" },
+            { title: "Cinta Sejati", url: "musik/03_cinta_sejati.mp3", theme: "senja" },
+            { title: "Dara", url: "musik/04_dara.mp3", theme: "malam" },
+            { title: "Persembahan Dari Masa Lalu", url: "musik/05_persembahan_dari_masa_lalu.mp3", theme: "hujan" },
+            { title: "Saat Ingin Denganmu", url: "musik/06_saat_ingin_denganmu.mp3", theme: "sakura" },
+            { title: "Tentang Bunga", url: "musik/07_tentang_bunga.mp3", theme: "senja" },
             { title: "Aku Makin Cinta", url: "musik/11_aku_makin_cinta.mp3", theme: "sakura" },
             { title: "Dia", url: "musik/12_dia.mp3", theme: "senja" },
             { title: "Dilanda Cinta", url: "musik/13_dilanda_cinta.mp3", theme: "sakura" },
@@ -1584,8 +1581,9 @@
         function isLegacy20Playlist(list) {
             if (!Array.isArray(list)) return false;
             const isOld20 = list.length === 20 && list[0]?.url === 'musik/01_akad.m4a' && list[19]?.url === 'musik/20_resah.m4a';
+            const isOld20Payung = list.length === 20 && list[0]?.url === 'musik/01_akad.m4a' && list[19]?.url === 'musik/20_tirai.mp3';
             const isOld27 = list.length === 27 && list[0]?.url === 'musik/01_akad.m4a' && list[26]?.url === 'musik/27_untuk_perempuan_yang_sedang_di_pelukan.m4a';
-            return isOld20 || isOld27;
+            return isOld20 || isOld20Payung || isOld27;
         }
 
         const STORAGE_KEYS = {
