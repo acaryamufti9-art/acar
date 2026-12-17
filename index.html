@@ -645,7 +645,7 @@
                     </button>
                 </div>
             </div>
-            <div id="visit-history-box" class="hidden pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
+            <div id="visit-history-box" class="hidden pt-2.5 border-t space-y-1.5 max-h-64 overflow-y-auto pr-1" style="border-color: var(--border-color);"></div>
 
             <!-- PENGHITUNG KUNJUNGAN PEMILIK -->
             <div class="pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
@@ -667,7 +667,7 @@
                         </button>
                     </div>
                 </div>
-                <div id="owner-visit-history-box" class="hidden pt-2 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
+                <div id="owner-visit-history-box" class="hidden pt-2 border-t space-y-1.5 max-h-64 overflow-y-auto pr-1" style="border-color: var(--border-color);"></div>
             </div>
         </section>
 
@@ -2129,36 +2129,32 @@
         }
 
         function normalizeDailyBungaVisits(raw) {
-            const todayKey = getLocalDateKey();
             const empty = { count: 0, lastSeen: null, lastActiveAt: null, history: [] };
             if (!raw || typeof raw !== 'object') return empty;
-            const rawHist = normalizeRemoteList(raw.history);
-            const todayHist = rawHist.filter(item => item && item.ts && getLocalDateKey(item.ts) === todayKey).slice(0, 15);
-            const lastSeenToday = raw.lastSeen && getLocalDateKey(raw.lastSeen) === todayKey ? raw.lastSeen : null;
-            const lastActiveToday = raw.lastActiveAt && getLocalDateKey(raw.lastActiveAt) === todayKey ? raw.lastActiveAt : null;
-            if (!lastSeenToday && todayHist.length === 0) return empty;
+            const validHist = normalizeRemoteList(raw.history).filter(item => item && item.ts).slice(0, 100);
+            const lastSeen = raw.lastSeen || (validHist[0] ? validHist[0].ts : null);
+            const lastActiveAt = raw.lastActiveAt || lastSeen || (validHist[0] ? validHist[0].ts : null);
             const rawCount = Number(raw.count) || 0;
+            if (rawCount === 0 && !lastSeen && validHist.length === 0) return empty;
             return {
-                count: Math.max(rawCount, todayHist.length),
-                lastSeen: lastSeenToday || (todayHist[0] ? todayHist[0].ts : null),
-                lastActiveAt: lastActiveToday || lastSeenToday || (todayHist[0] ? todayHist[0].ts : null),
-                history: todayHist
+                count: Math.max(rawCount, validHist.length),
+                lastSeen,
+                lastActiveAt,
+                history: validHist
             };
         }
 
         function normalizeDailyOwnerVisits(raw) {
-            const todayKey = getLocalDateKey();
             const empty = { count: 0, lastSeen: null, history: [] };
             if (!raw || typeof raw !== 'object') return empty;
-            const rawHist = normalizeRemoteList(raw.history);
-            const todayHist = rawHist.filter(item => item && item.ts && getLocalDateKey(item.ts) === todayKey).slice(0, 15);
-            const lastSeenToday = raw.lastSeen && getLocalDateKey(raw.lastSeen) === todayKey ? raw.lastSeen : null;
-            if (!lastSeenToday && todayHist.length === 0) return empty;
+            const validHist = normalizeRemoteList(raw.history).filter(item => item && item.ts).slice(0, 100);
+            const lastSeen = raw.lastSeen || (validHist[0] ? validHist[0].ts : null);
             const rawCount = Number(raw.count) || 0;
+            if (rawCount === 0 && !lastSeen && validHist.length === 0) return empty;
             return {
-                count: Math.max(rawCount, todayHist.length),
-                lastSeen: lastSeenToday || (todayHist[0] ? todayHist[0].ts : null),
-                history: todayHist
+                count: Math.max(rawCount, validHist.length),
+                lastSeen,
+                history: validHist
             };
         }
 
@@ -2596,25 +2592,25 @@
             if (count === 0) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
                 dot.style.backgroundColor = '';
-                headline.textContent = 'Hari ini belum dibuka lewat link Bunga';
-                sub.textContent = 'Otomatis tercatat & reset tiap ganti hari (link ?mode=bunga)';
-                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan hari ini.</p>';
+                headline.textContent = 'Belum pernah dibuka lewat link Bunga';
+                sub.textContent = 'Otomatis tercatat setiap kali link Mode Bunga (?mode=bunga) dibuka';
+                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan.</p>';
                 return;
             }
 
-            const list = Array.isArray(bungaVisits.history) ? bungaVisits.history.slice(0, 10) : [];
+            const list = Array.isArray(bungaVisits.history) ? bungaVisits.history.slice(0, 50) : [];
             const latestDur = list[0] && typeof list[0].durationSec === 'number' ? ` • Durasi: ${formatVisitDuration(list[0].durationSec)}` : '';
 
             if (isActiveNow) {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
                 dot.style.backgroundColor = '';
-                headline.textContent = `🟢 Sedang dibuka Bunga sekarang • Hari ini ${count}× dibuka`;
+                headline.textContent = `🟢 Sedang dibuka Bunga sekarang • Total ${count}× dibuka`;
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
                 dot.style.backgroundColor = 'var(--accent)';
-                headline.textContent = `🌸 Hari ini dibuka ${count}× oleh Bunga`;
+                headline.textContent = `🌸 Total dibuka ${count}× oleh Bunga`;
             }
-            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}${latestDur} • Reset tiap ganti hari`;
+            sub.textContent = `Terakhir dibuka: ${formatVisitTimestamp(lastSeen)}${latestDur}`;
 
             historyBox.innerHTML = list.length ? list.map((item, idx) => `
                 <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
@@ -2650,21 +2646,21 @@
             const count = Number(ownerVisits?.count) || 0;
             const lastSeen = ownerVisits?.lastSeen || null;
             if (count === 0) {
-                headline.textContent = '👤 Hari ini kamu belum tercatat membuka link ini';
-                sub.textContent = 'Otomatis tercatat & reset tiap ganti hari (Mode Pemilik)';
-                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik hari ini.</p>';
+                headline.textContent = '👤 Kamu belum tercatat membuka link ini';
+                sub.textContent = 'Otomatis tercatat setiap kali link utama (Mode Pemilik) dibuka';
+                historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik.</p>';
                 return;
             }
 
-            headline.textContent = `👤 Hari ini kamu buka link ini ${count}×`;
-            sub.textContent = `Terakhir kamu buka: ${formatVisitTimestamp(lastSeen)} • Reset tiap ganti hari`;
-            const list = Array.isArray(ownerVisits.history) ? ownerVisits.history.slice(0, 10) : [];
+            headline.textContent = `👤 Total kamu buka link ini ${count}×`;
+            sub.textContent = `Terakhir kamu buka: ${formatVisitTimestamp(lastSeen)}`;
+            const list = Array.isArray(ownerVisits.history) ? ownerVisits.history.slice(0, 50) : [];
             historyBox.innerHTML = list.length ? list.map((item, idx) => `
                 <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] px-2.5 py-1.5 rounded-xl theme-subtle">
                     <span class="font-bold">${idx + 1}. ${formatVisitTimestamp(item.ts)}</span>
                     <span class="text-muted font-semibold">Mode Pemilik 🔓</span>
                 </div>
-            `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik hari ini.</p>';
+            `).join('') : '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan pemilik.</p>';
         }
 
         window.toggleOwnerVisitHistory = function() {
@@ -2689,7 +2685,7 @@
             ownerVisits = {
                 count: (Number(ownerVisits.count) || 0) + 1,
                 lastSeen: now,
-                history: [{ ts: now }, ...prevHistory].slice(0, 15)
+                history: [{ ts: now }, ...prevHistory].slice(0, 100)
             };
             saveLocal(STORAGE_KEYS.ownerVisits, ownerVisits);
             renderOwnerVisitPanel();
@@ -2699,19 +2695,6 @@
         function tickActiveVisitDuration() {
             if (!openedInBungaMode || !currentVisitTs) return;
             const now = Date.now();
-            if (getLocalDateKey(currentVisitTs) !== getLocalDateKey(now)) {
-                currentVisitTs = now;
-                visitActiveSeconds = 0;
-                visitLastTickMs = now;
-                bungaVisits = {
-                    count: 1,
-                    lastSeen: now,
-                    lastActiveAt: now,
-                    history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }]
-                };
-                saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
-                return;
-            }
             if (!document.hidden && visitLastTickMs) {
                 const delta = Math.max(0, Math.min(60, (now - visitLastTickMs) / 1000));
                 visitActiveSeconds += delta;
@@ -2746,7 +2729,7 @@
                 count: (Number(bungaVisits.count) || 0) + 1,
                 lastSeen: now,
                 lastActiveAt: now,
-                history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }, ...prevHistory].slice(0, 15)
+                history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }, ...prevHistory].slice(0, 100)
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
             await saveSubpathToFirebase('bungaVisits', bungaVisits);
