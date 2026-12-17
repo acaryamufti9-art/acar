@@ -355,12 +355,12 @@
             <div class="absolute -top-6 -right-6 text-6xl opacity-15 select-none">🌸</div>
             <div class="absolute -bottom-6 -left-6 text-6xl opacity-15 select-none">🐾</div>
 
-            <!-- GIF Sambutan Lucu dari Internet (dengan fallback otomatis) -->
+            <!-- GIF Sambutan Acak dari Koleksi Lokal (dengan fallback otomatis) -->
             <div class="w-36 h-36 mx-auto mb-4 relative flex items-center justify-center">
                 <span class="float-particle absolute -top-1 right-1 text-lg z-10">🌸</span>
                 <span class="float-particle-delay absolute top-2 left-0 text-base z-10">💗</span>
                 <div class="w-32 h-32 rounded-3xl overflow-hidden theme-subtle border-2 shadow-sm flex items-center justify-center" style="border-color: var(--border-color);">
-                    <img id="welcome-gif-img" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Halo Bunga" class="w-full h-full object-cover" onerror="handleWelcomeGifFallback(this)">
+                    <img id="welcome-gif-img" src="./gif/01_daily.gif" alt="Halo Bunga" class="w-full h-full object-cover" onerror="handleWelcomeGifFallback(this)">
                 </div>
             </div>
 
@@ -2885,29 +2885,98 @@
             '"Semoga hal-hal kecil yang bikin kamu senyum datang bertubi-tubi hari ini. 🌸"',
             '"Kalau hari ini terasa agak berat, istirahat sebentar nggak apa-apa kok. Kamu sudah hebat sejauh ini. 🐾"',
             '"Jangan lupa minum air, makan yang enak, dan kasih ruang buat dirimu bernapas lega hari ini. ☕"',
-            '"Hari baru, energi baru—semoga semua urusanmu hari ini dilancarkan dari pagi sampai malam. ✨"',
             '"Kamu pantas dapat hari yang tenang, hangat, dan penuh kabar baik. 💛"',
-            '"Langkah kecil tetap dihitung maju. Bangga banget sama usahamu setiap hari! 🌿"',
-            '"Apa pun yang terjadi hari ini, ingat selalu ada tempat pulang dan cerita buat kamu di sini. 🏡"',
-            '"Senyummu itu salah satu hal terbaik di dunia—semoga hari ini ada banyak alasan buat senyum. 😊"',
+            '"Langkah kecil tetap dihitung maju—nggak usah buru-buru, yang penting kamu tetap jalan. 🌿"',
             '"Nggak semua hal harus selesai sekaligus; kerjakan satu per satu dengan hati yang adem ya. ☁️"',
-            '"Semoga kamu dikelilingi orang-orang baik dan suasana hati yang lembut sepanjang hari ini. 🌷"',
-            '"Capek itu manusiawi, Bunga. Peluk dirimu sebentar, lalu lanjut lagi pelan-pelan ya. 🐱"',
+            '"Capek itu manusiawi, Bunga. Rehat sebentar nggak bikin kamu mundur kok. 🐱"',
             '"Hari ini nggak perlu dibandingin sama siapa-siapa—cukup jadi versi terbaik dirimu sendiri. 🌸"',
             '"Semoga setiap hal yang lagi kamu perjuangkan pelan-pelan nemu jalan terbaiknya. ✨"',
-            '"Boleh kok merayakan hal-hal kecil hari ini, sekecil berhasil bangun dan mulai beraktivitas. ☀️"',
-            '"Tenang aja, badai kecil juga pasti lewat. Habis hujan biasanya langit jadi lebih adem. 🌧️"',
             '"Jangan terlalu keras sama diri sendiri ya—kamu udah berusaha lebih baik dari yang kamu kira. 💗"',
-            '"Semoga harimu semanis lagu favorit yang diputar pas sore hari. 🎧"',
             '"Tarik napas pelan, hembuskan pelan. Hari ini bakal baik-baik aja kok. 🌿"',
-            '"Ada banyak hal indah yang masih nungguin kamu di depan sana. Semangat terus ya, Bunga! 🐾"'
+            '"Semoga hari ini nggak bikin kepalamu penuh, dan semua urusanmu jalan mulus tanpa drama. 🌤️"',
+            '"Boleh kok hari ini jalan di mode santai—yang penting kamu tetap nyaman dan jaga diri. 🫖"',
+            '"Kalau pikiran lagi ramai, taruh dulu sebentar. Dunia nggak bakal lari ke mana-mana kok. 🍃"',
+            '"Semoga hari ini ada satu momen sederhana yang bikin kamu mikir, ternyata hari ini lumayan juga ya. 🌼"',
+            '"Kamu nggak perlu kuat terus setiap saat; sesekali bilang capek juga nggak masalah. 🤍"',
+            '"Semoga kopi atau minuman favoritmu hari ini rasanya pas, dan mood-mu ikut kebantu naik. 🧋"',
+            '"Hal-hal baik sering datang diam-diam pas kita lagi fokus ngejalanin hari dengan tenang. ✨"',
+            '"Semoga perjalananmu hari ini lancar, cuaca bersahabat, dan pulang-pulang hatimu tetap lega. 🚲"',
+            '"Kalau ada yang bikin kesel hari ini, semoga cuma numpang lewat dan nggak kebawa sampai malam. 🌬️"',
+            '"Beri apresiasi buat dirimu sendiri—bisa sampai di titik sekarang aja itu udah keren banget. 🌷"',
+            '"Semoga kamu selalu ketemu orang-orang yang lembut caranya ngomong dan enak diajak jalan bareng. 🌻"',
+            '"Jangan lupa makan sebelum lapar banget ya, Bunga. Energi kamu berharga soalnya. 🍱"',
+            '"Kadang hari yang paling menenangkan itu justru hari yang biasa-biasa aja tanpa kejutan aneh. ☁️"',
+            '"Apa pun yang lagi kamu kerjain sekarang, semoga hasilnya lebih bagus dari yang kamu bayangin. 🌟"',
+            '"Semoga malam nanti kamu bisa tidur nyenyak tanpa kebawa pikiran yang nggak perlu. 🌙"',
+            '"Kamu punya caramu sendiri buat bertumbuh, dan ritme kamu sekarang udah pas banget. 🌱"',
+            '"Kalau hari ini cuma bisa ngasih 50%, nggak apa-apa—besok masih ada waktu buat lanjut lagi. 🫧"',
+            '"Semoga sore nanti langitnya cantik, anginnya adem, dan hatimu ikut tenang. 🌇"',
+            '"Nggak usah mikirin semuanya sekaligus, fokus aja sama satu hal paling dekat di depan mata. 📝"',
+            '"Semoga hari ini lebih ramah ke kamu daripada kemarin. Semangat pelan-pelan ya, Bunga! 🐾"'
+        ];
+
+        const WELCOME_GIFS_FALLBACK = [
+            './gif/01_daily.gif',
+            './gif/02_daily.gif',
+            './gif/03_daily.gif',
+            './gif/04_daily.gif',
+            './gif/05_daily.gif',
+            './gif/06_daily.gif',
+            './gif/07_daily.gif'
         ];
 
         function renderWelcomeQuote() {
             const el = document.getElementById('welcome-daily-quote');
-            if (!el) return;
-            const pick = WELCOME_QUOTES[Math.floor(Math.random() * WELCOME_QUOTES.length)];
-            el.textContent = pick;
+            if (el && WELCOME_QUOTES.length > 0) {
+                let lastQuoteIdx = -1;
+                try {
+                    lastQuoteIdx = parseInt(localStorage.getItem('jurnal_bunga_last_welcome_quote_idx'), 10);
+                } catch (e) {}
+                let pickIdx = Math.floor(Math.random() * WELCOME_QUOTES.length);
+                if (WELCOME_QUOTES.length > 1 && pickIdx === lastQuoteIdx) {
+                    pickIdx = (pickIdx + 1 + Math.floor(Math.random() * (WELCOME_QUOTES.length - 1))) % WELCOME_QUOTES.length;
+                }
+                try {
+                    localStorage.setItem('jurnal_bunga_last_welcome_quote_idx', String(pickIdx));
+                } catch (e) {}
+                el.textContent = WELCOME_QUOTES[pickIdx];
+            }
+
+            const gifEl = document.getElementById('welcome-gif-img');
+            if (gifEl) {
+                const gifPool = (typeof DAILY_GIFS !== 'undefined' && Array.isArray(DAILY_GIFS) && DAILY_GIFS.length > 0)
+                    ? DAILY_GIFS
+                    : WELCOME_GIFS_FALLBACK;
+                let todayDailyIdx = -1;
+                try {
+                    if (typeof getDailySeedHash === 'function') {
+                        todayDailyIdx = getDailySeedHash('gif-v1') % gifPool.length;
+                    }
+                } catch (e) {}
+                let lastGifIdx = -1;
+                try {
+                    lastGifIdx = parseInt(localStorage.getItem('jurnal_bunga_last_welcome_gif_idx'), 10);
+                } catch (e) {}
+
+                const candidates = [];
+                for (let i = 0; i < gifPool.length; i++) {
+                    if (i !== todayDailyIdx && i !== lastGifIdx) candidates.push(i);
+                }
+                const fallbackCandidates = [];
+                if (candidates.length === 0) {
+                    for (let i = 0; i < gifPool.length; i++) {
+                        if (i !== todayDailyIdx) fallbackCandidates.push(i);
+                    }
+                }
+                const poolIndices = candidates.length > 0
+                    ? candidates
+                    : (fallbackCandidates.length > 0 ? fallbackCandidates : [0]);
+                const chosenIdx = poolIndices[Math.floor(Math.random() * poolIndices.length)];
+                try {
+                    localStorage.setItem('jurnal_bunga_last_welcome_gif_idx', String(chosenIdx));
+                } catch (e) {}
+                gifEl.src = gifPool[chosenIdx];
+            }
         }
 
         window.handleWelcomeGifFallback = function(img) {
