@@ -2391,7 +2391,7 @@
                             count: Number(data.bungaVisits.count) || 0,
                             lastSeen: data.bungaVisits.lastSeen || null,
                             lastActiveAt: Math.max(Number(data.bungaVisits.lastActiveAt) || 0, openedInBungaMode && currentVisitTs ? (visitLastTickMs || 0) : 0) || null,
-                            history: mergedHist.slice(0, 15)
+                            history: mergedHist.slice(0, 100)
                         });
                         saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
                         renderBungaVisitPanel();
@@ -2757,6 +2757,7 @@
         async function heartbeatBungaPresence() {
             if (!openedInBungaMode || !currentVisitTs || document.hidden) return;
             tickActiveVisitDuration();
+            await getAuthIdToken(false);
             await saveSubpathToFirebase('bungaVisits', bungaVisits);
         }
 
@@ -3388,9 +3389,12 @@
             };
             studyMaterials = [entry, ...(Array.isArray(studyMaterials) ? studyMaterials : [])].slice(0, 30);
             saveLocal(STORAGE_KEYS.studyMaterials, studyMaterials);
-            document.getElementById('study-mat-subject').value = '';
-            document.getElementById('study-mat-url').value = '';
-            document.getElementById('study-mat-note').value = '';
+            const studySubEl = document.getElementById('study-mat-subject');
+            const studyUrlEl = document.getElementById('study-mat-url');
+            const studyNoteEl = document.getElementById('study-mat-note');
+            if (studySubEl) studySubEl.value = '';
+            if (studyUrlEl) studyUrlEl.value = '';
+            if (studyNoteEl) studyNoteEl.value = '';
             renderStudySection();
             await saveToFirebase({ studyMaterials });
             showToast('Materi UAS berhasil dikirim! 📚');
@@ -3430,7 +3434,8 @@
                 if (!valid.length) return showToast('Format JSON tidak valid. Pastikan ada title dan questions.');
                 studyQuizzes = [...valid, ...(studyQuizzes || [])];
                 saveLocal(STORAGE_KEYS.studyQuizzes, studyQuizzes);
-                document.getElementById('quiz-json-input').value = '';
+                const quizInputEl = document.getElementById('quiz-json-input');
+                if (quizInputEl) quizInputEl.value = '';
                 toggleQuizImporter();
                 renderStudySection();
                 await saveToFirebase({ studyQuizzes });
@@ -5492,6 +5497,7 @@
         let pomodoroRemaining = POMODORO_MODES.focus.seconds;
         let pomodoroRunning = false;
         let pomodoroInterval = null;
+        let pomodoroEndTime = null;
 
         function playGentleChime() {
             try {
@@ -5563,6 +5569,7 @@
                 pomodoroInterval = null;
             }
             pomodoroRunning = false;
+            pomodoroEndTime = null;
             pomodoroMode = mode;
             pomodoroRemaining = POMODORO_MODES[mode].seconds;
             dismissPomodoroAlert();
@@ -5584,6 +5591,7 @@
                 pomodoroInterval = null;
             }
             pomodoroRunning = false;
+            pomodoroEndTime = null;
             pomodoroRemaining = POMODORO_MODES[pomodoroMode].seconds;
             dismissPomodoroAlert();
             renderPomodoroUI();
@@ -5591,8 +5599,12 @@
 
         window.togglePomodoroTimer = function() {
             if (pomodoroRunning) {
+                if (pomodoroEndTime !== null) {
+                    pomodoroRemaining = Math.max(0, Math.ceil((pomodoroEndTime - Date.now()) / 1000));
+                }
                 clearInterval(pomodoroInterval);
                 pomodoroInterval = null;
+                pomodoroEndTime = null;
                 pomodoroRunning = false;
                 renderPomodoroUI();
                 return;
@@ -5608,13 +5620,15 @@
             }
 
             pomodoroRunning = true;
+            pomodoroEndTime = Date.now() + pomodoroRemaining * 1000;
             renderPomodoroUI();
             pomodoroInterval = setInterval(() => {
-                pomodoroRemaining -= 1;
+                pomodoroRemaining = Math.max(0, Math.ceil((pomodoroEndTime - Date.now()) / 1000));
                 if (pomodoroRemaining <= 0) {
                     pomodoroRemaining = 0;
                     clearInterval(pomodoroInterval);
                     pomodoroInterval = null;
+                    pomodoroEndTime = null;
                     pomodoroRunning = false;
                     handlePomodoroComplete();
                 }
