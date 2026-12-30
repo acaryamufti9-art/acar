@@ -1609,6 +1609,92 @@
             lastUpdatedAt: 'jurnal_bunga_last_updated_at_v1'
         };
 
+        const IDB_NAME = 'jurnal_bunga_cache_v1';
+        const IDB_STORE = 'kv';
+        const IDB_LARGE_KEYS = new Set([
+            STORAGE_KEYS.stories,
+            STORAGE_KEYS.bungaStories,
+            STORAGE_KEYS.videos
+        ]);
+        let idbPromise = null;
+
+        function openCacheDB() {
+            if (idbPromise) return idbPromise;
+            if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+            idbPromise = new Promise((resolve) => {
+                try {
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch {
+                    resolve(null);
+                }
+            });
+            return idbPromise;
+        }
+
+        async function idbCacheGet(key) {
+            const db = await openCacheDB();
+            if (!db) return undefined;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(undefined);
+                } catch {
+                    resolve(undefined);
+                }
+            });
+        }
+
+        async function idbCacheSet(key, val) {
+            const db = await openCacheDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(val, key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                } catch {
+                    resolve();
+                }
+            });
+        }
+
+        async function hydrateLargeCachesFromIDB() {
+            const [cachedStories, cachedBungaStories, cachedVideos] = await Promise.all([
+                idbCacheGet(STORAGE_KEYS.stories),
+                idbCacheGet(STORAGE_KEYS.bungaStories),
+                idbCacheGet(STORAGE_KEYS.videos)
+            ]);
+            let hydrated = false;
+            if (Array.isArray(cachedStories) && cachedStories.length > 0) {
+                stories = cachedStories;
+                hydrated = true;
+            }
+            if (Array.isArray(cachedBungaStories) && cachedBungaStories.length > 0) {
+                bungaStories = cachedBungaStories;
+                hydrated = true;
+            }
+            if (Array.isArray(cachedVideos) && cachedVideos.length > 0) {
+                videos = cachedVideos;
+                hydrated = true;
+            }
+            if (hydrated) {
+                renderStories();
+                renderBungaStories();
+                renderVideos();
+            }
+        }
+
         function loadLocal(key, fallback) {
             try {
                 const raw = localStorage.getItem(key);
@@ -1617,6 +1703,13 @@
         }
 
         function saveLocal(key, val) {
+            if (IDB_LARGE_KEYS.has(key)) {
+                idbCacheSet(key, val);
+                try {
+                    localStorage.removeItem(key);
+                } catch {}
+                return;
+            }
             try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
         }
 
@@ -2274,9 +2367,89 @@
                     }
                 }
 
-                const res = await firebaseFetch(RTDB_URL, { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
+                const fetchNode = async (subpath, fallback = null) => {
+                    const r = await firebaseFetch(`${RTDB_BASE_URL}/${subpath}.json`, { cache: 'no-store' });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    const v = await r.json();
+                    return v === null ? fallback : v;
+                };
+
+                let needFullStories = forceFull || !Array.isArray(stories) || stories.length === 0;
+                if (!needFullStories) {
+                    try {
+                        const stShallowRes = await firebaseFetch(`${RTDB_BASE_URL}/stories.json?shallow=true`, { cache: 'no-store' });
+                        if (stShallowRes.ok) {
+                            const stShallow = await stShallowRes.json();
+                            const remoteCount = stShallow && typeof stShallow === 'object' ? Object.keys(stShallow).length : 0;
+                            if (remoteCount !== stories.length) needFullStories = true;
+                        }
+                    } catch {}
+                }
+
+                const [
+                    remoteUpdatedAtVal,
+                    remoteStoriesNode,
+                    remoteBungaStoriesNode,
+                    remoteVideosNode,
+                    remotePlaylistNode,
+                    remoteCatGifsNode,
+                    remoteOwnerPinNode,
+                    remoteCatPetCountNode,
+                    remoteBungaVisitsNode,
+                    remoteOwnerVisitsNode,
+                    remoteBungaReactionsNode,
+                    remoteStudyMaterialsNode,
+                    remoteStudyQuizzesNode,
+                    remoteStudyModulesNode,
+                    remoteStudyResultsNode,
+                    remoteWishlistNode
+                ] = await Promise.all([
+                    fetchNode('updatedAt', null),
+                    needFullStories ? fetchNode('stories', []) : Promise.resolve(null),
+                    fetchNode('bungaStories', []),
+                    fetchNode('videos', []),
+                    fetchNode('playlist', null),
+                    fetchNode('customCatGifs', {}),
+                    fetchNode('ownerPin', null),
+                    fetchNode('catPetCount', null),
+                    fetchNode('bungaVisits', null),
+                    !isBungaMode ? fetchNode('ownerVisits', null) : Promise.resolve(null),
+                    fetchNode('bungaReactions', []),
+                    fetchNode('studyMaterials', []),
+                    fetchNode('studyQuizzes', []),
+                    fetchNode('studyModules', []),
+                    fetchNode('studyResults', []),
+                    fetchNode('wishlistItems', [])
+                ]);
+
+                const hasAnyRemoteData = (
+                    remoteUpdatedAtVal !== null ||
+                    (Array.isArray(remoteStoriesNode) && remoteStoriesNode.length > 0) ||
+                    (Array.isArray(remoteBungaStoriesNode) && remoteBungaStoriesNode.length > 0) ||
+                    (Array.isArray(remoteVideosNode) && remoteVideosNode.length > 0) ||
+                    remotePlaylistNode !== null ||
+                    remoteBungaVisitsNode !== null
+                );
+
+                const data = hasAnyRemoteData ? {
+                    updatedAt: remoteUpdatedAtVal,
+                    stories: needFullStories ? remoteStoriesNode : null,
+                    bungaStories: remoteBungaStoriesNode,
+                    videos: remoteVideosNode,
+                    playlist: remotePlaylistNode,
+                    customCatGifs: remoteCatGifsNode,
+                    ownerPin: remoteOwnerPinNode,
+                    catPetCount: remoteCatPetCountNode,
+                    bungaVisits: remoteBungaVisitsNode,
+                    ownerVisits: remoteOwnerVisitsNode,
+                    bungaReactions: remoteBungaReactionsNode,
+                    studyMaterials: remoteStudyMaterialsNode,
+                    studyQuizzes: remoteStudyQuizzesNode,
+                    studyModules: remoteStudyModulesNode,
+                    studyResults: remoteStudyResultsNode,
+                    wishlistItems: remoteWishlistNode
+                } : null;
+
                 if (data && typeof data === 'object') {
                     lastRemoteUpdatedAt = data.updatedAt ?? Date.now();
                     saveLocal(STORAGE_KEYS.lastUpdatedAt, lastRemoteUpdatedAt);
@@ -2288,17 +2461,62 @@
                 }
 
                 if (data && typeof data === 'object') {
-                    // 1. Cerita & Komentar (pertahankan input komentar yang sedang diketik)
-                    const remoteStories = normalizeRemoteList(data.stories);
-                    const storiesHash = JSON.stringify(remoteStories);
-                    if (storiesHash !== lastRemoteStoriesHash) {
-                        const activeEl = document.activeElement;
-                        const isTypingComment = activeEl && activeEl.id && (activeEl.id.startsWith('ctext-') || activeEl.id.startsWith('cname-'));
-                        if (!isTypingComment) {
-                            lastRemoteStoriesHash = storiesHash;
-                            stories = remoteStories;
-                            saveLocal(STORAGE_KEYS.stories, stories);
-                            renderStories();
+                    // 1. Cerita & Komentar (hemat bandwidth: full fetch hanya jika jumlah cerita berubah / forceFull)
+                    let remoteStories = stories;
+                    if (needFullStories) {
+                        remoteStories = normalizeRemoteList(data.stories);
+                        const storiesHash = JSON.stringify(remoteStories);
+                        if (storiesHash !== lastRemoteStoriesHash) {
+                            const activeEl = document.activeElement;
+                            const isTypingComment = activeEl && activeEl.id && (activeEl.id.startsWith('ctext-') || activeEl.id.startsWith('cname-'));
+                            if (!isTypingComment) {
+                                lastRemoteStoriesHash = storiesHash;
+                                stories = remoteStories;
+                                saveLocal(STORAGE_KEYS.stories, stories);
+                                renderStories();
+                            }
+                        }
+                    } else if (Array.isArray(stories) && stories.length > 0) {
+                        // Tarik komentar & reaksi terbaru pada 5 cerita teratas saja (<5 KB) tanpa mengunduh foto base64
+                        const checkCount = Math.min(5, stories.length);
+                        const recentUpdates = await Promise.all(
+                            Array.from({ length: checkCount }, (_, idx) =>
+                                Promise.all([
+                                    fetchNode(`stories/${idx}/comments`, []).catch(() => null),
+                                    fetchNode(`stories/${idx}/reactions`, {}).catch(() => null)
+                                ])
+                            )
+                        );
+                        let metaChanged = false;
+                        const nextStories = stories.map((s, idx) => {
+                            if (idx >= checkCount || !s) return s;
+                            const [cVal, rVal] = recentUpdates[idx] || [];
+                            let updated = s;
+                            if (cVal !== null) {
+                                const normC = normalizeRemoteList(cVal);
+                                if (JSON.stringify(normC) !== JSON.stringify(s.comments || [])) {
+                                    updated = { ...updated, comments: normC };
+                                    metaChanged = true;
+                                }
+                            }
+                            if (rVal !== null && typeof rVal === 'object') {
+                                if (JSON.stringify(rVal) !== JSON.stringify(s.reactions || {})) {
+                                    updated = { ...updated, reactions: rVal };
+                                    metaChanged = true;
+                                }
+                            }
+                            return updated;
+                        });
+                        if (metaChanged) {
+                            const activeEl = document.activeElement;
+                            const isTypingComment = activeEl && activeEl.id && (activeEl.id.startsWith('ctext-') || activeEl.id.startsWith('cname-'));
+                            if (!isTypingComment) {
+                                stories = nextStories;
+                                remoteStories = nextStories;
+                                lastRemoteStoriesHash = JSON.stringify(stories);
+                                saveLocal(STORAGE_KEYS.stories, stories);
+                                renderStories();
+                            }
                         }
                     }
 
@@ -3891,7 +4109,7 @@
                         }
                         return;
                     }
-                    const maxDim = 960;
+                    const maxDim = 800;
                     let w = natW, h = natH;
                     if (w > maxDim || h > maxDim) {
                         if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -3904,7 +4122,7 @@
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.70);
                     draftStoryMedia.push({ url: compressed.startsWith('data:image/') ? compressed : rawDataUrl });
                     renderDraftStoryMedia();
                     showToast(successToast || 'Preview foto berhasil ditambahkan! 📸');
@@ -4569,7 +4787,7 @@
                 const rawDataUrl = ev.target.result;
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 960;
+                    const maxDim = 800;
                     let w = img.width || maxDim;
                     let h = img.height || maxDim;
                     if (w > maxDim || h > maxDim) {
@@ -4583,7 +4801,7 @@
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.70);
                     draftBungaStoryMedia.push({ url: compressed.startsWith('data:image/') ? compressed : rawDataUrl });
                     renderDraftBungaStoryMedia();
                     showToast(successToast || 'Preview foto berhasil ditambahkan! 📸');
@@ -5818,11 +6036,11 @@
             updateOwnerNotifUI();
             lucide.createIcons();
 
-            // Autentikasi Firebase (Anonim untuk Bunga / Google untuk Pemilik) lalu sinkronisasi awal
-            ensureFirebaseAuth().then(() => syncFromFirebase(true)).then((syncedOk) => {
+            // Muat cache besar dari IndexedDB lalu autentikasi Firebase & sinkronisasi awal
+            hydrateLargeCachesFromIDB().then(() => ensureFirebaseAuth()).then(() => syncFromFirebase(true)).then((syncedOk) => {
                 if (openedInBungaMode) {
                     if (syncedOk) recordBungaVisit();
-                    setInterval(() => heartbeatBungaPresence(), 15000);
+                    setInterval(() => heartbeatBungaPresence(), 30000);
                     document.addEventListener('visibilitychange', () => {
                         if (document.hidden) flushBungaVisitOnLeave();
                         else visitLastTickMs = Date.now();
@@ -5850,7 +6068,7 @@
                         renderOwnerVisitPanel();
                     }
                 });
-            }, 15000);
+            }, 60000);
         });
     </script>
 </body>
