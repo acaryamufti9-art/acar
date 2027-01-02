@@ -625,30 +625,10 @@
             <div id="bunga-reaction-history" class="hidden pt-2.5 border-t space-y-1.5" style="border-color: var(--border-color);"></div>
         </section>
 
-        <!-- PANEL STATUS KUNJUNGAN BUNGA (KHUSUS MODE PEMILIK) -->
+        <!-- PANEL STATUS KUNJUNGAN (KHUSUS MODE PEMILIK) -->
         <section id="bunga-visit-panel" class="owner-only theme-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span id="visit-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span>
-                    <div class="min-w-0">
-                        <p id="visit-status-headline" class="text-xs sm:text-sm font-extrabold truncate">Belum pernah dibuka lewat link Bunga</p>
-                        <p id="visit-status-sub" class="text-[11px] text-muted truncate">Otomatis tercatat setiap kali link Mode Bunga (?mode=bunga) dibuka</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="toggleVisitHistory()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="clock" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
-                        <span>Riwayat</span>
-                    </button>
-                    <button type="button" onclick="resetBungaVisits()" class="px-2.5 py-1.5 rounded-xl theme-btn-secondary text-[11px] font-bold text-muted hover:text-red-500 cursor-pointer" title="Nolkan hitungan kunjungan sebelum kirim link ke Bunga">
-                        Reset
-                    </button>
-                </div>
-            </div>
-            <div id="visit-history-box" class="hidden pt-2.5 border-t space-y-1.5 max-h-64 overflow-y-auto pr-1" style="border-color: var(--border-color);"></div>
-
             <!-- PENGHITUNG KUNJUNGAN PEMILIK -->
-            <div class="pt-2.5 border-t space-y-2" style="border-color: var(--border-color);">
+            <div class="space-y-2">
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
