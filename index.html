@@ -2224,13 +2224,20 @@
         function normalizeDailyBungaVisits(raw) {
             const empty = { count: 0, lastSeen: null, lastActiveAt: null, history: [] };
             if (!raw || typeof raw !== 'object') return empty;
-            const validHist = normalizeRemoteList(raw.history).filter(item => item && item.ts).slice(0, 100);
-            const lastSeen = raw.lastSeen || (validHist[0] ? validHist[0].ts : null);
-            const lastActiveAt = raw.lastActiveAt || lastSeen || (validHist[0] ? validHist[0].ts : null);
+            const allHist = normalizeRemoteList(raw.history).filter(item => item && item.ts);
+            const validHist = allHist.filter(item => item.entered === true).slice(0, 100);
+            const falseCount = allHist.filter(item => item.entered !== true).length;
             const rawCount = Number(raw.count) || 0;
-            if (rawCount === 0 && !lastSeen && validHist.length === 0) return empty;
+            const adjustedCount = rawCount > allHist.length
+                ? Math.max(validHist.length, rawCount - falseCount)
+                : validHist.length;
+            const lastSeen = validHist[0] ? validHist[0].ts : null;
+            const lastActiveAt = validHist[0]
+                ? (Math.max(Number(raw.lastActiveAt) || 0, lastSeen || 0) || lastSeen)
+                : null;
+            if (adjustedCount === 0 && !lastSeen && validHist.length === 0) return empty;
             return {
-                count: Math.max(rawCount, validHist.length),
+                count: adjustedCount,
                 lastSeen,
                 lastActiveAt,
                 history: validHist
@@ -2811,7 +2818,7 @@
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
                 dot.style.backgroundColor = '';
                 headline.textContent = 'Belum pernah dibuka lewat link Bunga';
-                sub.textContent = 'Otomatis tercatat setiap kali link Mode Bunga (?mode=bunga) dibuka';
+                sub.textContent = 'Otomatis tercatat setiap kali Bunga klik "Buka Jurnal" di Mode Bunga';
                 historyBox.innerHTML = '<p class="text-[11px] text-muted">Belum ada riwayat kunjungan.</p>';
                 return;
             }
@@ -2935,8 +2942,18 @@
         }
 
         async function recordBungaVisit() {
-            if (!openedInBungaMode || hasRecordedCurrentVisit) return;
+            if (!openedInBungaMode || !hasEnteredJournalThisSession || hasRecordedCurrentVisit) return;
             hasRecordedCurrentVisit = true;
+            try {
+                await ensureFirebaseAuth();
+                const res = await firebaseFetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
+                if (res.ok) {
+                    const remoteVisits = await res.json();
+                    if (remoteVisits && typeof remoteVisits === 'object') {
+                        bungaVisits = normalizeDailyBungaVisits(remoteVisits);
+                    }
+                }
+            } catch {}
             const now = Date.now();
             currentVisitTs = now;
             visitActiveSeconds = 0;
@@ -2947,7 +2964,7 @@
                 count: (Number(bungaVisits.count) || 0) + 1,
                 lastSeen: now,
                 lastActiveAt: now,
-                history: [{ ts: now, entered: hasEnteredJournalThisSession, durationSec: 0 }, ...prevHistory].slice(0, 100)
+                history: [{ ts: now, entered: true, durationSec: 0 }, ...prevHistory].slice(0, 100)
             };
             saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
             await saveSubpathToFirebase('bungaVisits', bungaVisits);
@@ -2956,6 +2973,10 @@
         async function markBungaEnteredJournal() {
             if (!openedInBungaMode) return;
             hasEnteredJournalThisSession = true;
+            if (!hasRecordedCurrentVisit) {
+                await recordBungaVisit();
+                return;
+            }
             if (!currentVisitTs) return;
             tickActiveVisitDuration();
             const hist = Array.isArray(bungaVisits.history) ? [...bungaVisits.history] : [];
@@ -6039,7 +6060,7 @@
             // Muat cache besar dari IndexedDB lalu autentikasi Firebase & sinkronisasi awal
             hydrateLargeCachesFromIDB().then(() => ensureFirebaseAuth()).then(() => syncFromFirebase(true)).then((syncedOk) => {
                 if (openedInBungaMode) {
-                    if (syncedOk) recordBungaVisit();
+                    if (syncedOk && hasEnteredJournalThisSession) recordBungaVisit();
                     setInterval(() => heartbeatBungaPresence(), 30000);
                     document.addEventListener('visibilitychange', () => {
                         if (document.hidden) flushBungaVisitOnLeave();
@@ -6058,7 +6079,7 @@
             setInterval(() => {
                 if (document.hidden && !shouldAllowOwnerBgPoll()) return;
                 syncFromFirebase(false).then((syncedOk) => {
-                    if (openedInBungaMode && syncedOk && !hasRecordedCurrentVisit) {
+                    if (openedInBungaMode && syncedOk && hasEnteredJournalThisSession && !hasRecordedCurrentVisit) {
                         recordBungaVisit();
                     } else if (!openedInBungaMode && syncedOk && !hasRecordedOwnerVisit && isOwnerAuthenticated()) {
                         recordOwnerVisit();
