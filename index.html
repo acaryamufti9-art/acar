@@ -2171,6 +2171,7 @@
         let activeQuizChecked = {};
         let currentVisitTs = null;
         let hasRecordedCurrentVisit = false;
+        let isRecordingCurrentVisit = false;
         let hasEnteredJournalThisSession = false;
         let hasRecordedOwnerVisit = false;
 
@@ -2942,32 +2943,42 @@
         }
 
         async function recordBungaVisit() {
-            if (!openedInBungaMode || !hasEnteredJournalThisSession || hasRecordedCurrentVisit) return;
-            hasRecordedCurrentVisit = true;
+            if (!openedInBungaMode || !hasEnteredJournalThisSession || hasRecordedCurrentVisit || isRecordingCurrentVisit) return;
+            isRecordingCurrentVisit = true;
             try {
-                await ensureFirebaseAuth();
-                const res = await firebaseFetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
-                if (res.ok) {
-                    const remoteVisits = await res.json();
-                    if (remoteVisits && typeof remoteVisits === 'object') {
-                        bungaVisits = normalizeDailyBungaVisits(remoteVisits);
+                try {
+                    await ensureFirebaseAuth();
+                    const res = await firebaseFetch(`${RTDB_BASE_URL}/bungaVisits.json`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const remoteVisits = await res.json();
+                        if (remoteVisits && typeof remoteVisits === 'object') {
+                            bungaVisits = normalizeDailyBungaVisits(remoteVisits);
+                        }
                     }
+                } catch {}
+                const now = Date.now();
+                currentVisitTs = now;
+                visitActiveSeconds = 0;
+                visitLastTickMs = now;
+                bungaVisits = normalizeDailyBungaVisits(bungaVisits);
+                const prevHistory = Array.isArray(bungaVisits.history) ? bungaVisits.history : [];
+                bungaVisits = {
+                    count: (Number(bungaVisits.count) || 0) + 1,
+                    lastSeen: now,
+                    lastActiveAt: now,
+                    history: [{ ts: now, entered: true, durationSec: 0 }, ...prevHistory].slice(0, 100)
+                };
+                saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
+                const saved = await saveSubpathToFirebase('bungaVisits', bungaVisits);
+                if (saved) {
+                    hasRecordedCurrentVisit = true;
+                } else {
+                    currentVisitTs = null;
+                    visitLastTickMs = 0;
                 }
-            } catch {}
-            const now = Date.now();
-            currentVisitTs = now;
-            visitActiveSeconds = 0;
-            visitLastTickMs = now;
-            bungaVisits = normalizeDailyBungaVisits(bungaVisits);
-            const prevHistory = Array.isArray(bungaVisits.history) ? bungaVisits.history : [];
-            bungaVisits = {
-                count: (Number(bungaVisits.count) || 0) + 1,
-                lastSeen: now,
-                lastActiveAt: now,
-                history: [{ ts: now, entered: true, durationSec: 0 }, ...prevHistory].slice(0, 100)
-            };
-            saveLocal(STORAGE_KEYS.bungaVisits, bungaVisits);
-            await saveSubpathToFirebase('bungaVisits', bungaVisits);
+            } finally {
+                isRecordingCurrentVisit = false;
+            }
         }
 
         async function markBungaEnteredJournal() {
@@ -6058,16 +6069,19 @@
             updateOwnerNotifUI();
             lucide.createIcons();
 
+            if (openedInBungaMode) {
+                setInterval(() => heartbeatBungaPresence(), 30000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) flushBungaVisitOnLeave();
+                    else if (currentVisitTs) visitLastTickMs = Date.now();
+                });
+                window.addEventListener('pagehide', flushBungaVisitOnLeave);
+            }
+
             // Muat cache besar dari IndexedDB lalu autentikasi Firebase & sinkronisasi awal
             hydrateLargeCachesFromIDB().then(() => ensureFirebaseAuth()).then(() => syncFromFirebase(true)).then((syncedOk) => {
                 if (openedInBungaMode) {
                     if (syncedOk && hasEnteredJournalThisSession) recordBungaVisit();
-                    setInterval(() => heartbeatBungaPresence(), 30000);
-                    document.addEventListener('visibilitychange', () => {
-                        if (document.hidden) flushBungaVisitOnLeave();
-                        else visitLastTickMs = Date.now();
-                    });
-                    window.addEventListener('pagehide', flushBungaVisitOnLeave);
                 } else if (syncedOk && isOwnerAuthenticated()) {
                     recordOwnerVisit();
                 }
