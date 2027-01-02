@@ -13,17 +13,17 @@
         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
       },
       "ownerPin": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 8"
       },
       "customCatGifs": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "$dayIdx": {
           ".validate": "newData.isString() && newData.val().length <= 500"
         }
       },
       "playlist": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "$idx": {
           ".validate": "newData.hasChildren(['title', 'url'])",
           "title": {
@@ -73,7 +73,7 @@
         }
       },
       "ownerVisits": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "count": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
         },
@@ -120,7 +120,7 @@
         }
       },
       "stories": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "$idx": {
           ".validate": "newData.hasChildren(['id', 'title', 'content'])",
           "id": {
@@ -294,7 +294,7 @@
         }
       },
       "videos": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "$idx": {
           ".validate": "newData.hasChildren(['id', 'title', 'url'])",
           "id": {
@@ -353,7 +353,7 @@
         }
       },
       "studyQuizzes": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "$idx": {
           ".validate": "newData.hasChildren(['id', 'title', 'questions'])",
           "id": {
@@ -440,7 +440,7 @@
         }
       },
       "studyModules": {
-        ".write": "auth != null && auth.token.email == 'acaryamufti9@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && auth.token.email == 'acarnasgor777@gmail.com' && auth.token.email_verified == true",
         "$idx": {
           ".validate": "newData.hasChildren(['id', 'title', 'url', 'createdAt'])",
           "id": {
