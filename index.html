@@ -2174,6 +2174,8 @@
         let isRecordingCurrentVisit = false;
         let hasEnteredJournalThisSession = false;
         let hasRecordedOwnerVisit = false;
+        let visitHiddenAtMs = 0;
+        const VISIT_NEW_SESSION_GAP_MS = 15 * 60 * 1000;
 
         let currentTheme = "senja";
         let autoThemeEnabled = true;
@@ -6106,8 +6108,22 @@
             if (openedInBungaMode) {
                 setInterval(() => heartbeatBungaPresence(), 30000);
                 document.addEventListener('visibilitychange', () => {
-                    if (document.hidden) flushBungaVisitOnLeave();
-                    else if (currentVisitTs) visitLastTickMs = Date.now();
+                    if (document.hidden) {
+                        visitHiddenAtMs = Date.now();
+                        flushBungaVisitOnLeave();
+                    } else {
+                        const hiddenElapsed = visitHiddenAtMs ? (Date.now() - visitHiddenAtMs) : 0;
+                        visitHiddenAtMs = 0;
+                        if (hasEnteredJournalThisSession && hiddenElapsed >= VISIT_NEW_SESSION_GAP_MS) {
+                            hasRecordedCurrentVisit = false;
+                            currentVisitTs = null;
+                            visitActiveSeconds = 0;
+                            visitLastTickMs = 0;
+                            recordBungaVisit();
+                        } else if (currentVisitTs) {
+                            visitLastTickMs = Date.now();
+                        }
+                    }
                 });
                 window.addEventListener('pagehide', flushBungaVisitOnLeave);
             }
