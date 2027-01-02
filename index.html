@@ -2697,8 +2697,11 @@
             }
         }
 
+        let lastFirebaseSaveError = '';
+
         async function saveToFirebase(patchObj, silent = false) {
             pendingCloudSaves += 1;
+            lastFirebaseSaveError = '';
             if (!silent) setSyncStatus('saving', 'Menyimpan...');
             try {
                 const nowTs = Date.now();
@@ -2708,10 +2711,18 @@
                     body: JSON.stringify({ ...patchObj, updatedAt: nowTs })
                 });
                 if (!res.ok) {
-                    if ((res.status === 401 || res.status === 403) && !isBungaMode && !isOwnerAuthenticated() && !silent) {
-                        showToast('Klik "Login Pemilik" dulu di pojok kanan atas untuk menyimpan ke Firebase 🔐');
+                    let errText = '';
+                    try { errText = (await res.text() || '').trim(); } catch {}
+                    if (res.status === 401 || res.status === 403) {
+                        if (!isBungaMode && !isOwnerAuthenticated()) {
+                            lastFirebaseSaveError = 'Belum Login Pemilik di pojok kanan atas 🔐';
+                        } else {
+                            lastFirebaseSaveError = `Ditolak Firebase Rules (HTTP ${res.status}) — cek deploy database.rules.json / ukuran foto`;
+                        }
+                    } else {
+                        lastFirebaseSaveError = `HTTP ${res.status}${errText ? ' - ' + errText.slice(0, 80) : ''}`;
                     }
-                    throw new Error('HTTP ' + res.status);
+                    throw new Error(lastFirebaseSaveError);
                 }
                 lastRemoteUpdatedAt = nowTs;
                 saveLocal(STORAGE_KEYS.lastUpdatedAt, lastRemoteUpdatedAt);
@@ -2724,6 +2735,9 @@
                 setSyncStatus('synced', 'Tersinkronisasi');
                 return true;
             } catch (err) {
+                if (!lastFirebaseSaveError) {
+                    lastFirebaseSaveError = (err && err.message) ? err.message : 'Koneksi terputus / gagal mengirim data';
+                }
                 console.warn('Firebase PATCH warning:', err);
                 setSyncStatus('offline', 'Mode Lokal');
                 return false;
@@ -4393,7 +4407,11 @@
             }
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
-            await saveToFirebase({ stories });
+            const ok = await saveToFirebase({ stories });
+            if (!ok) {
+                showToast(`Gagal sinkron ke Firebase: ${lastFirebaseSaveError || 'Mode Lokal'} ⚠️`);
+                return;
+            }
             showToast(target.hidden ? 'Cerita disembunyikan sementara dari Bunga 🙈' : 'Cerita ditampilkan kembali untuk Bunga 🌸');
         };
 
@@ -4405,7 +4423,11 @@
             target.pinnedAt = target.pinned ? Date.now() : null;
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
-            await saveToFirebase({ stories });
+            const ok = await saveToFirebase({ stories });
+            if (!ok) {
+                showToast(`Gagal sinkron ke Firebase: ${lastFirebaseSaveError || 'Mode Lokal'} ⚠️`);
+                return;
+            }
             showToast(target.pinned ? '📌 Cerita disematkan di paling atas!' : 'Sematkan cerita dilepas.');
         };
 
@@ -4432,7 +4454,11 @@
                 saveLocal(STORAGE_KEYS.stories, stories);
                 renderStories();
                 resetStoryFormUI();
-                await saveToFirebase({ stories });
+                const ok = await saveToFirebase({ stories });
+                if (!ok) {
+                    showToast(`Gagal upload perubahan ke Firebase: ${lastFirebaseSaveError || 'Mode Lokal'} ⚠️`);
+                    return;
+                }
                 showToast(isHidden ? 'Perubahan disimpan (masih disembunyikan dari Bunga) 🙈' : 'Perubahan cerita berhasil disimpan! ✏️');
                 return;
             }
@@ -4453,7 +4479,11 @@
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
             resetStoryFormUI();
-            await saveToFirebase({ stories });
+            const ok = await saveToFirebase({ stories });
+            if (!ok) {
+                showToast(`Gagal upload cerita ke Firebase: ${lastFirebaseSaveError || 'Mode Lokal'} ⚠️`);
+                return;
+            }
             showToast(isHidden ? 'Cerita disimpan & disembunyikan dulu dari Bunga 🙈' : 'Cerita berhasil disimpan & disinkronkan! 🐾');
         };
 
@@ -4462,7 +4492,11 @@
             stories = stories.filter(s => s.id !== id);
             saveLocal(STORAGE_KEYS.stories, stories);
             renderStories();
-            await saveToFirebase({ stories });
+            const ok = await saveToFirebase({ stories });
+            if (!ok) {
+                showToast(`Gagal hapus di Firebase: ${lastFirebaseSaveError || 'Mode Lokal'} ⚠️`);
+                return;
+            }
             showToast('Cerita dihapus.');
         };
 
