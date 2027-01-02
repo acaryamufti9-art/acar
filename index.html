@@ -2917,10 +2917,10 @@
             await saveSubpathToFirebase('ownerVisits', ownerVisits);
         }
 
-        function tickActiveVisitDuration() {
+        function tickActiveVisitDuration(forceCount = false) {
             if (!openedInBungaMode || !currentVisitTs) return;
             const now = Date.now();
-            if (!document.hidden && visitLastTickMs) {
+            if ((forceCount || !document.hidden) && visitLastTickMs) {
                 const delta = Math.max(0, Math.min(60, (now - visitLastTickMs) / 1000));
                 visitActiveSeconds += delta;
             }
@@ -3001,8 +3001,9 @@
         }
 
         function flushBungaVisitOnLeave() {
-            if (!openedInBungaMode || !currentVisitTs) return;
-            tickActiveVisitDuration();
+            if (!openedInBungaMode || !currentVisitTs || !visitLastTickMs) return;
+            tickActiveVisitDuration(true);
+            visitLastTickMs = 0;
             try {
                 fetch(withAuthUrl(`${RTDB_BASE_URL}/bungaVisits.json`, cachedFirebaseIdToken), {
                     method: 'PUT',
